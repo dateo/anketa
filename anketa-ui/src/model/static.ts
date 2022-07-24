@@ -8438,7 +8438,7 @@ export const anketa_iso_raw = [
     "structure": "A.16.1-0",
     "description": {
       "de": "A.16.1.7 Sammeln von Nachweisen",
-      "en": "A.16.1.7 Collection of evidence"
+      "en": "A.16.1.7 Catalog of evidence"
     },
     "marking": "=IF(K336=\"\",\"\",(IF(K336=0,\"not audited\",IF(K336=1,\"\",IF(K336=2,\"V\",IF(K336=3,\"NA\",IF(K336=4,\"HA\",IF(K336=\"n.a.\",\"Grund? /Verify !\",\"\"))))))))",
     "maturity": "=IF(ISERROR(SUBTOTAL(101,M337)),\"\",SUBTOTAL(101,M337))",
@@ -8467,7 +8467,7 @@ export const anketa_iso_raw = [
     "structure": "A.16.1-7",
     "description": {
       "de": "Maßnahme: Die Organisation muss Verfahren für die Ermittlung, Sammlung, Aneignung und Aufbewahrung von Informationen, die als Beweismaterial dienen können, festlegen und anwenden.",
-      "en": "Control: The organization shall define and apply procedures for the identification, collection, acquisition and preservation of information, which can serve as evidence."
+      "en": "Control: The organization shall define and apply procedures for the identification, catalog, acquisition and preservation of information, which can serve as evidence."
     },
     "marking": "=IF(K337=\"\",\"\",(IF(K337=0,\"not audited\",IF(K337=1,\"\",IF(K337=2,\"V\",IF(K337=3,\"NA\",IF(K337=4,\"HA\",IF(K337=\"n.a.\",\"Grund? /Verify !\",\"\"))))))))",
     "maturity": "=IF(K337=\"\",0,(IF(K337=1,1,(IF(K337=2,0.8,(IF(K337=3,0.5,IF(K337=4,0,(IF(K337=0,1,(IF(K337=\"n.a.\",1,\"\"))))))))))))",

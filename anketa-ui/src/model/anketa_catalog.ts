@@ -1,8 +1,10 @@
-import { AnketaBase, Title } from './anketa_base'
+import { AnketaBase, AnketaGroup, Title } from './anketa_base'
 import { ComplianceGroup, ComplianceItem  } from './compliance'
 import { anketa_iso_raw } from './static'
 
-export class AnketaCollection {
+export type  FilterFunction = (item: AnketaBase) =>  boolean;
+
+export class AnketaCatalog {
   items: Map<string, AnketaBase> = new Map<string, AnketaBase>();
 
   public getRootItems(): Array<AnketaBase> {
@@ -15,7 +17,29 @@ export class AnketaCollection {
     return result;
   }
 
-  public loadStatic(): AnketaCollection {
+  public getFiltered(filter: FilterFunction, removeEmptyGroups: boolean): AnketaCatalog {
+    let result = new AnketaCatalog();
+    this.items.forEach( (item) => {
+      if (filter(item)) {
+        result.items.set(item.id, item)
+      }
+    })
+
+    if (removeEmptyGroups) {
+      result.items.forEach ( (item) => {
+        if (item instanceof AnketaGroup) {
+          let group = item as AnketaGroup;
+          if (group.getItems(result).length === 0) {
+            result.items.delete(group.id);
+          }
+        };
+      });
+    }
+    console.log("RESULT", result.getRootItems(), result);
+    return result;
+  }
+
+  public loadStatic(): AnketaCatalog {
     anketa_iso_raw.forEach((v, k) => {
       if (v.type && (v.type === "group") && v._id && v.description) {
         let group = new ComplianceGroup("anketa.iso27001." + v._id, v.parent ? "anketa.iso27001." + v.parent : undefined, new Title(v.description?.en, v.description?.de));
@@ -40,7 +64,7 @@ export class AnketaCollection {
         if (item.completion === 6) {
           item.completion = undefined;
         }
-        item.sub_type = v.type;
+        item.phase = v.type;
         if (v.structure) {
           item.structure = v.structure;
         }
@@ -58,6 +82,16 @@ export class AnketaCollection {
         this.items.set("anketa.iso27001." + v._id, item);
       }
     })
+    let rootItems = this.getRootItems();
+    let newRoot = new ComplianceGroup("anketa.iso27001.0", undefined, new Title("ISO 27001", "ISO 27001") );
+    newRoot.sub_type = 'root';
+    rootItems.forEach ( ( oldRootItem ) => {
+      oldRootItem.parent = "anketa.iso27001.0";
+      newRoot.children.push(oldRootItem.id);
+    })
+    this.items.set(newRoot.id, newRoot)
+    console.log("items", this.items);
+    console.log("rootItems", this.getRootItems());
     return this;
   }
 

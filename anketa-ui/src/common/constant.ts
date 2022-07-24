@@ -10,8 +10,13 @@ export const language_mappings : LanguageMapping = {
     'euiContext.german': 'German',
     'euiContext.description': 'Description',
     'euiContext.structure': 'Structure',
+    'euiContext.phase': 'Phase',
     'euiContext.evidence': 'Audit Evidences',
     'euiContext.reference_documents': 'Reference Documents',
+    'euiContext.system_analysis': 'System Analysis',
+    'euiContext.system_analysis_short': 'SA',
+    'euiContext.surveilance': 'Surveilance',
+    'euiContext.surveilance_short': 'SA (F)',
     'euiContext.completion': 'Result',
     'euiContext.completion_popover_title': 'Set Result',
     'euiContext.completion_level_undefined': '<todo>',
@@ -30,8 +35,14 @@ export const language_mappings : LanguageMapping = {
     'euiContext.overview_title': 'Übersicht',
     'euiContext.description': 'Beschreibung',
     'euiContext.structure': 'Struktur',
+    'euiContext.phase': 'Phase',
+
     'euiContext.evidence': 'Audit Nachweise',
     'euiContext.reference_documents': 'Referenz Documente',
+    'euiContext.system_analysis': 'Systembegutachtung',
+    'euiContext.system_analysis_short': 'SA (F)',
+    'euiContext.surveilance': 'Überwachung',
+    'euiContext.surveilance_short': 'SA (F)',
     'euiContext.completion': 'Bewertung',
     'euiContext.completion_popover_title': 'Ergebnis eintragen',
     'euiContext.completion_level_undefined': '<offen>',
@@ -45,5 +56,3 @@ export const language_mappings : LanguageMapping = {
   },
 
 };
-
-

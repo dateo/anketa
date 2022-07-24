@@ -1,8 +1,9 @@
 import { useContext } from 'react';
-import { collectionContext, CollectionContextType } from '../../overview';
+import { catalogContext, CatalogContextType } from '../../overview';
 
 import {
   useEuiI18n,
+  EuiIcon,
   EuiInMemoryTable,
   EuiTableFieldDataColumnType,
   EuiBasicTableColumn,
@@ -15,9 +16,9 @@ import { ComplianceItem } from '../../../model/compliance';
 export const QuestionTable = () => {
   let items: ComplianceItem[] = [];
   const lang = useEuiI18n('euiContext.language_id', 'en');
-  const {collection}  = useContext(collectionContext) as CollectionContextType;
+  const {catalog}  = useContext(catalogContext) as CatalogContextType;
 
-  collection.items.forEach((base: AnketaBase) => {
+  catalog.items.forEach((base: AnketaBase) => {
     if (base instanceof ComplianceItem) {
       let item = base as ComplianceItem;
       if (item.parent && item.type !== "group") {
@@ -26,7 +27,28 @@ export const QuestionTable = () => {
     }
   });
 
-  let columns = [{
+  let titlePhaseSA=useEuiI18n('euiContext.system_analysis', 'System Analysis');
+  let titlePhaseSurveilance=useEuiI18n('euiContext.surveilance', 'Surveilance');
+  let columns = [
+    {
+      field: 'phase',
+      name: useEuiI18n('euiContext.phase', 'Phase'),
+      dataType: "string",
+      sortable: true,
+      truncateText: false,
+      width: "20px",
+      render: (value: any, item: ComplianceItem) => {
+        let type ='documentEdit';
+        let title:string =titlePhaseSA;
+        if (item.phase === 'surveilance') {
+          type='eye';
+          title=titlePhaseSurveilance;
+        }
+        return (<EuiIcon title={title} type={type}></EuiIcon>)
+      }
+
+    } as EuiTableFieldDataColumnType<ComplianceItem>,
+    {
     field: 'structure',
     name: useEuiI18n('euiContext.structure', 'Structure'),
     dataType: "string",
@@ -34,6 +56,8 @@ export const QuestionTable = () => {
     truncateText: false,
     width: "20px",
   } as EuiTableFieldDataColumnType<ComplianceItem>,
+
+
   {
     field: 'changes',
     name: useEuiI18n('euiContext.changes', 'Changes'),

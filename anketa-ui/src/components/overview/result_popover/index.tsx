@@ -1,5 +1,5 @@
 import { useState, useContext } from 'react';
-import { collectionContext, CollectionContextType } from '../../overview';
+import { catalogContext, CatalogContextType } from '../../overview';
 import {
   useEuiI18n,
   EuiPopover,
@@ -21,7 +21,7 @@ export type ResultPopoverProps = {
 export const ResultPopover = ({ item }: ResultPopoverProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [selected, setSelected] = useState(item.completion);
-  const { updateItem } = useContext(collectionContext) as CollectionContextType;
+  const { updateItem } = useContext(catalogContext) as CatalogContextType;
   const completion_names = [
     useEuiI18n('euiContext.completion_level_undefined', '<>'),
     useEuiI18n('euiContext.completion_level_0', 'N/A'),

@@ -10,36 +10,52 @@ import {
 } from '@elastic/eui';
 
 
-import { AnketaBase, AnketaCollection } from '../../model';
+import { AnketaBase, AnketaCatalog } from '../../model';
 import { GroupTree } from './group_tree';
 import { QuestionTable } from './question_table';
 import { ResultChart } from './result_chart';
 
-export type CollectionContextType = {
-  collection: AnketaCollection;
+
+export type CatalogFilter = {
+  surveilanceVisible: boolean;
+
+}
+export type CatalogContextType = {
+  catalog: AnketaCatalog;
   version: number,
   updateItem: (item: AnketaBase) => void;
+  setFilter: (filter: CatalogFilter) => void;
+  filter: CatalogFilter;
 };
 
-export const collectionContext = createContext<CollectionContextType | null>(null);
+export const catalogContext = createContext<CatalogContextType | null>(null);
+
+let defaultFilter = {
+
+} as CatalogFilter
 
 export const Overview = () => {
-  const _Collection = new AnketaCollection().loadStatic();
+  const _Catalog = new AnketaCatalog().loadStatic();
 
   const ContextProvider = ({ children }: { children: ReactNode }) => {
-    const [collection, setCollection] = useState<AnketaCollection>(_Collection);
-    const [version, setVersion] = useState(0);
+    const [filter,setFilter] = useState(defaultFilter);
+    const fiterFunction  = ( item: AnketaBase) => {
+      return  (item.id.indexOf("4") > -1);
+    };
+    const [catalog, setCatalog] = useState<AnketaCatalog>(_Catalog);
+    const [version,setVersion] = useState(0);
 
     const updateItem = (item: AnketaBase) => {
-      collection.items.set(item.id, item);
-      setCollection(collection);
+      catalog.items.set(item.id, item);
+      setCatalog(catalog);
       setVersion(version + 1);
       console.log("updateItem", item);
     }
+
     return (
-      <collectionContext.Provider value={{ collection, updateItem, version }}>
+      <catalogContext.Provider value={{ catalog: catalog,filter: filter,setFilter, updateItem, version }}>
         {children}
-      </collectionContext.Provider>
+      </catalogContext.Provider>
     );
   };
 

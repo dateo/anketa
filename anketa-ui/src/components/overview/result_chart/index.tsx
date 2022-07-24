@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { collectionContext, CollectionContextType } from '../../overview';
+import { catalogContext, CatalogContextType } from '../../overview';
 import {
   useEuiI18n,
   EuiPanel,
@@ -21,17 +21,17 @@ import { ComplianceGroup } from '../../../model/compliance';
 import { AnketaBase } from '../../../model';
 
 export const ResultChart = () => {
-  const { collection } = useContext(collectionContext) as CollectionContextType;
+  const { catalog } = useContext(catalogContext) as CatalogContextType;
   const lang = useEuiI18n('euiContext.language_id', 'en');
   const data: Datum[] = [];
 
-  if (collection) {
-    collection.getRootItems().forEach((item: AnketaBase) => {
+  if (catalog) {
+    catalog.getRootItems().forEach((item: AnketaBase) => {
       if (item instanceof ComplianceGroup) {
         const group = item as ComplianceGroup;
         data.push({
           title: group.getDisplayName(lang),
-          value: group.getCompletionPercent(collection),
+          value: group.getCompletionPercent(catalog),
         } as Datum)
       }
 

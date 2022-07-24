@@ -5,17 +5,17 @@ import {
   EuiProgress,
 } from '@elastic/eui';
 
-import { AnketaItem } from '../../../model/anketa_base';
+import { AnketaFact } from '../../../model/anketa_base';
 import { ComplianceGroup } from '../../../model/compliance';
-import { collectionContext, CollectionContextType } from '../../overview';
+import { catalogContext, CatalogContextType } from '../../overview';
 
 export const GroupTree = () => {
   let items: any[] = [];
   const lang = useEuiI18n('euiContext.language_id', 'en');
-  const { collection }  = useContext(collectionContext) as CollectionContextType;
+  const { catalog, filter }  = useContext(catalogContext) as CatalogContextType;
 
   const getGroupNode = (group: ComplianceGroup, expanded: boolean): any => {
-    let completion = group.getCompletionPercent(collection);
+    let completion = group.getCompletionPercent(catalog);
     let color = 'danger';
     if (completion !== undefined) {
       if (completion === 100) {
@@ -43,7 +43,7 @@ export const GroupTree = () => {
       children: [] as any[],
     };
     group.children.forEach((childId) => {
-      let child = collection.items.get(childId);
+      let child = catalog.items.get(childId);
       if (child && child.type === "group") {
         node.children.push(getGroupNode(child as ComplianceGroup, false));
       }
@@ -51,14 +51,14 @@ export const GroupTree = () => {
     return node;
   }
 
-  collection.getRootItems().forEach((item: AnketaItem) => {
+  catalog.getRootItems().forEach((item: AnketaFact) => {
     if (!item.parent && item.type === "group") {
       items.push(getGroupNode(item as ComplianceGroup, true));
     };
   });
 
   return (
-    <EuiTreeView items={items} aria-label="Control Tree" />
+    <EuiTreeView items={items} aria-label="Control Tree"  display="compressed"  />
   )
 
 }

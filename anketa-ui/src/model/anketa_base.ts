@@ -1,4 +1,4 @@
-import { AnketaCollection } from "./anketa_collection";
+import { AnketaCatalog } from "./anketa_catalog";
 
 export interface LanguageMapping {
   en: any,
@@ -64,18 +64,18 @@ export class AnketaGroup extends AnketaBase {
     return this;
   }
 
-  public getItems(collection: AnketaCollection): AnketaItem[] {
-    let result: AnketaItem[] = [];
+  public getItems(catalog: AnketaCatalog): AnketaFact[] {
+    let result: AnketaFact[] = [];
     this.children.forEach((childId) => {
-      let child = collection.items.get(childId);
+      let child = catalog.items.get(childId);
       if (!child) {
         return;
       }
-      if (child instanceof AnketaItem) {
+      if (child instanceof AnketaFact) {
         result.push(child);
       } else {
         if (child instanceof AnketaGroup) {
-          child.getItems(collection).forEach((subItem: AnketaItem) => {
+          child.getItems(catalog).forEach((subItem: AnketaFact) => {
             result.push(subItem);
           });
         }
@@ -86,6 +86,6 @@ export class AnketaGroup extends AnketaBase {
 
 }
 
-export class AnketaItem extends AnketaBase {
+export class AnketaFact extends AnketaBase {
 
 }

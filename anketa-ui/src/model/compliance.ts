@@ -1,10 +1,10 @@
-import { AnketaGroup, AnketaItem } from './anketa_base'
-import { AnketaCollection } from './anketa_collection';
+import { AnketaGroup, AnketaFact } from './anketa_base'
+import { AnketaCatalog } from './anketa_catalog';
 
 export class ComplianceGroup extends AnketaGroup {
-  public getCompletionPercent(collection: AnketaCollection): number | undefined {
+  public getCompletionPercent(catalog: AnketaCatalog): number | undefined {
     let results: number[] = [];
-    this.getItems(collection).forEach((child: AnketaItem) => {
+    this.getItems(catalog).forEach((child: AnketaFact) => {
       if (child instanceof ComplianceItem) {
         let completion = child.completionPercent;
         if (completion !== undefined) {
@@ -17,18 +17,18 @@ export class ComplianceGroup extends AnketaGroup {
     }
     let sum = 0;
     results.forEach((score: number) => { sum += score });
-    // console.log("Completion", this.getDisplayName('en'), sum, results.length, sum / results.length)
     return sum / results.length;
   }
 };
 
-export class ComplianceItem extends AnketaItem {
+export class ComplianceItem extends AnketaFact {
   _popover: boolean = false;
   structure: string | undefined;
   changes: string | undefined;
   reference_documents: string[] | undefined;
   audit_evidence: string[] | undefined;
   completion: number | undefined;
+  phase: string | undefined;
 
   public get completionPercent(): number | undefined {
     switch (this.completion) {
