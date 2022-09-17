@@ -35,7 +35,7 @@ let defaultFilter = {
 } as CatalogFilter
 
 export const Overview = () => {
-  const _Catalog = new AnketaCatalog().loadStatic();
+  const _Catalog = new AnketaCatalog().loadFile("file://example-catalog.yaml");
 
   const ContextProvider = ({ children }: { children: ReactNode }) => {
     const [filter,setFilter] = useState(defaultFilter);

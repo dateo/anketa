@@ -1,11 +1,30 @@
 import { AnketaBase, AnketaGroup, Title } from './anketa_base'
 import { ComplianceGroup, ComplianceItem  } from './compliance'
 import { anketa_iso_raw } from './static'
+import { load as ymlLoad } from "js-yaml";
+import * as fs from 'fs';
 
 export type  FilterFunction = (item: AnketaBase) =>  boolean;
 
 export class AnketaCatalog {
   items: Map<string, AnketaBase> = new Map<string, AnketaBase>();
+
+  public loadFile(fileName: string): AnketaCatalog {
+    if ( fileName.endsWith(".yml") || fileName.endsWith(".yaml")) {
+      return this.loadYaml( fs.readFileSync(fileName,'utf8'));
+    }
+    throw "Unsupported file format"
+  }
+ 
+  public loadYaml(yaml: string): AnketaCatalog{
+    var raw = ymlLoad(yaml);
+    return this.loadObject(raw)
+  }
+
+  public loadObject(o: any): AnketaCatalog{
+      
+    return this;
+  }
 
   public getRootItems(): Array<AnketaBase> {
     let result = new Array<AnketaBase>();
@@ -39,7 +58,8 @@ export class AnketaCatalog {
     return result;
   }
 
-  public loadStatic(): AnketaCatalog {
+   
+  public loadStaticX(): AnketaCatalog {
     anketa_iso_raw.forEach((v, k) => {
       if (v.type && (v.type === "group") && v._id && v.description) {
         let group = new ComplianceGroup("anketa.iso27001." + v._id, v.parent ? "anketa.iso27001." + v.parent : undefined, new Title(v.description?.en, v.description?.de));

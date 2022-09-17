@@ -1,4 +1,7 @@
 
+export const anketa_catalog_raw = [
+
+]
 
 export const anketa_iso_raw = [
   {
