@@ -89,3 +89,7 @@ export class AnketaGroup extends AnketaBase {
 export class AnketaFact extends AnketaBase {
 
 }
+
+export class AnketaAggregatedFact extends AnketaBase {
+  
+}

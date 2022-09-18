@@ -1,2 +1,3 @@
 export { AnketaBase, AnketaGroup } from './anketa_base'
-export { AnketaCatalog } from './anketa_catalog'
+export { AnketaCatalog, GlobalCatalog } from './anketa_catalog'
+

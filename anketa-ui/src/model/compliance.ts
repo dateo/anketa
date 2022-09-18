@@ -21,14 +21,24 @@ export class ComplianceGroup extends AnketaGroup {
   }
 };
 
-export class ComplianceItem extends AnketaFact {
+export interface FactWithCompleteness {
+  completion: number | undefined;
+  get completionPercent(): number | undefined;
+}
+
+export interface FactQuestions {
+  completion: number | undefined;
+  get completionPercent(): number | undefined;
+}
+
+export class ComplianceItem extends AnketaFact implements FactWithCompleteness  {
   _popover: boolean = false;
   structure: string | undefined;
   changes: string | undefined;
   reference_documents: string[] | undefined;
   audit_evidence: string[] | undefined;
-  completion: number | undefined;
   phase: string | undefined;
+  completion: number | undefined;
 
   public get completionPercent(): number | undefined {
     switch (this.completion) {

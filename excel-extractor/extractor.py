@@ -5,7 +5,6 @@ import json
 import re
 
 
-
 def col_id(i):
     result = ""
     more = int(i / 26)
@@ -33,7 +32,7 @@ for colId in range_col(0, 27):
 
 for rowId in range(2, 367):
     question = {
-        "rowId": rowId
+        "_id": rowId
     }
     for colId in range_col(0, 25):
         cellId = "%s%d" % (colId, rowId)
@@ -42,19 +41,21 @@ for rowId in range(2, 367):
         if cell.value:
             match colId:
                 case "A":
-                    question["sig"] = cell.value
+                    match cell.value:
+                        case "SA": 
+                            t="system_analysis"
+                        case "SA (F)": 
+                            t="surveilance"
+                        case _: 
+                            t = "group"
+                    question["type"] = t
                 case "B":
                      if cell.value[0] == "=":
                         line = re.search('(\d+)(?=\))', cell.value)
                         if line:
                             line = line.group()
-                            if "%d" % rowId !=  line:
-                                refCell = questionRefs[line]
-                                if refCell and "headline" in refCell:
-                                    question["parent_headline"] = refCell["headline"]
-                                else:
-                                    question["parent_headline"] = {}
-                                question["parent_headline"]["ref"] = cell.value
+                            if "%d" % rowId != line:
+                                question["parent"] = line;
                 case "D":
                     if cell.value[0] == "=":
                         if "$" in cell.value:
@@ -64,11 +65,7 @@ for rowId in range(2, 367):
                         if "%d" % rowId !=  line:
                             refCell = questionRefs[line]
                             question["parent"] = line
-                            if refCell and "headline" in refCell:
-                                question["group"] = refCell["headline"]
-                            else:
-                                question["group"] = {}
-                            question["group"]["ref"] = cell.value
+                            # question["group"]["ref"] = cell.value
                 case "C":
                     question["changes"] = cell.value
                 case "E":
@@ -89,14 +86,14 @@ for rowId in range(2, 367):
                     question["marking"] = cell.value
                 case "M":
                     question["maturity"] = cell.value
-                case "W":
-                    if not "headline" in question:
-                        question["headline"] = {}
-                    question["headline"]["de"] = cell.value
-                case "X":
-                    if not "headline" in question:
-                        question["headline"] = {}
-                    question["headline"]["en"] = cell.value
+#                case "W":
+#                    if not "headline" in question:
+#                        question["headline"] = {}
+#                    question["headline"]["de"] = cell.value
+#                case "X":
+#                    if not "headline" in question:
+#                        question["headline"] = {}
+#                    question["headline"]["en"] = cell.value
                 case "Y":
                     if not "assessment" in question:
                         question["assessment"] = {}
@@ -105,8 +102,10 @@ for rowId in range(2, 367):
                     if not "assessment" in question:
                         question["assessment"] = {}
                     question["assessment"]["en"] = cell.value
-                case _:
-                    question[colId] = cell.value
+ #               case _:
+ #                   question["_"+colId] = cell.value
+    if rowId == 4:
+        question["parent"] = 3
     questionRefs["%d" % rowId] = question
     questions.append(question)
  

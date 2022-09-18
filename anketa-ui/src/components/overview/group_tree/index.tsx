@@ -32,19 +32,24 @@ export const GroupTree = () => {
       label: group.getDisplayName(lang),
       id: group.id,
       isExpanded: expanded,
-      icon: (<EuiProgress
-        label={`${completion !== undefined ? Math.floor(completion)+'%' : '-'}`}
-        style={{ width: "60px" }}
-        max={100}
-        value={completion}
-        size="s"
-        color={color as "danger" | "primary" | "accent" | "secondary" | "subdued" | undefined}
-      ></EuiProgress>),
-      children: [] as any[],
+      icon: (
+        <EuiProgress
+          label={`${completion !== undefined ? Math.floor(completion)+'%' : '-'}`}
+          style={{ width: "60px" }}
+          max={100}
+          value={completion}
+          size="s"
+          color={color as "danger" | "primary" | "accent" | "secondary" | "subdued" | undefined}
+        ></EuiProgress>
+  ),
+      children: undefined as undefined | string[],
     };
     group.children.forEach((childId) => {
       let child = catalog.items.get(childId);
       if (child && child.type === "group") {
+        if (!node.children) {
+          node.children = [];
+        }
         node.children.push(getGroupNode(child as ComplianceGroup, false));
       }
     });
@@ -58,7 +63,7 @@ export const GroupTree = () => {
   });
 
   return (
-    <EuiTreeView items={items} aria-label="Control Tree"  display="compressed"  />
+    <EuiTreeView items={items} aria-label="Control Tree"  showExpansionArrows display="compressed"  />
   )
 
 }

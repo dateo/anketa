@@ -1,8 +1,10 @@
 import { AnketaBase, AnketaGroup, Title } from './anketa_base'
+
 import { ComplianceGroup, ComplianceItem  } from './compliance'
 import { anketa_iso_raw } from './static'
 
 export type  FilterFunction = (item: AnketaBase) =>  boolean;
+
 
 export class AnketaCatalog {
   items: Map<string, AnketaBase> = new Map<string, AnketaBase>();
@@ -96,3 +98,6 @@ export class AnketaCatalog {
   }
 
 }
+
+
+export const GlobalCatalog = new AnketaCatalog().loadStatic();

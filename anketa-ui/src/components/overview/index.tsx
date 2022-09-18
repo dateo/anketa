@@ -2,19 +2,12 @@ import { createContext, useState, ReactNode } from 'react';
 import {
   EuiPageContent,
   EuiPageContentBody,
-  EuiPageContentHeader,
-  EuiPageContentHeaderSection,
-  EuiTitle,
-  EuiI18n,
   EuiResizableContainer,
 } from '@elastic/eui';
 
-
-import { AnketaBase, AnketaCatalog } from '../../model';
+import { AnketaBase, AnketaCatalog, GlobalCatalog } from '../../model';
 import { GroupTree } from './group_tree';
 import { QuestionTable } from './question_table';
-import { ResultChart } from './result_chart';
-
 
 export type CatalogFilter = {
   surveilanceVisible: boolean;
@@ -35,14 +28,14 @@ let defaultFilter = {
 } as CatalogFilter
 
 export const Overview = () => {
-  const _Catalog = new AnketaCatalog().loadStatic();
+
 
   const ContextProvider = ({ children }: { children: ReactNode }) => {
     const [filter,setFilter] = useState(defaultFilter);
     const fiterFunction  = ( item: AnketaBase) => {
       return  (item.id.indexOf("4") > -1);
     };
-    const [catalog, setCatalog] = useState<AnketaCatalog>(_Catalog);
+    const [catalog, setCatalog] = useState<AnketaCatalog>(GlobalCatalog);
     const [version,setVersion] = useState(0);
 
     const updateItem = (item: AnketaBase) => {
@@ -62,18 +55,9 @@ export const Overview = () => {
 
   return (
     <EuiPageContent>
-      <EuiPageContentHeader>
-        <EuiPageContentHeaderSection>
-          <EuiTitle>
-            <h2>ISO 27001 - <EuiI18n token="euiContext.overview_title" default="Overview" /></h2>
-          </EuiTitle>
-        </EuiPageContentHeaderSection>
-        <EuiPageContentHeaderSection >
-        </EuiPageContentHeaderSection>
-      </EuiPageContentHeader>
       <EuiPageContentBody >
         <ContextProvider>
-            <EuiResizableContainer style={{ height: '500px' }}>
+            <EuiResizableContainer style={{ height: '700px' }}>
               {(EuiResizablePanel, EuiResizableButton) => (
                 <>
                   <EuiResizablePanel initialSize={33} minSize="50" scrollable={true}>
@@ -86,7 +70,6 @@ export const Overview = () => {
                 </>
               )}
             </EuiResizableContainer>
-          <ResultChart></ResultChart>
         </ContextProvider>
       </EuiPageContentBody>
     </EuiPageContent >
