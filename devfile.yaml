@@ -1,6 +1,6 @@
 schemaVersion: 2.1.0
 metadata:
-  name: react
+  name: anketa
 components:
   - name: tools
     container:
@@ -10,14 +10,14 @@ components:
         - exposure: public
           name: nodejs
           protocol: http
-          targetPort: 4100
+          targetPort: 3000
 
 commands:
-  - id: install-dependencies
+  - id: install-ui-dependencies
     exec:
-      label: "Install all required dependencies"
+      label: "Install UI required dependencies"
       component: tools
-      workingDir: ${PROJECT_SOURCE}
+      workingDir: ${PROJECT_SOURCE}/anketa-ui/
       commandLine: "npm install"
       group:
         kind: build
@@ -26,7 +26,7 @@ commands:
     exec:
       label: "Start the local server"
       component: tools
-      workingDir: ${PROJECT_SOURCE}
+      workingDir: ${PROJECT_SOURCE}/anketa-ui/
       commandLine: "npm start"
       group:
         kind: run
