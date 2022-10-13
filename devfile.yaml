@@ -1,0 +1,32 @@
+schemaVersion: 2.1.0
+metadata:
+  name: anketa
+components:
+  - name: tools
+    container:
+      image: quay.io/devfile/universal-developer-image:ubi8-0e189d9
+      memoryLimit: 2G
+      endpoints:
+        - exposure: public
+          name: nodejs
+          protocol: http
+          targetPort: 3000
+
+commands:
+  - id: install-ui-dependencies
+    exec:
+      label: "Install UI required dependencies"
+      component: tools
+      workingDir: ${PROJECT_SOURCE}/anketa-ui/
+      commandLine: "npm install"
+      group:
+        kind: build
+
+  - id: start-application
+    exec:
+      label: "Start the local server"
+      component: tools
+      workingDir: ${PROJECT_SOURCE}/anketa-ui/
+      commandLine: "npm start"
+      group:
+        kind: run
