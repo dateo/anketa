@@ -18,7 +18,6 @@ import {Overview} from './components/overview'
 
 function App() {
   const [language, setLanguage] = useState('en');
-
   const i18n = {
     mapping: language_mappings[language as keyof LanguageMapping],
     formatNumber: (value: any) => new Intl.NumberFormat(language).format(value),

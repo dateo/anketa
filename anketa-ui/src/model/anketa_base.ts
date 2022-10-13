@@ -5,14 +5,32 @@ export interface LanguageMapping {
   de: any
 }
 
-export class Title implements LanguageMapping {
-  en: string;
-  de: string | null | undefined;
+export class Title extends Map<string,  string | null | undefined> implements LanguageMapping  {
+  get de():string | null | undefined {
+    return this["de"]
+  }
+  get en():string | null | undefined {
+    return this["de"]
+  }
+  set de(val: string | null | undefined ){
+    this["de"] = val
+  }
+  set en(val: string | null | undefined ){
+    this["en"] = val
+  }
+
   constructor(en: string, de: string | null | undefined) {
-    this.en = en;
-    this.de = de;
+    super()
+    this["en"] = en;
+    this["de"] = de;
   }
 }
+
+
+const dummy_title = {
+  en: "N/A"
+} as LanguageMapping;
+
 
 export class AnketaBase {
   parent: undefined | null | string;
@@ -21,9 +39,31 @@ export class AnketaBase {
   sub_type: string | undefined;
   display_name: Title;
 
-  constructor(id: string, type: string, parent: undefined | null | string, display_name: string | Title) {
+  static generate_id(): string {
+    return "";
+  }
+
+  private initFromObject(source: any) {
+    Object.assign(this, source);
+    if (source["display_name"]) {
+      this.display_name = source["display_name"];
+    }
+    if (source["id"]) {
+      this.display_name = source["id"];
+    }
+  }
+
+  public constructor(id: string | any, type: string | undefined, parent: undefined | null | string, display_name: string | Title | undefined) {
+    if (typeof (id) !== "string") {
+      this.id = AnketaBase.generate_id();
+      this.type = "base";
+      this.display_name = dummy_title;
+      this.initFromObject(id as any);
+      return;
+    }
+
     this.id = id;
-    this.type = type;
+    this.type = type || "base";
     this.parent = parent;
     if (display_name instanceof (Title)) {
       this.display_name = display_name
@@ -91,5 +131,5 @@ export class AnketaFact extends AnketaBase {
 }
 
 export class AnketaAggregatedFact extends AnketaBase {
-  
+
 }

@@ -12,7 +12,7 @@ import { catalogContext, CatalogContextType } from '../../overview';
 export const GroupTree = () => {
   let items: any[] = [];
   const lang = useEuiI18n('euiContext.language_id', 'en');
-  const { catalog, filter }  = useContext(catalogContext) as CatalogContextType;
+  const { catalog }  = useContext(catalogContext) as CatalogContextType;
 
   const getGroupNode = (group: ComplianceGroup, expanded: boolean): any => {
     let completion = group.getCompletionPercent(catalog);

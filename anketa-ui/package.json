@@ -10,12 +10,13 @@
     "@elastic/charts": "23.2.2",
     "@elastic/datemath": "5.0.3",
     "@elastic/eui": "29.3.2",
-    "@testing-library/jest-dom": "^5.16.4",
-    "@testing-library/react": "^13.3.0",
-    "@testing-library/user-event": "^13.5.0",
+    "@types/node": "^18.7.18",
     "@types/prop-types": "^15.7.3",
+    "@types/react": "^16.9.34",
+    "@types/react-dom": "^16.9.6",
     "moment": "^2.24.0",
     "moment-timezone": "^0.5.27",
+    "node-fetch": "^3.2.10",
     "prando": "^6.0.1",
     "prop-types": "^15.7.2",
     "react": "^16.14.0",
@@ -25,7 +26,7 @@
     "react-router": "^5.2.0",
     "react-scripts": "^4.0.3",
     "react-use": "^13.27.0",
-    "typescript": "^4.7.4",
+    "typescript": "^4.8.3",
     "web-vitals": "^2.1.4"
   },
   "scripts": {
@@ -51,5 +52,11 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.5",
+    "@testing-library/jest-dom": "^5.16.4",
+    "@testing-library/react": "^13.3.0",
+    "@testing-library/user-event": "^13.5.0"
   }
 }
