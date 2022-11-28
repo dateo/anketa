@@ -6,10 +6,7 @@
 
 ### Classes
 
-- [Catalog](classes/Catalog.md)
-
-### Interfaces
-
-- [Group](interfaces/Group.md)
-- [Identifiable](interfaces/Identifiable.md)
-- [Item](interfaces/Item.md)
+- [Identifiable](classes/Identifiable.md)
+- [Item](classes/Item.md)
+- [ItemCollection](classes/ItemCollection.md)
+- [Text](classes/Text.md)

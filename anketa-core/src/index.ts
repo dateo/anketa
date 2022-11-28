@@ -1,5 +1,4 @@
-export type { Identifiable } from './model'
-export type { Group } from './model'
-export type { Item } from './model'
-
-export type { Catalog } from './model'
+export type { Identifiable } from './identifiable'
+export type { Item } from './item'
+export type { ItemCollection } from './item_collection'
+export type { Text } from './i18n/'
