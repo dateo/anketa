@@ -1,0 +1,22 @@
+import { Message } from "./i18n/message";
+import { Item, ItemType } from "./item";
+
+export enum QuestionType {
+    Open,
+    Numeric,
+    Rating,
+    Scale,
+    Question,
+    MultipeChoice,
+    SingleChoice,
+}
+
+export class Question extends Item {
+    readonly questionType: QuestionType;
+ 
+    constructor(id: string, type: QuestionType, title: Message | string) {
+        super(id, ItemType.Question, title);
+        this.questionType  = type;
+    }
+
+}

@@ -66,7 +66,7 @@ src/item.ts:11
 
 #### Defined in
 
-src/identifiable.ts:3
+src/identifiable.ts:7
 
 ___
 
@@ -124,7 +124,7 @@ Identifiable.id
 
 #### Defined in
 
-src/identifiable.ts:8
+src/identifiable.ts:13
 
 • `set` **id**(`id`): `void`
 
@@ -144,7 +144,7 @@ Identifiable.id
 
 #### Defined in
 
-src/identifiable.ts:11
+src/identifiable.ts:16
 
 ___
 

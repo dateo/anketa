@@ -47,7 +47,7 @@
 
 #### Defined in
 
-src/i18n/text.ts:6
+src/i18n/message.ts:7
 
 ## Properties
 
@@ -61,7 +61,7 @@ src/i18n/text.ts:6
 
 #### Defined in
 
-src/identifiable.ts:3
+src/identifiable.ts:7
 
 ___
 
@@ -71,7 +71,7 @@ ___
 
 #### Defined in
 
-src/i18n/text.ts:4
+src/i18n/message.ts:5
 
 ## Accessors
 
@@ -89,7 +89,7 @@ Identifiable.id
 
 #### Defined in
 
-src/identifiable.ts:8
+src/identifiable.ts:13
 
 • `set` **id**(`id`): `void`
 
@@ -109,7 +109,7 @@ Identifiable.id
 
 #### Defined in
 
-src/identifiable.ts:11
+src/identifiable.ts:16
 
 ___
 
@@ -123,7 +123,7 @@ ___
 
 #### Defined in
 
-src/i18n/text.ts:14
+src/i18n/message.ts:19
 
 • `set` **text**(`text`): `void`
 
@@ -139,7 +139,7 @@ src/i18n/text.ts:14
 
 #### Defined in
 
-src/i18n/text.ts:11
+src/i18n/message.ts:12
 
 ## Methods
 
@@ -153,4 +153,4 @@ src/i18n/text.ts:11
 
 #### Defined in
 
-src/i18n/text.ts:18
+src/i18n/message.ts:23

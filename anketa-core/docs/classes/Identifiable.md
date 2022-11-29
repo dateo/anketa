@@ -38,7 +38,7 @@
 
 #### Defined in
 
-src/identifiable.ts:5
+src/identifiable.ts:10
 
 ## Properties
 
@@ -48,7 +48,7 @@ src/identifiable.ts:5
 
 #### Defined in
 
-src/identifiable.ts:3
+src/identifiable.ts:7
 
 ## Accessors
 
@@ -62,7 +62,7 @@ src/identifiable.ts:3
 
 #### Defined in
 
-src/identifiable.ts:8
+src/identifiable.ts:13
 
 • `set` **id**(`id`): `void`
 
@@ -78,4 +78,4 @@ src/identifiable.ts:8
 
 #### Defined in
 
-src/identifiable.ts:11
+src/identifiable.ts:16

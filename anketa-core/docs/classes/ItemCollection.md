@@ -95,7 +95,7 @@ node_modules/typescript/lib/lib.es2015.iterable.d.ts:161
 
 #### Inherited from
 
-Map.\_\_@toStringTag@154
+Map.\_\_@toStringTag@200
 
 #### Defined in
 
@@ -123,7 +123,7 @@ ___
 
 #### Inherited from
 
-Map.\_\_@species@144
+Map.\_\_@species@11
 
 #### Defined in
 
@@ -143,7 +143,7 @@ Returns an iterable of entries in the map.
 
 #### Inherited from
 
-Map.\_\_@iterator@152
+Map.\_\_@iterator@35
 
 #### Defined in
 

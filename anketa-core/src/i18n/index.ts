@@ -1,1 +1,2 @@
-export { Text } from "./text"
+export { Message as Text } from "./message"
+export { Context } from "./context"
