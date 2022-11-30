@@ -1,5 +1,6 @@
 export type { Identifiable } from './identifiable'
 export type { ItemCollection } from './item_collection'
 export type { Text } from './i18n/'
-export type { Item } from './item'
-export type { Question } from './question'
+export type { Item, ItemType } from './item'
+export type { Question, QuestionType } from './question'
+export type { OpenQuestion } from './open_question'

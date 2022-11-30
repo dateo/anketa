@@ -1,6 +1,6 @@
 import { Identifiable } from './identifiable'
 
-describe('testing Base class ', () => {
+describe('testing Identifyable class ', () => {
   test('empty id should be rejected', () => {
     expect( () => {let test =  new Identifiable("")}).toThrow()
   });

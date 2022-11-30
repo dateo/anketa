@@ -6,9 +6,9 @@
 
 - **`Identifiable`**
 
-  ↳ [`Item`](Item.md)
-
   ↳ [`Text`](Text.md)
+
+  ↳ [`Item`](Item.md)
 
 ## Table of contents
 

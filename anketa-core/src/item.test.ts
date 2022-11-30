@@ -2,7 +2,7 @@ import { hasUncaughtExceptionCaptureCallback } from 'process';
 import { Message } from './i18n/message';
 import { Item, ItemType } from './item'
 
-describe('testing Base class ', () => {
+describe('testing Item class ', () => {
   test('empty id should be rejected', () => {
     expect(() => { let item = new Item("", ItemType.Question, new Message("item", "item")) }).toThrow()
   });

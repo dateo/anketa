@@ -17,29 +17,30 @@
 ### Properties
 
 - [\_id](Text.md#_id)
-- [\_text](Text.md#_text)
+- [\_message](Text.md#_message)
 
 ### Accessors
 
 - [id](Text.md#id)
-- [text](Text.md#text)
+- [message](Text.md#message)
 
 ### Methods
 
+- [render](Text.md#render)
 - [toString](Text.md#tostring)
 
 ## Constructors
 
 ### constructor
 
-• **new Text**(`id`, `text`)
+• **new Text**(`id`, `message`)
 
 #### Parameters
 
 | Name | Type |
 | :------ | :------ |
 | `id` | `string` |
-| `text` | `string` |
+| `message` | `string` |
 
 #### Overrides
 
@@ -47,7 +48,7 @@
 
 #### Defined in
 
-src/i18n/message.ts:7
+src/i18n/message.ts:8
 
 ## Properties
 
@@ -65,13 +66,13 @@ src/identifiable.ts:7
 
 ___
 
-### \_text
+### \_message
 
-• **\_text**: `string`
+• **\_message**: `string`
 
 #### Defined in
 
-src/i18n/message.ts:5
+src/i18n/message.ts:6
 
 ## Accessors
 
@@ -113,9 +114,9 @@ src/identifiable.ts:16
 
 ___
 
-### text
+### message
 
-• `get` **text**(): `string`
+• `get` **message**(): `string`
 
 #### Returns
 
@@ -123,15 +124,15 @@ ___
 
 #### Defined in
 
-src/i18n/message.ts:19
+src/i18n/message.ts:20
 
-• `set` **text**(`text`): `void`
+• `set` **message**(`message`): `void`
 
 #### Parameters
 
 | Name | Type |
 | :------ | :------ |
-| `text` | `string` |
+| `message` | `string` |
 
 #### Returns
 
@@ -139,9 +140,29 @@ src/i18n/message.ts:19
 
 #### Defined in
 
-src/i18n/message.ts:12
+src/i18n/message.ts:13
 
 ## Methods
+
+### render
+
+▸ **render**(`context?`): `string`
+
+#### Parameters
+
+| Name | Type |
+| :------ | :------ |
+| `context?` | `any` |
+
+#### Returns
+
+`string`
+
+#### Defined in
+
+src/i18n/message.ts:28
+
+___
 
 ### toString
 
@@ -153,4 +174,4 @@ src/i18n/message.ts:12
 
 #### Defined in
 
-src/i18n/message.ts:23
+src/i18n/message.ts:24

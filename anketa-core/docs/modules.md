@@ -4,9 +4,16 @@
 
 ## Table of contents
 
+### Enumerations
+
+- [ItemType](enums/ItemType.md)
+- [QuestionType](enums/QuestionType.md)
+
 ### Classes
 
 - [Identifiable](classes/Identifiable.md)
 - [Item](classes/Item.md)
 - [ItemCollection](classes/ItemCollection.md)
+- [OpenQuestion](classes/OpenQuestion.md)
+- [Question](classes/Question.md)
 - [Text](classes/Text.md)

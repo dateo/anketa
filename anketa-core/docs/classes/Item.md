@@ -8,6 +8,8 @@
 
   ↳ **`Item`**
 
+  ↳↳ [`Question`](Question.md)
+
 ## Table of contents
 
 ### Constructors
@@ -17,19 +19,19 @@
 ### Properties
 
 - [\_id](Item.md#_id)
-- [\_type](Item.md#_type)
 - [children](Item.md#children)
 - [parent](Item.md#parent)
 - [title](Item.md#title)
+- [type](Item.md#type)
 
 ### Accessors
 
 - [id](Item.md#id)
-- [type](Item.md#type)
 
 ### Methods
 
 - [addChild](Item.md#addchild)
+- [containsChild](Item.md#containschild)
 - [removeChild](Item.md#removechild)
 
 ## Constructors
@@ -43,7 +45,7 @@
 | Name | Type |
 | :------ | :------ |
 | `id` | `string` |
-| `type` | `string` |
+| `type` | [`ItemType`](../enums/ItemType.md) |
 | `title` | `string` \| [`Text`](Text.md) |
 
 #### Overrides
@@ -52,7 +54,7 @@
 
 #### Defined in
 
-src/item.ts:11
+src/item.ts:19
 
 ## Properties
 
@@ -70,23 +72,13 @@ src/identifiable.ts:7
 
 ___
 
-### \_type
-
-• **\_type**: `string`
-
-#### Defined in
-
-src/item.ts:6
-
-___
-
 ### children
 
 • **children**: [`ItemCollection`](ItemCollection.md)<[`Item`](Item.md)\>
 
 #### Defined in
 
-src/item.ts:9
+src/item.ts:17
 
 ___
 
@@ -96,7 +88,7 @@ ___
 
 #### Defined in
 
-src/item.ts:8
+src/item.ts:16
 
 ___
 
@@ -106,7 +98,17 @@ ___
 
 #### Defined in
 
-src/item.ts:7
+src/item.ts:15
+
+___
+
+### type
+
+• `Readonly` **type**: [`ItemType`](../enums/ItemType.md)
+
+#### Defined in
+
+src/item.ts:14
 
 ## Accessors
 
@@ -146,36 +148,6 @@ Identifiable.id
 
 src/identifiable.ts:16
 
-___
-
-### type
-
-• `get` **type**(): `string`
-
-#### Returns
-
-`string`
-
-#### Defined in
-
-src/item.ts:22
-
-• `set` **type**(`type`): `void`
-
-#### Parameters
-
-| Name | Type |
-| :------ | :------ |
-| `type` | `string` |
-
-#### Returns
-
-`void`
-
-#### Defined in
-
-src/item.ts:25
-
 ## Methods
 
 ### addChild
@@ -194,7 +166,27 @@ src/item.ts:25
 
 #### Defined in
 
-src/item.ts:32
+src/item.ts:30
+
+___
+
+### containsChild
+
+▸ **containsChild**(`child`): `boolean`
+
+#### Parameters
+
+| Name | Type |
+| :------ | :------ |
+| `child` | `string` \| [`Item`](Item.md) |
+
+#### Returns
+
+`boolean`
+
+#### Defined in
+
+src/item.ts:38
 
 ___
 
@@ -206,7 +198,7 @@ ___
 
 | Name | Type |
 | :------ | :------ |
-| `child` | [`Item`](Item.md) |
+| `child` | `string` \| [`Item`](Item.md) |
 
 #### Returns
 
@@ -214,4 +206,4 @@ ___
 
 #### Defined in
 
-src/item.ts:40
+src/item.ts:47
