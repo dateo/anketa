@@ -1,3 +1,4 @@
+import { DEFAULT_LANGUAGE } from "./message";
 import { Value } from "./value";
 
 export class Context implements Map<string, Value>  {
@@ -88,7 +89,7 @@ export class Context implements Map<string, Value>  {
     }
 
     get language(): string {
-        return this.locale.language;
+        return this.locale.language || DEFAULT_LANGUAGE;
     }
 
     // see: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat

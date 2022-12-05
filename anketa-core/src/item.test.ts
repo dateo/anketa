@@ -1,18 +1,20 @@
-import { hasUncaughtExceptionCaptureCallback } from 'process';
-import { Message } from './i18n/message';
-import { Item, ItemType } from './item'
+import { OpenQuestion, Catalog, Group, ItemType } from './';
 
 describe('testing Item class ', () => {
   test('empty id should be rejected', () => {
-    expect(() => { let item = new Item("", ItemType.Question, new Message("item", "item")) }).toThrow()
+    expect(() => { let item = new OpenQuestion("", "title") }).toThrow();
   });
+  test('invalid title path should be rejected', () => {
+    expect(() => { let item = new OpenQuestion("open1", ".title.") }).toThrow();
+  });
+
   test('constructors', () => {
-    let item = new Item("item", ItemType.Question, new Message("title", "title"));
+    let item = new OpenQuestion("item", "title");
     expect(item.id).toBe("item");
     expect(item.title.toString()).toEqual("title");
     expect(item.type).toBe(ItemType.Question);
 
-    item = new Item("item", ItemType.Question, "title");
+    item = new OpenQuestion("item", "title");
     expect(item.id).toBe("item");
     expect(item.title.toString()).toEqual("title");
     expect(item.type).toBe(ItemType.Question);
@@ -20,13 +22,13 @@ describe('testing Item class ', () => {
 
 
   test('remove child', () => {
-    let item = new Item("test", ItemType.Question, "test");
-    let child = new Item("child", ItemType.Question, "child");
+    let item = new OpenQuestion("test", "test");
+    let child = new OpenQuestion("child", "child");
     expect(() => { item.removeChild(child); }).toThrow();
     child.parent = item;
     expect(() => { item.removeChild(child); }).toThrow();
 
-    child = new Item("child", ItemType.Question, "child");
+    child = new OpenQuestion("child", "child");
     item.addChild(child);
 
     expect(item.containsChild(child)).toBe(true);
@@ -37,17 +39,17 @@ describe('testing Item class ', () => {
   });
 
   test('double assing child', () => {
-    let item = new Item("test", ItemType.Question, "test");
-    let parent = new Item("parent", ItemType.Catalog, "parent");
-    let child = new Item("child", ItemType.Choice, "child");
+    let item = new Catalog("test", "test");
+    let parent = new Group("parent", "parent");
+    let child = new OpenQuestion("child", "child");
     parent.addChild(child);
     expect(() => {
       item.addChild(child);
     }).toThrow()
   });
   test('assing child', () => {
-    let item = new Item("test", ItemType.Question, "test");
-    let child = new Item("child", ItemType.Choice, "child");
+    let item = new Group("test", "test");
+    let child = new OpenQuestion("child", "child");
     expect(() => {
       item.addChild(child);
     })

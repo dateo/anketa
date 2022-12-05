@@ -63,4 +63,18 @@ describe('testing Base class ', () => {
         rendered = test.render(ctx);
         expect(rendered).toBe("Currency value: $50,123.95");
     });
+
+    test('serialization', () => {
+        let message = new Message("test", "a test", "EN");
+        message.setTranslation("DE", "ein Test");
+        let obj = message.save();
+
+        expect(obj["id"]).toBe(message.id);
+        expect(obj["translations"]).toBeDefined();
+        expect(obj["translations"]["DE"]).toBe("ein Test");
+
+        let read = Message.load(obj);
+        expect(read.id).toBe(message.id);
+        expect(read.getTranslation("DE")).toBe("ein Test");
+    });
 });

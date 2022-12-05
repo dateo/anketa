@@ -125,9 +125,5 @@ describe('testing Base class ', () => {
         expect(ctx.values).toThrow();
         expect(ctx.keys).toThrow();
         expect(ctx.entries).toThrow();
-
-        expect(() => {
-            console.log([...ctx]);
-        }).toThrow()
     });
 });

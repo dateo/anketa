@@ -1,10 +1,8 @@
-import { ItemType } from './item';
-import { OpenQuestion } from './open_question';
-import { QuestionType } from './question';
+import { OpenQuestion, QuestionType } from './';
 
 describe('testing OpenQuestion class ', () => {
     test('constructor', () => {
-        let question = new OpenQuestion("question","What ist the answer");
+        let question = new OpenQuestion("question","question.one.title");
         expect(question.questionType).toBe(QuestionType.Open);
     });
 });

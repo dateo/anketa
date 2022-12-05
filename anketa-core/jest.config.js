@@ -3,5 +3,7 @@ module.exports = {
     testEnvironment: 'node',
     testRegex: 'src/.*\\.(test|spec)?\\.(js|ts|tsx)$',
     moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
-    collectCoverage: true
+    collectCoverage: true,
+    verbose: true,
+
 };
