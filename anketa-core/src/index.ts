@@ -1,9 +1,9 @@
-export { Identifiable, validId, validPath, HierarchyObjectCollection, HierarchyObject} from './base'
-export type {Serializable, Hierarchical  } from "./base"
+export { Identifiable, validId, validPath, HierarchyObjectCollection, HierarchyObject } from './base'
+export type { Serializable, Hierarchical } from "./base"
 
 export { ItemType, QuestionType, ValidatorType } from './types'
-export { Message, I18nContext, validText, saveTextMessage, readTextMessage } from './i18n/'
-export type { TextMessage, Value } from './i18n/'
+export { GlobalMessages, MessageCollection, Message, I18nContext, newTranslation, validText, saveTextMessage, readTextMessage } from './i18n/'
+export type { TextMessage, Value, Translation, Translations } from './i18n/'
 export { Item, } from './item'
 export { Group } from './group'
 export { Catalog } from './catalog'

@@ -1,6 +1,6 @@
 import { Serializable, HierarchyObject, ItemType, TextMessage, validText, saveTextMessage, readTextMessage } from "./";
 
-export abstract class Item extends HierarchyObject<Item> implements Serializable<Item>  {
+export abstract class Item extends HierarchyObject<Item> implements Serializable<Item> {
     _type: ItemType;
     title: TextMessage;
     readonly attributes: Map<string, any>;
@@ -46,7 +46,7 @@ export abstract class Item extends HierarchyObject<Item> implements Serializable
         if (this.attributes.size > 0) {
             result.attributes = Object.fromEntries(this.attributes)
         }
-    
+
 
         return result;
     }
