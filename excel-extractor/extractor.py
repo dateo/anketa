@@ -2,6 +2,7 @@
 
 from openpyxl import load_workbook
 import json
+import yaml
 import re
 
 
@@ -21,8 +22,37 @@ wb = load_workbook('./data/Audit-Documentation.xlsm')
 checklist = wb['Checkliste 27001']
 
 questions = []
+messages = []
 questionRefs = {}
+messageRefs = {}
 colMap = {}
+
+hMessages = { }
+hQuestions = { }
+
+def hierAdd(target, path, item):
+    sepIdx = -1
+    key = path
+    if "." in path:
+        sepIdx = path.index('.')
+    else:
+        if "-" in path:
+            sepIdx = path.index('-')
+    if sepIdx > -1:
+        key = path[0:sepIdx].strip()
+        rest = path[sepIdx+1:].strip()
+        if not key in target:
+            target[key] = { 
+                "type": "Group",
+            }
+        hierAdd(target[key], rest,item)
+    else:
+        item["id"] = path
+        del item["_id"]
+        if "parent" in item:
+            del item["parent"]
+        target[path] = item
+
 
 for colId in range_col(0, 27):
     cellId = "%s1" % (colId)
@@ -32,6 +62,16 @@ for colId in range_col(0, 27):
 
 for rowId in range(2, 367):
     question = {
+        "_id": rowId,
+        "title": {
+            "de": None,
+            "en": None,
+        },
+        "attributes": {
+        }
+
+    }
+    message = {
         "_id": rowId
     }
     for colId in range_col(0, 25):
@@ -47,7 +87,7 @@ for rowId in range(2, 367):
                         case "SA (F)": 
                             t="surveilance"
                         case _: 
-                            t = "group"
+                            t = "Group"
                     question["type"] = t
                 case "B":
                      if cell.value[0] == "=":
@@ -67,25 +107,23 @@ for rowId in range(2, 367):
                             question["parent"] = line
                             # question["group"]["ref"] = cell.value
                 case "C":
-                    question["changes"] = cell.value
+                    question["attributes"]["changes"] = cell.value
                 case "E":
-                    question["section"] = cell.value
+                    question["attributes"]["section"] = cell.value
                 case "F":
-                    question["structure"] = cell.value
+                    question["attributes"]["structure"] = cell.value.replace(" ", "")
                 case "G":
-                    if not "description" in question:
-                        question["description"] = {}
-                    question["description"]["de"] = cell.value
+                    message["de"] = cell.value
+                    question["title"]["de"] = cell.value
                 case "H":
-                    if not "description" in question:
-                        question["description"] = {}
-                    question["description"]["en"] = cell.value
+                    message["en"] = cell.value
+                    question["title"]["en"] = cell.value
                 case "K":
                     question["_result"] = cell.value
-                case "L":
-                    question["marking"] = cell.value
-                case "M":
-                    question["maturity"] = cell.value
+#!                case "L":
+#!                   question["marking"] = cell.value
+#!                case "M":
+#!                    question["maturity"] = cell.value
 #                case "W":
 #                    if not "headline" in question:
 #                        question["headline"] = {}
@@ -107,7 +145,13 @@ for rowId in range(2, 367):
     if rowId == 4:
         question["parent"] = 3
     questionRefs["%d" % rowId] = question
-    questions.append(question)
+    messageRefs["%d" % rowId] = message
+    hierAdd(hQuestions, question["attributes"]["structure"], question)
+    hierAdd(hMessages, question["attributes"]["structure"], message)
+
+#print(json.dumps(hMessages, indent=2, ensure_ascii=False))
+#print(json.dumps(hQuestions, indent=2, ensure_ascii=False))
  
-print(json.dumps(questions, indent=2, ensure_ascii=False))
- 
+print(yaml.dump(hQuestions, indent=2, allow_unicode=True))
+
+# print(yaml.dump(hMessages, indent=2, allow_unicode=True))
