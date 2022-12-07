@@ -3,11 +3,27 @@ import { HierarchyObject, Hierarchical, Serializable, I18nContext } from "../";
 
 export const DEFAULT_LANGUAGE = "EN";
 
+export type Translation = {
+  language: string,
+  message: string,
+};
+
+export function newTranslation(language: string, message: string) : Translation {
+  return {
+    language: language,
+    message: message,
+  }
+}
+
+export type Translations = Array<Translation>;
+
+
 export class Message extends HierarchyObject<Hierarchical> implements Serializable<Message>   {
     private readonly translations: Map<string, string>;
 
     public constructor(id: string, message: string, language?: string);
     public constructor(id: string);
+    public constructor(id: string, translations: Translations);
 
     public constructor(...args: any[]) {
         super(args[0]);
@@ -20,6 +36,16 @@ export class Message extends HierarchyObject<Hierarchical> implements Serializab
         if (args.length >= 1) {
             message = args[1];
         }
+
+        if (args.length == 2 && Array.isArray(args[1])) {
+          let translations = args[1] as Translations;
+          translations.forEach( (v: Translation) =>{
+            this.setTranslation(v.language, v.message);
+          } );
+          return;
+      }
+
+
         if (args.length >= 2) {
             language = args[2];
         }
