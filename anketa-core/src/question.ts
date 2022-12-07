@@ -1,15 +1,13 @@
-import { Message } from "./i18n/message";
-import { Item } from "./item";
-import { ItemType, QuestionType } from "./types";
+import { TextMessage, Item, ItemType, QuestionType } from "./";
 
 export abstract class Question extends Item {
     questionType: QuestionType;
     /** longer description additonally to the title */
-    description?: Message;
+    description?: Text;
     /** optional help message  */
-    help?: Message;
+    help?: Text;
 
-    constructor(id: string, type: QuestionType, title: string) {
+    constructor(id: string, type: QuestionType, title: TextMessage) {
         super(id, ItemType.Question, title);
         this.questionType = type;
     }
@@ -21,7 +19,11 @@ export abstract class Question extends Item {
                 throw new Error("missing '" + required + "' attribute");
             }
         });
-        this.questionType = (<any>QuestionType)[o.questionType];
+        if (typeof(o.questionType) === "string") {
+            this.questionType = (<any>QuestionType)[o.questionType];
+        } else {
+            this.questionType = o.questionType as QuestionType;
+        }
         return this;
     }
 
@@ -30,5 +32,4 @@ export abstract class Question extends Item {
         result.questionType = QuestionType[this.questionType];
         return result;
     }
-
 }

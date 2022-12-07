@@ -1,13 +1,13 @@
-import { OpenQuestion, Catalog, Group, Item, ItemCollection } from './';
+import { HierarchyObjectCollection, OpenQuestion, Catalog, Group, Item  } from '../';
 
-describe('testing ItemCollection class ', () => {
+describe('testing HierarchyObjectCollection class ', () => {
     test('constructor', () => {
-        let col = new ItemCollection<Item>();
-        expect(col).toBeInstanceOf(ItemCollection);
+        let col = new HierarchyObjectCollection<Item>();
+        expect(col).toBeInstanceOf(HierarchyObjectCollection);
     });
 
     test('collection operations', () => {
-        let col = new ItemCollection<Item>();
+        let col = new HierarchyObjectCollection<Item>();
         expect(col.size).toBe(0);
         let root = new Catalog("root", "Catalog");
         col.set("root", root);
@@ -33,7 +33,7 @@ describe('testing ItemCollection class ', () => {
     });
 
     test('serialization', () => {
-        let col = new ItemCollection<Item>();
+        let col = new HierarchyObjectCollection<Item>();
         let root = new Catalog("root", "Catalog");
         col.set("root", root);
         let group = new Group("group", "Group");
@@ -49,8 +49,9 @@ describe('testing ItemCollection class ', () => {
         col.read(ser);
 
         expect(col.get("root.item3")).toBeInstanceOf(OpenQuestion);
+        expect(item1.path).toBe("root.group.item1");
 
-        expect(() => { ItemCollection.load(undefined) }).toThrow();
-        expect(ItemCollection.load("{  }")).toBeInstanceOf(ItemCollection);
+        expect(() => { HierarchyObjectCollection.load(undefined) }).toThrow();
+        expect(HierarchyObjectCollection.load("{  }")).toBeInstanceOf(HierarchyObjectCollection);
     });
 });

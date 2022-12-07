@@ -1,10 +1,8 @@
-import { Item } from "./item";
-import { itemFromAny } from "./item_factory";
-import { Serializable } from "./serializable";
+import { Item, itemFromAny, Serializable, Hierarchical } from "..";
 
 export const PATH_SEPARATOR = ".";
 
-export class ItemCollection<T extends Item> implements Map<string, T>, Serializable<ItemCollection<T>>  {
+export class HierarchyObjectCollection<T extends Hierarchical> implements Map<string, T>, Serializable<HierarchyObjectCollection<T>>  {
     private readonly items: Map<string, T>;
     constructor() {
         this.items = new Map<string, T>();
@@ -21,8 +19,9 @@ export class ItemCollection<T extends Item> implements Map<string, T>, Serializa
             throw new Error("invalid data: "+ JSON.stringify(o));
         }
         o.forEach( (src: any )  => {
-            let item = itemFromAny(src)
-            this.set(item.id, item as T);
+            let item = itemFromAny(src) ;
+            let unk = item as unknown;
+            this.set(item.id, unk as T);
         });
         return this;
     }
@@ -35,11 +34,11 @@ export class ItemCollection<T extends Item> implements Map<string, T>, Serializa
         return result;
     }
 
-    static load(o: any): ItemCollection<Item> {
+    static load(o: any): HierarchyObjectCollection<Item> {
         if (typeof o === "string") {
             o = JSON.parse(o);
         }
-        let c = new ItemCollection<Item>();
+        let c = new HierarchyObjectCollection<Item>();
         c.read(o);
         return c;
     }

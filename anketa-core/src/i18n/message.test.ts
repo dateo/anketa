@@ -1,5 +1,4 @@
-import { Context } from './context';
-import { Message } from './message';
+import { I18nContext, Message } from '../';
 
 describe('testing Base class ', () => {
     test('empty text should be rejected', () => {
@@ -12,7 +11,7 @@ describe('testing Base class ', () => {
         expect(() => { let test = new Message("test", "some test") })
     });
     test('to string ', () => {
-        let ctx = new Context();
+        let ctx = new I18nContext();
         ctx.setNumber("number", 10000.10);
         let test = new Message("test", "Number value: ")
         expect(test.toString()).toBe(test.render(ctx));
@@ -30,7 +29,7 @@ describe('testing Base class ', () => {
     });
 
     test('render de-de ', () => {
-        let ctx = new Context(new Intl.Locale("de-DE"));
+        let ctx = new I18nContext(new Intl.Locale("de-DE"));
         ctx.setNumber("number", 10000.10);
         let test = new Message("test", "Number value: {number}")
         let rendered = test.render(ctx);
@@ -47,7 +46,7 @@ describe('testing Base class ', () => {
         expect(rendered).toMatch(/Currency value: 50.123,95\s€/);
     });
     test('render en-us', () => {
-        let ctx = new Context(new Intl.Locale("en-US"));
+        let ctx = new I18nContext(new Intl.Locale("en-US"));
         ctx.setNumber("number", 10000.10);
         let test = new Message("test", "Number value: {number}")
         let rendered = test.render(ctx);

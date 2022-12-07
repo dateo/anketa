@@ -1,6 +1,6 @@
-[anketa-core](../README.md) / [Exports](../modules.md) / ItemCollection
+[anketa-core](../README.md) / [Exports](../modules.md) / HierarchyObjectCollection
 
-# Class: ItemCollection<T\>
+# Class: HierarchyObjectCollection<T\>
 
 ## Type parameters
 
@@ -12,38 +12,38 @@
 
 - `Map`<`string`, `T`\>
 
-  ↳ **`ItemCollection`**
+  ↳ **`HierarchyObjectCollection`**
 
 ## Table of contents
 
 ### Constructors
 
-- [constructor](ItemCollection.md#constructor)
+- [constructor](HierarchyObjectCollection.md#constructor)
 
 ### Properties
 
-- [[toStringTag]](ItemCollection.md#[tostringtag])
-- [size](ItemCollection.md#size)
-- [[species]](ItemCollection.md#[species])
+- [[toStringTag]](HierarchyObjectCollection.md#[tostringtag])
+- [size](HierarchyObjectCollection.md#size)
+- [[species]](HierarchyObjectCollection.md#[species])
 
 ### Methods
 
-- [[iterator]](ItemCollection.md#[iterator])
-- [clear](ItemCollection.md#clear)
-- [delete](ItemCollection.md#delete)
-- [entries](ItemCollection.md#entries)
-- [forEach](ItemCollection.md#foreach)
-- [get](ItemCollection.md#get)
-- [has](ItemCollection.md#has)
-- [keys](ItemCollection.md#keys)
-- [set](ItemCollection.md#set)
-- [values](ItemCollection.md#values)
+- [[iterator]](HierarchyObjectCollection.md#[iterator])
+- [clear](HierarchyObjectCollection.md#clear)
+- [delete](HierarchyObjectCollection.md#delete)
+- [entries](HierarchyObjectCollection.md#entries)
+- [forEach](HierarchyObjectCollection.md#foreach)
+- [get](HierarchyObjectCollection.md#get)
+- [has](HierarchyObjectCollection.md#has)
+- [keys](HierarchyObjectCollection.md#keys)
+- [set](HierarchyObjectCollection.md#set)
+- [values](HierarchyObjectCollection.md#values)
 
 ## Constructors
 
 ### constructor
 
-• **new ItemCollection**<`T`\>(`entries?`)
+• **new HierarchyObjectCollection**<`T`\>(`entries?`)
 
 #### Type parameters
 
@@ -65,7 +65,7 @@ Map<string,T\>.constructor
 
 node_modules/typescript/lib/lib.es2015.collection.d.ts:53
 
-• **new ItemCollection**<`T`\>(`iterable?`)
+• **new HierarchyObjectCollection**<`T`\>(`iterable?`)
 
 #### Type parameters
 
@@ -318,7 +318,7 @@ ___
 
 ### set
 
-▸ **set**(`key`, `value`): [`ItemCollection`](ItemCollection.md)<`T`\>
+▸ **set**(`key`, `value`): [`HierarchyObjectCollection`](HierarchyObjectCollection.md)<`T`\>
 
 Adds a new element with a specified key and value to the Map. If an element with the same key already exists, the element will be updated.
 
@@ -331,7 +331,7 @@ Adds a new element with a specified key and value to the Map. If an element with
 
 #### Returns
 
-[`ItemCollection`](ItemCollection.md)<`T`\>
+[`HierarchyObjectCollection`](HierarchyObjectCollection.md)<`T`\>
 
 #### Inherited from
 

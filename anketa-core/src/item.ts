@@ -1,106 +1,54 @@
-import { Message } from "./i18n/message";
-import { Identifiable, validPath, ItemCollection, ItemType } from "./";
-import { Serializable } from "./serializable";
+import { Serializable, HierarchyObject, ItemType, TextMessage, validText, saveTextMessage, readTextMessage } from "./";
 
-export abstract class Item extends Identifiable implements Serializable<Message>  {
+export abstract class Item extends HierarchyObject<Item> implements Serializable<Item>  {
     _type: ItemType;
-    title: string;
-    parent: Item | undefined;
-    children: ItemCollection<Item>;
+    title: TextMessage;
+    readonly attributes: Map<string, any>;
 
-    constructor(id: string, type: ItemType, title: string) {
+
+    constructor(id: string, type: ItemType, title: TextMessage) {
         super(id);
-        if (!validPath.test(title)) {
+        if (!validText(title)) {
             throw new Error("invalid title path '" + title + "'");
         }
         this._type = type;
         this.title = title;
-        this.children = new ItemCollection()
+        this.attributes = new Map<string, any>();
     }
 
     public read(o: any): this {
         super.read(o);
-        ["title", "type"].forEach((required: string) => {
+        this.attributes.clear();
+        if (o.hasOwnProperty("attributes")) {
+            Object.entries<Map<string, any>>(o.attributes).forEach((entry: [string, any]) => {
+                this.attributes.set(entry[0], entry[1]);
+            });
+        }
+
+        ["type", "title"].forEach((required: string) => {
             if (!o.hasOwnProperty(required)) {
                 throw new Error("missing '" + required + "' attribute");
             }
         });
-
-        this._type = (<any>ItemType)[o.type];
-        this.title = o.title;
-        if (o.hasOwnProperty("children")) {
-            this.children.read(o.children);
-        } else {
-            this.children.clear();
-        }
+        this._type = o.type as ItemType;
+        this.title = readTextMessage(o.title)
         return this;
     }
 
     public save(): any {
-        let result = {
-            id: this.id,
-            type: ItemType[this._type],
-            title: this.title,
-        } as any;
-        if (this.children.size > 0) {
-            console.log(this.children.save());
-            result.children = this.children.save();
+        let result = super.save();
+        result = {
+            ...result, ...{
+                type: this.type,
+                title: saveTextMessage(this.title)
+            }
+        };
+        if (this.attributes.size > 0) {
+            result.attributes = Object.fromEntries(this.attributes)
         }
+    
+
         return result;
-    }
-
-
-    public addChild(item: Item): void {
-        if (item.parent) {
-            throw new Error("item '" + item.id + "' has alerady a parent");
-        }
-        this.children.set(item.id, item);
-        item.parent = this;
-    }
-
-    public containsChild(child: Item | string): boolean {
-        let id: string;
-        if (child instanceof Item) {
-            id = child.id;
-        } else {
-            id = child;
-        }
-        return this.children.has(id);
-    }
-    public removeChild(child: Item | string): void {
-        let id: string;
-        if (child instanceof Item) {
-            if (!child.parent) {
-                throw new Error("not a child");
-            }
-            if (child.parent != this) {
-                throw new Error("child of another item");
-            }
-            id = child.id;
-        } else {
-            id = child;
-        }
-
-        if (!this.children.has(id)) {
-            throw new Error("not a child of this");
-        }
-
-        if (child instanceof Item) {
-            child.parent = undefined;
-        } else {
-            let oldChild = this.children.get(id);
-            if (oldChild) {
-                oldChild.parent = undefined;
-            }
-        }
-        this.children.delete(id);
-    }
-
-    get path(): string {
-        if (this.parent) {
-            this.parent.path + "." + this.id;
-        }
-        return this.id;
     }
 
     get type(): ItemType {

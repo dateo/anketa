@@ -1,16 +1,15 @@
-import { DEFAULT_LANGUAGE } from "./message";
-import { Value } from "./value";
+import { DEFAULT_LANGUAGE, Value } from "./";
 
-export class Context implements Map<string, Value>  {
+export class I18nContext implements Map<string, Value>  {
     locale: Intl.Locale;
     view: any = {};
     size: number = 0;
     static fallbackLocale: Intl.Locale = new Intl.Locale("en-US");
-    static Global: Context = new Context(new Intl.Locale("en-US"))
+    static Global: I18nContext = new I18nContext(new Intl.Locale("en-US"))
 
     constructor(locale?: Intl.Locale | string | undefined) {
         if (!locale) {
-            locale = Context.fallbackLocale;
+            locale = I18nContext.fallbackLocale;
         }
         if (typeof locale === "string") {
             locale = new Intl.Locale(locale);
@@ -98,7 +97,7 @@ export class Context implements Map<string, Value>  {
             options.useGrouping = true;
             options.style = "decimal";
         }
-        return Intl.NumberFormat([this.locale.baseName + "", Context.fallbackLocale.baseName + ""], options).format(value)
+        return Intl.NumberFormat([this.locale.baseName + "", I18nContext.fallbackLocale.baseName + ""], options).format(value)
     }
 
     formatDecimal(value: number | bigint): string {
@@ -126,7 +125,7 @@ export class Context implements Map<string, Value>  {
             style: "currency",
             currency: currency,
         } as Intl.NumberFormatOptions;
-        return Intl.NumberFormat([this.locale.baseName + "", Context.fallbackLocale.baseName + ""], options).format(value)
+        return Intl.NumberFormat([this.locale.baseName + "", I18nContext.fallbackLocale.baseName + ""], options).format(value)
     }
 
     // unimplemented map functions

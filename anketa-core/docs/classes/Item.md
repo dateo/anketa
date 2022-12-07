@@ -74,7 +74,7 @@ ___
 
 ### children
 
-• **children**: [`ItemCollection`](ItemCollection.md)<[`Item`](Item.md)\>
+• **children**: [`HierarchyObjectCollection`](HierarchyObjectCollection.md)<[`Item`](Item.md)\>
 
 #### Defined in
 

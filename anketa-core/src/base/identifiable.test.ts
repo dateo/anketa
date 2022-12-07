@@ -1,4 +1,4 @@
-import { Identifiable } from './identifiable';
+import { Identifiable } from '../';
 
 describe('testing Identifyable class ', () => {
   test('empty id should be rejected', () => {

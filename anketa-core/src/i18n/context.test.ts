@@ -1,26 +1,25 @@
-import { Context } from './context';
-import { Value } from './value';
+import { I18nContext, Value } from '../';
 
 describe('testing Base class ', () => {
     test('empty default locale to be en-US', () => {
-        expect(Context.fallbackLocale.baseName).toBe("en-US");
-        expect(Context.fallbackLocale.language).toBe("en");
+        expect(I18nContext.fallbackLocale.baseName).toBe("en-US");
+        expect(I18nContext.fallbackLocale.language).toBe("en");
     });
     test('test de-DE constructor', () => {
-        let ctx = new Context("de-DE");
+        let ctx = new I18nContext("de-DE");
         expect(ctx.locale.baseName).toBe("de-DE");
         expect(ctx.locale.language).toBe("de");
         expect(ctx.language).toBe("de");
     });
 
     test('empty locale should result in default locale', () => {
-        expect(Context.fallbackLocale.baseName).toBe("en-US");
-        let ctx = new Context();
-        expect(ctx.locale.baseName).toBe(Context.fallbackLocale.baseName);
+        expect(I18nContext.fallbackLocale.baseName).toBe("en-US");
+        let ctx = new I18nContext();
+        expect(ctx.locale.baseName).toBe(I18nContext.fallbackLocale.baseName);
     });
 
     test('getter and setter work as expected', () => {
-        let ctx = new Context();
+        let ctx = new I18nContext();
         expect(ctx.size).toBe(0);
         ctx.set("text", "text");
         expect(ctx.size).toBe(1);
@@ -104,7 +103,7 @@ describe('testing Base class ', () => {
     });
 
     test('german formatting', () => {
-        let ctx = new Context("de-DE");
+        let ctx = new I18nContext("de-DE");
         expect(ctx.formatNumber(1234567.89, {})).toBe("1.234.567,89")
         expect(ctx.formatNumber(1234567.89, { style: "decimal", useGrouping: false })).toBe("1234567,89")
         expect(ctx.formatCurrency(1234567.89, "EUR")).toMatch(/1.234.567,89\s€/)
@@ -112,7 +111,7 @@ describe('testing Base class ', () => {
     });
 
     test('en us formatting', () => {
-        let ctx = new Context("en-US");
+        let ctx = new I18nContext("en-US");
         expect(ctx.formatNumber(1234567.89, {})).toBe("1,234,567.89")
         expect(ctx.formatNumber(1234567.89, { style: "decimal", useGrouping: false })).toBe("1234567.89")
         expect(ctx.formatCurrency(1234567.89, "USD")).toBe("$1,234,567.89")
@@ -120,7 +119,7 @@ describe('testing Base class ', () => {
     });
 
     test('call not implemented functions', () => {
-        let ctx = new Context();
+        let ctx = new I18nContext();
 
         expect(ctx.values).toThrow();
         expect(ctx.keys).toThrow();

@@ -6,7 +6,7 @@ function questionFromAny(src: any): Question {
     }
 
     let qt: QuestionType;
-    if (typeof src.QuestionType === "string") {
+    if (typeof(src.questionType) === "string") {
         qt = (<any>QuestionType)[src.questionType];
     } else {
         qt = src.questionType as QuestionType;
@@ -22,6 +22,7 @@ function questionFromAny(src: any): Question {
 
 export function itemFromAny(src: any): Item {
     if (!src.hasOwnProperty("type")) {
+        console.log(src);
         throw new Error("Item has no type");
     }
     let typ: ItemType;
@@ -38,7 +39,7 @@ export function itemFromAny(src: any): Item {
                 let grp = new Group("t_m_p", "import");
                 return grp.read(src);
             case ItemType.Question as ItemType:
-            return questionFromAny(src);
+                return questionFromAny(src);
     }
     throw new Error("unsupported item type '" + src.type + "'");
 }

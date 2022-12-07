@@ -13,7 +13,7 @@
 
 - [Identifiable](classes/Identifiable.md)
 - [Item](classes/Item.md)
-- [ItemCollection](classes/ItemCollection.md)
+- [HierarchyObjectCollection](classes/HierarchyObjectCollection.md)
 - [OpenQuestion](classes/OpenQuestion.md)
 - [Question](classes/Question.md)
 - [Text](classes/Text.md)

@@ -1,11 +1,9 @@
-import { render as MustacheRender }  from "mustache";
-import { Identifiable } from "../identifiable";
-import { Serializable } from "../serializable";
-import { Context } from "./context";
+import { render as MustacheRender } from "mustache";
+import { HierarchyObject, Hierarchical, Serializable, I18nContext } from "../";
 
 export const DEFAULT_LANGUAGE = "EN";
 
-export class Message extends Identifiable implements Serializable<Message>   {
+export class Message extends HierarchyObject<Hierarchical> implements Serializable<Message>   {
     private readonly translations: Map<string, string>;
 
     public constructor(id: string, message: string, language?: string);
@@ -92,18 +90,18 @@ export class Message extends Identifiable implements Serializable<Message>   {
     }
 
     public toString(): string {
-        return this.render(Context.Global);
+        return this.render(I18nContext.Global);
     }
 
-    public render(context?: Context | any): string {
+    public render(context?: I18nContext | any): string {
         let view = {};
-        if (context && context instanceof Context) {
+        if (context && context instanceof I18nContext) {
             view = context.view
         } else {
             if (context) {
                 view = context;
             }
-            context = Context.Global;
+            context = I18nContext.Global;
         }
 
         return MustacheRender(this.getTranslation(context.langauge), view, undefined, ["{", "}"]);
