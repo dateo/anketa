@@ -1,17 +1,17 @@
-import { GlobalMessages, Message, newTranslation, Translation, Translations, ValidatorType } from "../";
-import { ValidationContext, ValidationError, Validator, Diagnostics, Diagnostic, Severity } from "./";
+import { GlobalMessages, Translation, ValidatorType } from "../";
+import { ValidationContext, ValidationError, Validator } from "./";
 
 const text_errors_to_short = "default.validators.text.errors.to_short";
 const text_errors_to_long = "default.validators.text.errors.to_long";
 const text_errors_pattern = "default.validators.text.errors.pattern";
 const text_errors_multiline = "default.validators.text.errors.multiline";
 
-GlobalMessages.setTranslations(text_errors_to_short, [newTranslation("en", "Value is to short"), newTranslation("de", "Eingabe zu kurz")]);
-GlobalMessages.setTranslations(text_errors_to_long, [newTranslation("en", "Value is to long"), newTranslation("de", "Eingabe zu lang")]);
-GlobalMessages.setTranslations(text_errors_pattern, [newTranslation("en", "Value does not match required pattern"), newTranslation("de", "Eingabe entspricht nicht dem erforderlichen Muster")]);
-GlobalMessages.setTranslations(text_errors_multiline, [newTranslation("en", "Value must be single line"), newTranslation("de", "Eingabe muss einzeilig sein")]);
+GlobalMessages.setTranslations(text_errors_to_short, [new Translation("en", "Value is to short"), new Translation("de", "Eingabe zu kurz")]);
+GlobalMessages.setTranslations(text_errors_to_long, [new Translation("en", "Value is to long"), new Translation("de", "Eingabe zu lang")]);
+GlobalMessages.setTranslations(text_errors_pattern, [new Translation("en", "Value does not match required pattern"), new Translation("de", "Eingabe entspricht nicht dem erforderlichen Muster")]);
+GlobalMessages.setTranslations(text_errors_multiline, [new Translation("en", "Value must be single line"), new Translation("de", "Eingabe muss einzeilig sein")]);
 
-var  hasLineBreaks = /[\n\r]+/s;
+var hasLineBreaks = /[\n\r]+/s;
 
 
 export class TextValidator extends Validator {
@@ -36,7 +36,7 @@ export class TextValidator extends Validator {
       result = false;
     }
 
-    if (this.pattern && !this.pattern.test(val) ) {
+    if (this.pattern && !this.pattern.test(val)) {
       ctx.diagnostics.push(new ValidationError(text_errors_pattern));
       result = false;
     }

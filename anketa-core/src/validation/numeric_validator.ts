@@ -1,6 +1,5 @@
-import { ValidatorType } from "../types";
-import { Validator } from "./validator";
-
+import { GlobalMessages, Translation, ValidatorType } from "../";
+import { ValidationContext, ValidationError, Validator } from "./";
 
 export class NumericValidator extends Validator {
     min: number = Number.MIN_SAFE_INTEGER;
@@ -8,8 +7,42 @@ export class NumericValidator extends Validator {
     // 0 means integer
     private _decimals: number = 0;
 
-    constructor () {
+    constructor() {
         super(ValidatorType.Numeric);
+    }
+
+    static numeric_errors_to_low = "default.validators.numeric.errors.to_short";
+    static numeric_errors_to_high = "default.validators.numeric.errors.to_long";
+    static numeric_errors_nan = "default.validators.numeric.errors.nan";
+    static {
+        GlobalMessages.setTranslations(NumericValidator.numeric_errors_to_low, [new Translation("en", "Value is to low"), new Translation("de", "Eingabewert ist gering")]);
+        GlobalMessages.setTranslations(NumericValidator.numeric_errors_to_high, [new Translation("en", "Value is to high"), new Translation("de", "Eingabewert zu hoch")]);
+        GlobalMessages.setTranslations(NumericValidator.numeric_errors_nan, [new Translation("en", "Value is not a number"), new Translation("de", "Eingabe ist keien Zahl")]);
+    }
+
+
+    public validate(val: string, ctx: ValidationContext): boolean {
+        let result = true;
+        let nVal: number;
+        if (this.decimals > 0) {
+            nVal = ctx.i18nContext.parseFloat(val);
+        } else {
+            nVal = ctx.i18nContext.parseInt(val);
+        }
+        if (nVal == Number.NaN) {
+            ctx.diagnostics.push(new ValidationError(NumericValidator.numeric_errors_nan));
+            result = false;
+        } else {
+            if (val.length < this.min) {
+                ctx.diagnostics.push(new ValidationError(NumericValidator.numeric_errors_to_low));
+                result = false;
+            }
+            if (val.length > this.max) {
+                ctx.diagnostics.push(new ValidationError(NumericValidator.numeric_errors_to_high));
+                result = false;
+            }
+        }
+        return result;
     }
 
     public read(o: any): this {
@@ -41,13 +74,13 @@ export class NumericValidator extends Validator {
         return result;
     }
 
-    public get decimals():number {
+    public get decimals(): number {
         return this.decimals;
     }
     public set decimals(val: number) {
         if (val < 0) {
             throw new Error("decimals must be 0 or a positive number");
-        } 
+        }
         this._decimals = val;
     }
 }

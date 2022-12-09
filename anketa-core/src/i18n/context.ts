@@ -2,6 +2,10 @@ import { DEFAULT_LANGUAGE, Value } from "./";
 
 export class I18nContext implements Map<string, Value>  {
     locale: Intl.Locale;
+    numberFormat: Intl.NumberFormat;
+    numberGroupSeparator: string = ",";
+    numberFractionSeparator: string = ".";
+
     view: any = {};
     size: number = 0;
     static fallbackLocale: Intl.Locale = new Intl.Locale("en-US");
@@ -15,6 +19,15 @@ export class I18nContext implements Map<string, Value>  {
             locale = new Intl.Locale(locale);
         }
         this.locale = locale;
+        this.numberFormat = new Intl.NumberFormat(locale.baseName);
+        let parts = this.numberFormat.formatToParts(10000.12);
+        parts.forEach( (part: Intl.NumberFormatPart) => {
+            if (part.type === "group" ) {
+                this.numberGroupSeparator = part.value;
+            } else if (part.type === "decimal" ) {
+                this.numberFractionSeparator = part.value;
+            }
+        }) 
     }
 
 
@@ -55,6 +68,27 @@ export class I18nContext implements Map<string, Value>  {
         }
         this.view[key] = value;
         return this;
+    }
+
+    normalizeNumberString(val: string): string {
+        if (this.numberGroupSeparator !== "") {
+            val = val.replaceAll(this.numberGroupSeparator, "");
+        }
+        if (this.numberFractionSeparator !== ".") {
+            val = val.replaceAll(this.numberFractionSeparator, ".");
+        }
+        return val;
+    }
+
+
+    parseInt(val: string): number {
+        val = this.normalizeNumberString(val);
+        return parseInt(val); 
+    }
+
+    parseFloat(val: string): number {
+        val = this.normalizeNumberString(val);
+        return parseFloat(val); 
     }
 
     setNumber(key: string, value: number | bigint): this {

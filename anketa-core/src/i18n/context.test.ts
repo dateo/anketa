@@ -10,6 +10,23 @@ describe('testing Base class ', () => {
         expect(ctx.locale.baseName).toBe("de-DE");
         expect(ctx.locale.language).toBe("de");
         expect(ctx.language).toBe("de");
+        expect(ctx.numberGroupSeparator).toBe(".");
+        expect(ctx.numberFractionSeparator).toBe(",");
+        expect(ctx.parseInt("10.000")).toBe(10000);
+        expect(ctx.parseFloat("10.000,23")).toBe(10000.23);
+        expect(ctx.parseInt("x")).toBe(Number.NaN);
+    });
+
+    test('test de-DE constructor', () => {
+        let ctx = new I18nContext("en-US");
+        expect(ctx.locale.baseName).toBe("en-US");
+        expect(ctx.locale.language).toBe("en");
+        expect(ctx.language).toBe("en");
+        expect(ctx.numberGroupSeparator).toBe(",");
+        expect(ctx.numberFractionSeparator).toBe(".");
+        expect(ctx.parseInt("10,000")).toBe(10000);
+        expect(ctx.parseFloat("10,000.23")).toBe(10000.23);
+        expect(ctx.parseInt("x")).toBe(Number.NaN);
     });
 
     test('empty locale should result in default locale', () => {

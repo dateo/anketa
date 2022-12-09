@@ -31,7 +31,7 @@ export abstract class Item extends HierarchyObject<Item> implements Serializable
             }
         });
         this._type = o.type as ItemType;
-        this.title = readTextMessage(o.title)
+        this.title = readTextMessage(o.title, this.path);
         return this;
     }
 

@@ -1,4 +1,4 @@
-import { OpenQuestion, Group, itemFromAny, Message } from '.';
+import { OpenQuestion, Group, itemFromAny, Translation } from '.';
 
 describe('testing ItemFactory ', () => {
  
@@ -8,7 +8,7 @@ describe('testing ItemFactory ', () => {
     child.attributes.set("attr", "attrval");
     group.addChild(child);
 
-    let child2 = new OpenQuestion("child2", new Message("test", "some test"));
+    let child2 = new OpenQuestion("child2", new Translation( "EN", "some test")  );
     child2.attributes.set("attr2", "attrval2");
     group.addChild(child2);
 

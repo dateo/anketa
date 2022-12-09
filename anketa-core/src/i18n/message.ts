@@ -1,32 +1,46 @@
 import { render as MustacheRender } from "mustache";
-import { HierarchyObject, Hierarchical, Serializable, I18nContext } from "../";
+import { Serializable, I18nContext, PathSegment, Identifiable, Hierarchical } from "../";
+import { PATH_SEPARATOR } from "../base/hierarchy_item_collection";
 
 export const DEFAULT_LANGUAGE = "EN";
 
-export type Translation = {
-  language: string,
-  message: string,
+export class Translation implements Serializable<Translation> {
+    language: string;
+    message: string;
+
+    constructor (language: string, message: string) {
+        this.language = language;
+        this.message = message;
+    }
+    read(o: any) {
+        for (let lang in o) {
+            this.language = lang;
+            this.message = o[lang];
+            return;
+        }
+    }
+    save() {
+        let result =  {} as any;
+        result [this.language] = this.message;
+        return result;
+    }
 };
 
-export function newTranslation(language: string, message: string) : Translation {
-  return {
-    language: language,
-    message: message,
-  }
-}
 
 export type Translations = Array<Translation>;
 
 
-export class Message extends HierarchyObject<Hierarchical> implements Serializable<Message>   {
+export class Message implements Identifiable , Serializable<Message>   {
     private readonly translations: Map<string, string>;
-
+    id: string;
     public constructor(id: string, message: string, language?: string);
     public constructor(id: string);
     public constructor(id: string, translations: Translations);
 
     public constructor(...args: any[]) {
-        super(args[0]);
+        let parts = args[0].split(PATH_SEPARATOR);
+        this.id=args[0];
+
         this.translations = new Map<string, string>();
         if (args.length == 1) {
             return;
@@ -38,13 +52,12 @@ export class Message extends HierarchyObject<Hierarchical> implements Serializab
         }
 
         if (args.length == 2 && Array.isArray(args[1])) {
-          let translations = args[1] as Translations;
-          translations.forEach( (v: Translation) =>{
-            this.setTranslation(v.language, v.message);
-          } );
-          return;
-      }
-
+            let translations = args[1] as Translations;
+            translations.forEach((v: Translation) => {
+                this.setTranslation(v.language, v.message);
+            });
+            return;
+        }
 
         if (args.length >= 2) {
             language = args[2];
@@ -65,20 +78,14 @@ export class Message extends HierarchyObject<Hierarchical> implements Serializab
     }
 
     public read(o: any): this {
-        super.read(o);
-        if (o.hasOwnProperty("translations")) {
-            for (let lng in o.translations) {
-                this.setTranslation(lng, o.translations[lng]);
-            }
+        for (let lng in o) {
+            this.setTranslation(lng, o[lng]);
         }
         return this;
     }
 
     save(): any {
-        return {
-            id: this.id,
-            translations: Object.fromEntries(this.translations),
-        };
+        return Object.fromEntries(this.translations);
     }
 
     public setTranslation(language: string, message: string) {
@@ -132,4 +139,5 @@ export class Message extends HierarchyObject<Hierarchical> implements Serializab
 
         return MustacheRender(this.getTranslation(context.langauge), view, undefined, ["{", "}"]);
     }
+
 }

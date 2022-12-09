@@ -17,6 +17,8 @@ export interface DiagnosticInfo {
     // Summary is a short description of the problem, rendered above location
     // information
     readonly detail?: TextMessage;
+    // Source of the information
+    readonly source?: Object;
 }
 
 export class Diagnostic implements DiagnosticInfo {
@@ -32,9 +34,13 @@ export class Diagnostic implements DiagnosticInfo {
     // information
     readonly detail?: TextMessage;
 
-    constructor(severity: Severity, summary: TextMessage, detail?: TextMessage) {
+    // Source of the information
+    readonly source?: Object;
+
+    constructor(severity: Severity, summary: TextMessage, detail?: TextMessage, source?: Object) {
         this.severity = severity;
         this.summary = summary;
         this.detail = detail;
+        this.source = source;
     }
 }

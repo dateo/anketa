@@ -1,27 +1,38 @@
-import { Identifiable } from "./identifiable"
-import { HierarchyObjectCollection } from "./hierarchy_item_collection"
+import { Identifiable, PathSegment } from "./identifiable"
+import { HierarchyObjectCollection, PATH_SEPARATOR } from "./hierarchy_item_collection"
+import { Serializable } from "./serializable";
 
-export interface Hierarchical extends Identifiable {
+
+export interface Hierarchical extends Identifiable, Serializable<Identifiable> {
+    path: string;
     parent: Hierarchical | undefined;
     children: HierarchyObjectCollection<Hierarchical>;
-    get path(): string;
 }
 
-export abstract class HierarchyObject<T extends Hierarchical> extends Identifiable implements Hierarchical {
+export function isHierarchyObject(t :  Hierarchical): t is HierarchyObject<Hierarchical> {
+    return (t as HierarchyObject<Hierarchical>).isHierarchyObject === true
+}
+
+export class HierarchyObject<T extends Hierarchical> extends PathSegment implements Hierarchical  {
     parent: T | undefined;
     children: HierarchyObjectCollection<T>;
-
+    readonly isHierarchyObject: boolean = true;
+   
     constructor(id: string) {
         super(id);
         this.children = new HierarchyObjectCollection()
     }
 
     public read(o: any): this {
-        super.read(o);
         this.children.clear();
+        if (o.hasOwnProperty("id")) {
+            this._id = o.id;
+        } else {
+            throw new Error("id is missing");
+        }
         if (o.hasOwnProperty("children")) {
             this.children.read(o.children);
-            this.children.forEach((value: T, key: string) => {
+            this.children.forEach((value: Hierarchical, key: string) => {
                 value.parent = this;
             })
         }
@@ -85,10 +96,12 @@ export abstract class HierarchyObject<T extends Hierarchical> extends Identifiab
     }
 
     get path(): string {
-        if (this.parent) {
-            return this.parent.path + "." + this.id;
+        let p: T | undefined = this.parent;
+        let path = this.id;
+        while (p) {
+            path =p.id + PATH_SEPARATOR  + path;
+            p = p.parent as  T | undefined;
         }
-        return this.id;
+        return path;
     }
-
 }

@@ -1,25 +1,32 @@
-import { Item, itemFromAny, Serializable, Hierarchical } from "..";
+import { Item, itemFromAny, Serializable, Hierarchical, HierarchyObject} from "..";
 
 export const PATH_SEPARATOR = ".";
 
-export class HierarchyObjectCollection<T extends Hierarchical> implements Map<string, T>, Serializable<HierarchyObjectCollection<T>>  {
-    private readonly items: Map<string, T>;
+export function isHierarchyObjectCollection(t :  Object): t is HierarchyObjectCollection<Hierarchical> {
+    return (t as HierarchyObjectCollection<Hierarchical>).isHierarchyCollection === true
+}
+
+export class HierarchyObjectCollection<T extends Hierarchical > implements Map<string, Hierarchical>, Serializable<HierarchyObjectCollection<T>>  {
+    private readonly items: Map<string, Hierarchical>;
+    readonly isHierarchyCollection: boolean = true;
+    t!: { new(): T; };
+
     constructor() {
-        this.items = new Map<string, T>();
+        this.items = new Map<string, Hierarchical>();
     }
     read(o: any): this {
         this.items.clear();
-        if (typeof(o) === "string") {
+        if (typeof (o) === "string") {
             o = JSON.parse(o);
         }
         if (!Array.isArray(o)) {
             if (Object.keys(o).length == 0) {
                 return this;
             }
-            throw new Error("invalid data: "+ JSON.stringify(o));
+            throw new Error("invalid data: " + JSON.stringify(o));
         }
-        o.forEach( (src: any )  => {
-            let item = itemFromAny(src) ;
+        o.forEach((src: any) => {
+            let item = itemFromAny(src);
             let unk = item as unknown;
             this.set(item.id, unk as T);
         });
@@ -28,7 +35,7 @@ export class HierarchyObjectCollection<T extends Hierarchical> implements Map<st
 
     save(): any {
         let result = new Array<T>();
-        this.items.forEach( (item: T ) => {
+        this.items.forEach((item: Hierarchical) => {
             result.push(item.save());
         });
         return result;
@@ -43,8 +50,6 @@ export class HierarchyObjectCollection<T extends Hierarchical> implements Map<st
         return c;
     }
 
-
-
     clear(): void {
         this.items.clear()
     }
@@ -52,29 +57,35 @@ export class HierarchyObjectCollection<T extends Hierarchical> implements Map<st
         return this.items.delete(key);
     }
 
-
     getFlatMap(target?: Map<string, T>): Map<string, T> {
         if (!target) {
             target = new Map<string, T>();
         }
-        this.items.forEach((value: T, key: string, map: Map<string, T>) => {
-            target?.set(value.path, value);
-            if (value.children) {
+        this.items.forEach((value: Hierarchical, key: string, map: Map<string, Hierarchical>) => {
+            if (isHierarchyObjectCollection(value)) {
                 value.children.getFlatMap(target);
+            } else {
+                let item = value as T;
+                if (target) {
+                    target.set(item.path, item);
+                }
+                if (item.children) {
+                    item.children.getFlatMap(target);
+                }
             }
         });
         return target;
     }
 
-    forEach(callbackfn: (value: T, key: string, map: Map<string, T>) => void, thisArg?: any): void {
+    forEach(callbackfn: (value: Hierarchical, key: string, map: Map<string, Hierarchical>) => void, thisArg?: any): void {
         this.items.forEach(callbackfn, thisArg);
     }
 
-    get(key: string): T | undefined {
+    get(key: string): Hierarchical | undefined {
         var path = "";
         let i = key.indexOf(PATH_SEPARATOR)
         if (i > -1) {
-            path = key.substring(i+1);
+            path = key.substring(i + 1);
             key = key.substring(0, i);
         }
         let r = this.items.get(key);
@@ -88,26 +99,33 @@ export class HierarchyObjectCollection<T extends Hierarchical> implements Map<st
         return r;
     }
 
-    add(key: string, item : T) {
+    add(key: string, item: T) {
         var path = "";
         let i = key.indexOf(PATH_SEPARATOR)
         if (i > -1) {
-            path = key.substring(i+1);
+            path = key.substring(i + 1);
             key = key.substring(0, i);
         }
-        let r = this.items.get(key);
-        if (r && path != "") {
-            r.children.add(path, item);
+        if (path != "") {
+            let r: Hierarchical | undefined;
+            if (!this.items.has(key)) {
+                r = new HierarchyObject(key);
+                this.items.set(key, r)
+            }
+            r = this.items.get(key);
+            if (r && path != "") {
+                r.children.add(path, item);
+            }
             return;
         }
-        this.items.set(key,item);
+        this.items.set(key, item);
     }
-   
+
     has(key: string): boolean {
         var path = "";
         let i = key.indexOf(PATH_SEPARATOR)
         if (i > -1) {
-            path = key.substring(i+1);
+            path = key.substring(i + 1);
             key = key.substring(0, i);
         }
         let r = this.items.get(key);
@@ -132,7 +150,7 @@ export class HierarchyObjectCollection<T extends Hierarchical> implements Map<st
         return this.getFlatMap().size;
     }
 
-    entries(): IterableIterator<[string, T]> {
+    entries(): IterableIterator<[string, Hierarchical]> {
         return this.items.entries();
     }
     keys(): IterableIterator<string> {
@@ -141,10 +159,10 @@ export class HierarchyObjectCollection<T extends Hierarchical> implements Map<st
     pathes(): IterableIterator<string> {
         return this.getFlatMap().keys();
     }
-    values(): IterableIterator<T> {
+    values(): IterableIterator<Hierarchical> {
         return this.items.values();
     }
-    [Symbol.iterator](): IterableIterator<[string, T]> {
+    [Symbol.iterator](): IterableIterator<[string, Hierarchical]> {
         return this.items[Symbol.iterator]();
     }
     [Symbol.toStringTag]: string = "ItemCollextion";

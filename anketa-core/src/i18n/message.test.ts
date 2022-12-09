@@ -68,12 +68,10 @@ describe('testing Base class ', () => {
         message.setTranslation("DE", "ein Test");
         let obj = message.save();
 
-        expect(obj["id"]).toBe(message.id);
-        expect(obj["translations"]).toBeDefined();
-        expect(obj["translations"]["DE"]).toBe("ein Test");
+        expect(obj["EN"]).toBe("a test");
+        expect(obj["DE"]).toBe("ein Test");
 
         let read = Message.load(obj);
-        expect(read.id).toBe(message.id);
         expect(read.getTranslation("DE")).toBe("ein Test");
     });
 });
