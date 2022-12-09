@@ -1,15 +1,6 @@
 import { GlobalMessages, Translation, ValidatorType } from "../";
 import { ValidationContext, ValidationError, Validator } from "./";
 
-const text_errors_to_short = "default.validators.text.errors.to_short";
-const text_errors_to_long = "default.validators.text.errors.to_long";
-const text_errors_pattern = "default.validators.text.errors.pattern";
-const text_errors_multiline = "default.validators.text.errors.multiline";
-
-GlobalMessages.setTranslations(text_errors_to_short, [new Translation("en", "Value is to short"), new Translation("de", "Eingabe zu kurz")]);
-GlobalMessages.setTranslations(text_errors_to_long, [new Translation("en", "Value is to long"), new Translation("de", "Eingabe zu lang")]);
-GlobalMessages.setTranslations(text_errors_pattern, [new Translation("en", "Value does not match required pattern"), new Translation("de", "Eingabe entspricht nicht dem erforderlichen Muster")]);
-GlobalMessages.setTranslations(text_errors_multiline, [new Translation("en", "Value must be single line"), new Translation("de", "Eingabe muss einzeilig sein")]);
 
 var hasLineBreaks = /[\n\r]+/s;
 
@@ -20,6 +11,17 @@ export class TextValidator extends Validator {
   multi_line: boolean = false;
   private _pattern: RegExp | undefined;
 
+  static text_errors_to_short = "default.validators.text.errors.to_short";
+  static text_errors_to_long = "default.validators.text.errors.to_long";
+  static text_errors_pattern = "default.validators.text.errors.pattern";
+  static text_errors_multiline = "default.validators.text.errors.multiline";
+  static {
+    GlobalMessages.setTranslations(TextValidator.text_errors_to_short, [new Translation("en", "Value is to short"), new Translation("de", "Eingabe zu kurz")]);
+    GlobalMessages.setTranslations(TextValidator.text_errors_to_long, [new Translation("en", "Value is to long"), new Translation("de", "Eingabe zu lang")]);
+    GlobalMessages.setTranslations(TextValidator.text_errors_pattern, [new Translation("en", "Value does not match required pattern"), new Translation("de", "Eingabe entspricht nicht dem erforderlichen Muster")]);
+    GlobalMessages.setTranslations(TextValidator.text_errors_multiline, [new Translation("en", "Value must be single line"), new Translation("de", "Eingabe muss einzeilig sein")]);
+  }
+
   constructor() {
     super(ValidatorType.Text);
   }
@@ -27,22 +29,22 @@ export class TextValidator extends Validator {
   public validate(val: string, ctx: ValidationContext): boolean {
     let result = true;
     if (val.length < this.min_length) {
-      ctx.diagnostics.push(new ValidationError(text_errors_to_short));
+      ctx.diagnostics.push(new ValidationError(TextValidator.text_errors_to_short, undefined, ctx.current || this));
       result = false;
-
     }
+
     if (val.length > this.max_length) {
-      ctx.diagnostics.push(new ValidationError(text_errors_to_long));
+      ctx.diagnostics.push(new ValidationError(TextValidator.text_errors_to_long, undefined, ctx.current || this));
       result = false;
     }
 
     if (this.pattern && !this.pattern.test(val)) {
-      ctx.diagnostics.push(new ValidationError(text_errors_pattern));
+      ctx.diagnostics.push(new ValidationError(TextValidator.text_errors_pattern, undefined, ctx.current || this));
       result = false;
     }
 
     if (!this.multi_line && hasLineBreaks.test(val)) {
-      ctx.diagnostics.push(new ValidationError(text_errors_multiline));
+      ctx.diagnostics.push(new ValidationError(TextValidator.text_errors_multiline, undefined, ctx.current || this));
       result = false;
     }
 
@@ -71,10 +73,10 @@ export class TextValidator extends Validator {
       id: this.type
     } as any;
     if (this.min_length != Number.MIN_SAFE_INTEGER) {
-      result.min = this.min_length;
+      result.min_length = this.min_length;
     }
     if (this.max_length != Number.MAX_SAFE_INTEGER) {
-      result.max = this.max_length;
+      result.max_length = this.max_length;
     }
     if (this._pattern) {
       result.pattern = this._pattern.source;

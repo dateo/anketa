@@ -7,7 +7,7 @@ export class ValidationError extends Error implements DiagnosticInfo {
     readonly severity: Severity = Severity.Error;
     readonly source?: Object;
 
-    constructor(summary: TextMessage, detail?: TextMessage, options?: ErrorOptions, source?: Object) {
+    constructor(summary: TextMessage, detail?: TextMessage, source?: Object, options?: ErrorOptions) {
         super(summary.toString(), options);
         this.summary = summary;
         this.detail = detail;

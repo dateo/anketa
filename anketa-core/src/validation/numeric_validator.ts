@@ -20,7 +20,6 @@ export class NumericValidator extends Validator {
         GlobalMessages.setTranslations(NumericValidator.numeric_errors_nan, [new Translation("en", "Value is not a number"), new Translation("de", "Eingabe ist keien Zahl")]);
     }
 
-
     public validate(val: string, ctx: ValidationContext): boolean {
         let result = true;
         let nVal: number;
@@ -29,16 +28,16 @@ export class NumericValidator extends Validator {
         } else {
             nVal = ctx.i18nContext.parseInt(val);
         }
-        if (nVal == Number.NaN) {
-            ctx.diagnostics.push(new ValidationError(NumericValidator.numeric_errors_nan));
+        if (Number.isNaN(nVal)) {
+            ctx.diagnostics.push(new ValidationError(NumericValidator.numeric_errors_nan, undefined, ctx.current || this, undefined));
             result = false;
         } else {
-            if (val.length < this.min) {
-                ctx.diagnostics.push(new ValidationError(NumericValidator.numeric_errors_to_low));
+            if (nVal < this.min) {
+                ctx.diagnostics.push(new ValidationError(NumericValidator.numeric_errors_to_low, undefined, ctx.current || this));
                 result = false;
             }
-            if (val.length > this.max) {
-                ctx.diagnostics.push(new ValidationError(NumericValidator.numeric_errors_to_high));
+            if (nVal > this.max) {
+                ctx.diagnostics.push(new ValidationError(NumericValidator.numeric_errors_to_high, undefined, ctx.current || this));
                 result = false;
             }
         }
@@ -75,7 +74,7 @@ export class NumericValidator extends Validator {
     }
 
     public get decimals(): number {
-        return this.decimals;
+        return this._decimals;
     }
     public set decimals(val: number) {
         if (val < 0) {
