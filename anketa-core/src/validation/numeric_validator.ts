@@ -29,15 +29,15 @@ export class NumericValidator extends Validator {
       nVal = ctx.i18nContext.parseInt(val)
     }
     if (Number.isNaN(nVal)) {
-      ctx.diagnostics.push(new ValidationError(NumericValidator.numeric_errors_nan, undefined, ctx.current || this, undefined))
+      ctx.diagnostics.push(new ValidationError(NumericValidator.numeric_errors_nan, undefined, ctx.current !== undefined ? ctx.current : this, undefined))
       result = false
     } else {
       if (nVal < this.min) {
-        ctx.diagnostics.push(new ValidationError(NumericValidator.numeric_errors_to_low, undefined, ctx.current || this))
+        ctx.diagnostics.push(new ValidationError(NumericValidator.numeric_errors_to_low, undefined, ctx.current !== undefined ? ctx.current : this))
         result = false
       }
       if (nVal > this.max) {
-        ctx.diagnostics.push(new ValidationError(NumericValidator.numeric_errors_to_high, undefined, ctx.current || this))
+        ctx.diagnostics.push(new ValidationError(NumericValidator.numeric_errors_to_high, undefined, ctx.current !== undefined ? ctx.current : this))
         result = false
       }
     }
@@ -45,13 +45,13 @@ export class NumericValidator extends Validator {
   }
 
   public read (o: any): this {
-    if (o.hasOwnProperty('min')) {
+    if (Object.prototype.hasOwnProperty.call(o, 'min')) {
       this.min = o.min
     }
-    if (o.hasOwnProperty('max')) {
+    if (Object.prototype.hasOwnProperty.call(o, 'max')) {
       this.max = o.max
     }
-    if (o.hasOwnProperty('decimals')) {
+    if (Object.prototype.hasOwnProperty.call(o, 'decimals')) {
       this.decimals = o.decimals
     }
     return this
@@ -61,10 +61,10 @@ export class NumericValidator extends Validator {
     const result = {
       id: this.type
     } as any
-    if (this.min != Number.MIN_SAFE_INTEGER) {
+    if (this.min !== Number.MIN_SAFE_INTEGER) {
       result.min = this.min
     }
-    if (this.max != Number.MAX_SAFE_INTEGER) {
+    if (this.max !== Number.MAX_SAFE_INTEGER) {
       result.max = this.max
     }
     if (this.decimals > 0) {

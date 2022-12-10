@@ -2,21 +2,21 @@ import { OpenQuestion, Catalog, Group, ItemType } from './'
 
 describe('testing Item class ', () => {
   test('empty id should be rejected', () => {
-    expect(() => { const item = new OpenQuestion('', 'title') }).toThrow()
+    expect(() => { new OpenQuestion('', 'title') }).toThrow()
   })
   test('invalid title path should be rejected', () => {
-    expect(() => { const item = new OpenQuestion('open1', '.title.') }).toThrow()
+    expect(() => { new OpenQuestion('open1', '.title.') }).toThrow()
   })
 
   test('constructors', () => {
     let item = new OpenQuestion('item', 'title')
     expect(item.id).toBe('item')
-    expect(item._title.toString()).toEqual('title')
+    expect(item.title.toString()).toEqual('title')
     expect(item.type).toBe(ItemType.Question)
 
     item = new OpenQuestion('item', 'title')
     expect(item.id).toBe('item')
-    expect(item._title.toString()).toEqual('title')
+    expect(item.title.toString()).toEqual('title')
     expect(item.type).toBe(ItemType.Question)
   })
 

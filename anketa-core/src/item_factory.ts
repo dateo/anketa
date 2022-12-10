@@ -1,7 +1,7 @@
 import { Catalog, OpenQuestion, Question, Item, QuestionType, Group, ItemType } from './'
 
 function questionFromAny (src: any): Question {
-  if (!src.hasOwnProperty('questionType')) {
+  if (!Object.prototype.hasOwnProperty.call(src, 'questionType')) {
     throw new Error('no questionType specified')
   }
 
@@ -12,16 +12,17 @@ function questionFromAny (src: any): Question {
     qt = src.questionType as QuestionType
   }
   switch (qt) {
-    case QuestionType.Open as QuestionType:
+    case QuestionType.Open as QuestionType: {
       const q = new OpenQuestion('t_m_p', 'tmp')
       q.read(src)
       return q
+    }
   }
-  throw new Error('unsupported question type ' + src.questionType)
+  throw new Error(`unsupported question type ${QuestionType[src.questionType]}`)
 }
 
 export function itemFromAny (src: any): Item {
-  if (!src.hasOwnProperty('type')) {
+  if (!Object.prototype.hasOwnProperty.call(src, 'type')) {
     console.log(src)
     throw new Error('Item has no type')
   }
@@ -32,14 +33,17 @@ export function itemFromAny (src: any): Item {
     typ = src.type as ItemType
   }
   switch (typ) {
-    case ItemType.Catalog as ItemType:
+    case ItemType.Catalog: {
       const cat = new Catalog('t_m_p', 'import')
       return cat.read(src)
-    case ItemType.Group as ItemType:
+    }
+    case ItemType.Group: {
       const grp = new Group('t_m_p', 'import')
       return grp.read(src)
-    case ItemType.Question as ItemType:
+    }
+    case ItemType.Question: {
       return questionFromAny(src)
+    }
   }
-  throw new Error("unsupported item type '" + src.type + "'")
+  throw new Error(`unsupported item type '${ItemType[src.type]}'`)
 }

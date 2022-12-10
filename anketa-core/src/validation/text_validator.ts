@@ -27,22 +27,22 @@ export class TextValidator extends Validator {
   public validate (val: string, ctx: ValidationContext): boolean {
     let result = true
     if (val.length < this.min_length) {
-      ctx.diagnostics.push(new ValidationError(TextValidator.text_errors_to_short, undefined, ctx.current || this))
+      ctx.diagnostics.push(new ValidationError(TextValidator.text_errors_to_short, undefined, ctx.current !== undefined ? ctx.current : this))
       result = false
     }
 
     if (val.length > this.max_length) {
-      ctx.diagnostics.push(new ValidationError(TextValidator.text_errors_to_long, undefined, ctx.current || this))
+      ctx.diagnostics.push(new ValidationError(TextValidator.text_errors_to_long, undefined, ctx.current !== undefined ? ctx.current : this))
       result = false
     }
 
     if ((this.pattern != null) && !this.pattern.test(val)) {
-      ctx.diagnostics.push(new ValidationError(TextValidator.text_errors_pattern, undefined, ctx.current || this))
+      ctx.diagnostics.push(new ValidationError(TextValidator.text_errors_pattern, undefined, ctx.current !== undefined ? ctx.current : this))
       result = false
     }
 
     if (!this.multi_line && hasLineBreaks.test(val)) {
-      ctx.diagnostics.push(new ValidationError(TextValidator.text_errors_multiline, undefined, ctx.current || this))
+      ctx.diagnostics.push(new ValidationError(TextValidator.text_errors_multiline, undefined, ctx.current !== undefined ? ctx.current : this))
       result = false
     }
 
@@ -50,16 +50,16 @@ export class TextValidator extends Validator {
   }
 
   public read (o: any): this {
-    if (o.hasOwnProperty('min_length')) {
+    if (Object.prototype.hasOwnProperty.call(o, 'min_length')) {
       this.min_length = o.min_length
     }
-    if (o.hasOwnProperty('max_length')) {
+    if (Object.prototype.hasOwnProperty.call(o, 'max_length')) {
       this.max_length = o.max_length
     }
-    if (o.hasOwnProperty('pattern')) {
+    if (Object.prototype.hasOwnProperty.call(o, 'pattern')) {
       this.pattern = o.pattern
     }
-    if (o.hasOwnProperty('multi_line')) {
+    if (Object.prototype.hasOwnProperty.call(o, 'multi_line')) {
       this.multi_line = o.multi_line
     }
 
@@ -70,10 +70,10 @@ export class TextValidator extends Validator {
     const result = {
       id: this.type
     } as any
-    if (this.min_length != Number.MIN_SAFE_INTEGER) {
+    if (this.min_length !== Number.MIN_SAFE_INTEGER) {
       result.min_length = this.min_length
     }
-    if (this.max_length != Number.MAX_SAFE_INTEGER) {
+    if (this.max_length !== Number.MAX_SAFE_INTEGER) {
       result.max_length = this.max_length
     }
     if (this._pattern != null) {
@@ -90,7 +90,7 @@ export class TextValidator extends Validator {
   }
 
   public set pattern (val: string | RegExp | undefined) {
-    if (!val) {
+    if (val === undefined || val === '') {
       this._pattern = undefined
       return
     }

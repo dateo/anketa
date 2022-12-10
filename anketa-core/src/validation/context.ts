@@ -17,7 +17,7 @@ export class ValidationContext {
   }
 
   setCurrent (current: any): this {
-    if ((this.history.length == 0) || (this.history[this.history.length - 1] != current)) {
+    if ((this.history.length === 0) || (this.history[this.history.length - 1] !== current)) {
       this.history.push(current)
     }
     return this

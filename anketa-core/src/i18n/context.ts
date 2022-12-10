@@ -1,4 +1,4 @@
-import { DEFAULT_LANGUAGE, Value } from './'
+import { DEFAULT_LANGUAGE, GlobalMessages, Message, TextMessage, Translation, Value } from './'
 
 export class I18nContext implements Map<string, Value> {
   locale: Intl.Locale
@@ -12,7 +12,7 @@ export class I18nContext implements Map<string, Value> {
   static Global: I18nContext = new I18nContext(new Intl.Locale('en-US'))
 
   constructor (locale?: Intl.Locale | string | undefined) {
-    if (!locale) {
+    if (locale === undefined) {
       locale = I18nContext.fallbackLocale
     }
     if (typeof locale === 'string') {
@@ -30,6 +30,34 @@ export class I18nContext implements Map<string, Value> {
     })
   }
 
+  render (text: TextMessage): string {
+    let t: TextMessage = text
+    if (typeof (t) === 'string') {
+      const msg = GlobalMessages.get(t)
+      if (msg != null) {
+        t = msg
+      } else {
+        return t
+      }
+    }
+
+    if (t instanceof Message) {
+      return t.render(this)
+    } else if (t instanceof Translation) {
+      return t.message
+    } else if (Array.isArray(t)) {
+      t.forEach((translation: Translation) => {
+        if (translation.language === this.language) {
+          return translation.message
+        }
+      })
+      if (t.length > 0) {
+        return t[0].message
+      }
+    }
+    return `${I18nContext.Global.render(t)}`
+  }
+
   [Symbol.toStringTag]: string = 'AnketaI18nContext'
 
   clear (): void {
@@ -38,8 +66,10 @@ export class I18nContext implements Map<string, Value> {
   }
 
   delete (key: string): boolean {
-    if (this.view.hasOwnProperty(key)) {
+    if (Object.prototype.hasOwnProperty.call(this.view, key)) {
+      /* eslint-disable @typescript-eslint/no-dynamic-delete */
       delete this.view[key]
+      /* eslint-enable @typescript-eslint/no-dynamic-delete */
       this.size--
       return true
     }
@@ -55,18 +85,18 @@ export class I18nContext implements Map<string, Value> {
   }
 
   get (key: string): Value | undefined {
-    if (this.view.hasOwnProperty(key)) {
+    if (Object.prototype.hasOwnProperty.call(this.view, key)) {
       return this.view[key]
     }
     return undefined
   }
 
   has (key: string): boolean {
-    return this.view.hasOwnProperty(key); 0
+    return Object.prototype.hasOwnProperty.call(this.view, key)
   }
 
   set (key: string, value: Value): this {
-    if (!this.view.hasOwnProperty(key)) {
+    if (!Object.prototype.hasOwnProperty.call(this.view, key)) {
       this.size++
     }
     this.view[key] = value
@@ -94,42 +124,42 @@ export class I18nContext implements Map<string, Value> {
   }
 
   setNumber (key: string, value: number | bigint): this {
-    if (!this.view.hasOwnProperty(key)) {
+    if (!Object.prototype.hasOwnProperty.call(this.view, key)) {
       this.size++
     }
     this.view[key] = (raw?: boolean) => {
-      return raw ? value : this.formatDecimal(value)
+      return raw === true ? value : this.formatDecimal(value)
     }
     return this
   }
 
   setPercent (key: string, value: number | bigint): this {
-    if (!this.view.hasOwnProperty(key)) {
+    if (!Object.prototype.hasOwnProperty.call(this.view, key)) {
       this.size++
     }
     this.view[key] = (raw?: boolean) => {
-      return raw ? value : this.formatPercent(value)
+      return raw === true ? value : this.formatPercent(value)
     }
     return this
   }
 
   setCurrency (key: string, value: number | bigint, currency: string): this {
-    if (!this.view.hasOwnProperty(key)) {
+    if (!Object.prototype.hasOwnProperty.call(this.view, key)) {
       this.size++
     }
     this.view[key] = (raw?: boolean) => {
-      return raw ? value : this.formatCurrency(value, currency)
+      return raw === true ? value : this.formatCurrency(value, currency)
     }
     return this
   }
 
   get language (): string {
-    return this.locale.language || DEFAULT_LANGUAGE
+    return typeof (this.locale.language) === 'string' ? this.locale.language : DEFAULT_LANGUAGE
   }
 
   // see: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat
   formatNumber (value: number | bigint, options: Intl.NumberFormatOptions): string {
-    if (!options.style) {
+    if (typeof (options.style) !== 'string') {
       options.useGrouping = true
       options.style = 'decimal'
     }
@@ -137,10 +167,10 @@ export class I18nContext implements Map<string, Value> {
   }
 
   formatDecimal (value: number | bigint): string {
-    const options = {
+    const options: Intl.NumberFormatOptions = {
       useGrouping: true,
       style: 'decimal'
-    } as Intl.NumberFormatOptions
+    }
     if (!Number.isInteger(value)) {
       options.minimumFractionDigits = 2
     }
@@ -148,19 +178,19 @@ export class I18nContext implements Map<string, Value> {
   }
 
   formatPercent (value: number | bigint): string {
-    const options = {
+    const options: Intl.NumberFormatOptions = {
       useGrouping: true,
       style: 'percent'
-    } as Intl.NumberFormatOptions
+    }
     return this.formatNumber(value, options)
   }
 
   formatCurrency (value: number | bigint, currency: string): string {
-    const options = {
+    const options: Intl.NumberFormatOptions = {
       useGrouping: true,
       style: 'currency',
       currency
-    } as Intl.NumberFormatOptions
+    }
     return Intl.NumberFormat([this.locale.baseName + '', I18nContext.fallbackLocale.baseName + ''], options).format(value)
   }
 

@@ -35,12 +35,12 @@ export function readTextMessage (o: any, path: string): TextMessage {
   }
   if (Array.isArray(o)) {
     const t = new Array<Translation>()
-    for (const i in o) {
-      t.push(o[i] as Translation)
-    }
+    o.forEach((trans: Translation) => {
+      t.push(trans)
+    })
     return t
   }
-  if (o.hasOwnProperty('id')) {
+  if (Object.prototype.hasOwnProperty.call(o, 'id')) {
     const msg = Message.load(o)
     msg.id = path
     return msg

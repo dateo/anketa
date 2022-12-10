@@ -10,7 +10,7 @@ export class NumericQuestion extends Question {
     super.read(o);
 
     ['questionType'].forEach((required: string) => {
-      if (!o.hasOwnProperty(required)) {
+      if (!Object.prototype.hasOwnProperty.call(o, required)) {
         throw new Error("missing '" + required + "' attribute")
       }
     })

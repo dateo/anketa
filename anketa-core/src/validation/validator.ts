@@ -15,7 +15,7 @@ export abstract class Validator implements Serializable <Validator> {
   }
 
   public read (o: any): this {
-    if (!o.hasOwnProperty('type')) {
+    if (!Object.prototype.hasOwnProperty.call(o, 'type')) {
       throw new Error("attribute 'type' is missing")
     }
     this._type = o.type

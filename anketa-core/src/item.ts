@@ -1,6 +1,6 @@
-import { Serializable, HierarchyObject, ItemType, TextMessage, validText, saveTextMessage, readTextMessage, GlobalMessages } from './'
+import { Serializable, HierarchyObject, ItemType, TextMessage, validText, saveTextMessage, readTextMessage, GlobalMessages, I18nContext } from './'
 
-export abstract class Item extends HierarchyObject<Item> implements Serializable<Item> {
+export abstract class Item extends HierarchyObject<Item> implements Serializable {
   _type: ItemType
   private _title: TextMessage
   readonly attributes: Map<string, any>
@@ -8,7 +8,7 @@ export abstract class Item extends HierarchyObject<Item> implements Serializable
   constructor (id: string, type: ItemType, title: TextMessage) {
     super(id)
     if (!validText(title)) {
-      throw new Error("invalid title path '" + title + "'")
+      throw new Error(`invalid title path '${I18nContext.Global.render(title)}'`)
     }
     this._type = type
     this._title = title
@@ -33,14 +33,14 @@ export abstract class Item extends HierarchyObject<Item> implements Serializable
   public read (o: any): this {
     super.read(o)
     this.attributes.clear()
-    if (o.hasOwnProperty('attributes')) {
+    if (Object.prototype.hasOwnProperty.call(o, 'attributes')) {
       Object.entries<Map<string, any>>(o.attributes).forEach((entry: [string, any]) => {
         this.attributes.set(entry[0], entry[1])
       })
     }
 
     ['type', 'title'].forEach((required: string) => {
-      if (!o.hasOwnProperty(required)) {
+      if (!Object.prototype.hasOwnProperty.call(o, required)) {
         throw new Error("missing '" + required + "' attribute")
       }
     })

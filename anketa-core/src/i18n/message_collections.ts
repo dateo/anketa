@@ -3,22 +3,22 @@ import { PATH_SEPARATOR } from '../base/hierarchy_item_collection'
 import { I18nContext } from './context'
 import { Message, Translation, Translations } from './message'
 
-export class MessageCollection implements Serializable<Message> {
+export class MessageCollection implements Serializable {
   i18nContext: I18nContext = I18nContext.Global
   items: Map<string, Message>
+  static lib_name = 'default.library'
 
   constructor (i18nContext: I18nContext) {
     this.i18nContext = i18nContext
     this.items = new Map<string, Message>()
-    const numeric_errors_nan = 'default.validators.numeric.errors.nan'
-    this.setTranslations('default.library', [new Translation('en', 'anketa'), new Translation('de', 'anketa')])
+    this.setTranslations(MessageCollection.lib_name, [new Translation('en', 'anketa'), new Translation('de', 'anketa')])
   }
 
   get (path: string): Message | undefined {
     return this.items.get(path)
   }
 
-  add (path: string, item: Message) {
+  add (path: string, item: Message): Map<string, Message> {
     return this.items.set(path, item)
   }
 
@@ -31,7 +31,7 @@ export class MessageCollection implements Serializable<Message> {
     return this
   }
 
-  setTranslations (path: string, translations: Translations) {
+  setTranslations (path: string, translations: Translations): this {
     const message = new Message(path, translations)
     return this.set(path, message)
   }
@@ -52,7 +52,7 @@ export class MessageCollection implements Serializable<Message> {
     return this.items.values()
   }
 
-  readObject (path: string, o: any) {
+  readObject (path: string, o: any): void {
     if (path !== '') {
       path = path + '.'
     }
@@ -92,7 +92,7 @@ export class MessageCollection implements Serializable<Message> {
       let parent = result
       const parts = path.split(PATH_SEPARATOR)
       for (let i = 0; i < parts.length - 1; i++) {
-        if (!parent.hasOwnProperty(parts[i])) {
+        if (!Object.prototype.hasOwnProperty.call(parent, parts[i])) {
           parent[parts[i]] = {}
         }
         parent = parent[parts[i]]
@@ -105,4 +105,4 @@ export class MessageCollection implements Serializable<Message> {
   static Global: MessageCollection = new MessageCollection(I18nContext.Global)
 }
 
-export var GlobalMessages: MessageCollection = MessageCollection.Global
+export const GlobalMessages: MessageCollection = MessageCollection.Global

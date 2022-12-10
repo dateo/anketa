@@ -6,7 +6,7 @@ export function isHierarchyObjectCollection (t: Object): t is HierarchyObjectCol
   return (t as HierarchyObjectCollection<Hierarchical>).isHierarchyCollection
 }
 
-export class HierarchyObjectCollection<T extends Hierarchical > implements Map<string, Hierarchical>, Serializable<HierarchyObjectCollection<T>> {
+export class HierarchyObjectCollection<T extends Hierarchical > implements Map<string, Hierarchical>, Serializable {
   private readonly items: Map<string, Hierarchical>
   readonly isHierarchyCollection: boolean = true
   t!: new() => T
@@ -21,7 +21,7 @@ export class HierarchyObjectCollection<T extends Hierarchical > implements Map<s
       o = JSON.parse(o)
     }
     if (!Array.isArray(o)) {
-      if (Object.keys(o).length == 0) {
+      if (Object.keys(o).length === 0) {
         return this
       }
       throw new Error('invalid data: ' + JSON.stringify(o))
@@ -71,9 +71,7 @@ export class HierarchyObjectCollection<T extends Hierarchical > implements Map<s
         if (target != null) {
           target.set(item.path, item)
         }
-        if (item.children) {
-          item.children.getFlatMap(target)
-        }
+        item.children.getFlatMap(target)
       }
     })
     return target
@@ -91,7 +89,7 @@ export class HierarchyObjectCollection<T extends Hierarchical > implements Map<s
       key = key.substring(0, i)
     }
     const r = this.items.get(key)
-    if ((r != null) && path != '') {
+    if ((r != null) && path !== '') {
       const v = r.children.get(path)
       if (v != null) {
         return v as T
@@ -101,21 +99,21 @@ export class HierarchyObjectCollection<T extends Hierarchical > implements Map<s
     return r
   }
 
-  add (key: string, item: T) {
+  add (key: string, item: T): void {
     let path = ''
     const i = key.indexOf(PATH_SEPARATOR)
     if (i > -1) {
       path = key.substring(i + 1)
       key = key.substring(0, i)
     }
-    if (path != '') {
+    if (path !== '') {
       let r: Hierarchical | undefined
       if (!this.items.has(key)) {
         r = new HierarchyObject(key)
         this.items.set(key, r)
       }
       r = this.items.get(key)
-      if ((r != null) && path != '') {
+      if ((r != null) && path !== '') {
         r.children.add(path, item)
       }
       return
@@ -131,7 +129,7 @@ export class HierarchyObjectCollection<T extends Hierarchical > implements Map<s
       key = key.substring(0, i)
     }
     const r = this.items.get(key)
-    if ((r != null) && path != '') {
+    if ((r != null) && path !== '') {
       return r.children.has(key)
     }
     return this.items.has(key)

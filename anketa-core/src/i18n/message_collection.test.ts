@@ -1,6 +1,5 @@
-import { json } from 'stream/consumers'
-import { I18nContext, Message, GlobalMessages, MessageCollection } from '..'
-import YAML from 'yaml'
+ /* eslint-disable */ 
+import { GlobalMessages, MessageCollection } from '..'
 
 describe('testing MessageCollection class ', () => {
   test('default entries', () => {

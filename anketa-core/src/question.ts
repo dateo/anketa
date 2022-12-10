@@ -15,7 +15,7 @@ export abstract class Question extends Item {
   public read (o: any): this {
     super.read(o);
     ['questionType'].forEach((required: string) => {
-      if (!o.hasOwnProperty(required)) {
+      if (!Object.prototype.hasOwnProperty.call(o, required)) {
         throw new Error("missing '" + required + "' attribute")
       }
     })

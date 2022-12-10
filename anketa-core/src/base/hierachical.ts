@@ -2,7 +2,7 @@ import { Identifiable, PathSegment } from './identifiable'
 import { HierarchyObjectCollection, PATH_SEPARATOR } from './hierarchy_item_collection'
 import { Serializable } from './serializable'
 
-export interface Hierarchical extends Identifiable, Serializable<Identifiable> {
+export interface Hierarchical extends Identifiable, Serializable {
   path: string
   parent: Hierarchical | undefined
   children: HierarchyObjectCollection<Hierarchical>
@@ -24,12 +24,12 @@ export class HierarchyObject<T extends Hierarchical> extends PathSegment impleme
 
   public read (o: any): this {
     this.children.clear()
-    if (o.hasOwnProperty('id')) {
+    if (Object.prototype.hasOwnProperty.call(o, 'id')) {
       this._id = o.id
     } else {
       throw new Error('id is missing')
     }
-    if (o.hasOwnProperty('children')) {
+    if (Object.prototype.hasOwnProperty.call(o, 'children')) {
       this.children.read(o.children)
       this.children.forEach((value: Hierarchical, key: string) => {
         value.parent = this
@@ -74,7 +74,7 @@ export class HierarchyObject<T extends Hierarchical> extends PathSegment impleme
       if (child.parent == null) {
         throw new Error('not a child')
       }
-      if (child.parent != this) {
+      if (child.parent !== this) {
         throw new Error('child of another item')
       }
       id = child.id

@@ -1,10 +1,9 @@
 import { render as MustacheRender } from 'mustache'
-import { Serializable, I18nContext, PathSegment, Identifiable, Hierarchical } from '../'
-import { PATH_SEPARATOR } from '../base/hierarchy_item_collection'
+import { Serializable, I18nContext, Identifiable } from '../'
 
 export const DEFAULT_LANGUAGE = 'EN'
 
-export class Translation implements Serializable<Translation> {
+export class Translation implements Serializable {
   language: string
   message: string
 
@@ -13,24 +12,30 @@ export class Translation implements Serializable<Translation> {
     this.message = message
   }
 
-  read (o: any) {
+  read (o: any): void {
+    /* eslint-disable no-unreachable-loop */
     for (const lang in o) {
       this.language = lang
       this.message = o[lang]
       return
     }
+    /* eslint-enable no-unreachable-loop */
   }
 
-  save () {
+  save (): any {
     const result = {} as any
     result[this.language] = this.message
     return result
+  }
+
+  public toString (): string {
+    return this.message
   }
 };
 
 export type Translations = Translation[]
 
-export class Message implements Identifiable, Serializable<Message> {
+export class Message implements Identifiable, Serializable {
   private readonly translations: Map<string, string>
   id: string
   public constructor (id: string, message: string, language?: string)
@@ -38,11 +43,10 @@ export class Message implements Identifiable, Serializable<Message> {
   public constructor (id: string, translations: Translations)
 
   public constructor (...args: any[]) {
-    const parts = args[0].split(PATH_SEPARATOR)
     this.id = args[0]
 
     this.translations = new Map<string, string>()
-    if (args.length == 1) {
+    if (args.length === 1) {
       return
     }
     let language
@@ -51,7 +55,7 @@ export class Message implements Identifiable, Serializable<Message> {
       message = args[1]
     }
 
-    if (args.length == 2 && Array.isArray(args[1])) {
+    if (args.length === 2 && Array.isArray(args[1])) {
       const translations = args[1] as Translations
       translations.forEach((v: Translation) => {
         this.setTranslation(v.language, v.message)
@@ -62,7 +66,7 @@ export class Message implements Identifiable, Serializable<Message> {
     if (args.length >= 2) {
       language = args[2]
     }
-    if (!language) {
+    if (language === undefined) {
       language = DEFAULT_LANGUAGE
     }
     this.setTranslation(language.toUpperCase(), message)
@@ -88,36 +92,38 @@ export class Message implements Identifiable, Serializable<Message> {
     return Object.fromEntries(this.translations)
   }
 
-  public setTranslation (language: string, message: string) {
+  public setTranslation (language: string, message: string): void {
     message = message.trim()
-    if (message == '') {
+    if (message === '') {
       throw new Error('message must not be empty')
     }
     this.translations.set(language.toUpperCase(), message)
   }
 
-  public getTranslation (language: string | undefined): string {
+  public getTranslation (language?: string): string {
     let val: string | undefined
-    if (language) {
+    if (typeof (language) === 'string') {
       language = language.toUpperCase()
       // return requested language
       val = this.translations.get(language)
-      if (val) {
+      if (val !== undefined) {
         return val
       }
     }
     // rerturn default if given
-    if (language != DEFAULT_LANGUAGE && (this.translations.has(DEFAULT_LANGUAGE))) {
+    if (language !== DEFAULT_LANGUAGE && (this.translations.has(DEFAULT_LANGUAGE))) {
       val = this.translations.get(DEFAULT_LANGUAGE)
-      if (val) {
+      if (val !== undefined) {
         return val
       }
     }
     // return first available
-    if (this.translations.size == 1) {
+    if (this.translations.size === 1) {
+      /* eslint-disable no-unreachable-loop */
       for (val in this.translations) {
         return val
       }
+      /* eslint-enable no-unreachable-loop */
     }
     throw new Error('could not get translation')
   }
@@ -128,15 +134,17 @@ export class Message implements Identifiable, Serializable<Message> {
 
   public render (context?: I18nContext | any): string {
     let view = {}
-    if (context && context instanceof I18nContext) {
+    if (context instanceof I18nContext) {
       view = context.view
     } else {
-      if (context) {
+      if (context !== undefined) {
         view = context
       }
+    }
+    if (context === undefined) {
       context = I18nContext.Global
     }
 
-    return MustacheRender(this.getTranslation(context.langauge), view, undefined, ['{', '}'])
+    return MustacheRender(this.getTranslation(context.language), view, undefined, ['{', '}'])
   }
 }

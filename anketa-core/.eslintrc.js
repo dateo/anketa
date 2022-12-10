@@ -14,5 +14,6 @@ module.exports = {
     project: "tsconfig.json"
   },
   rules: {
-  }
+  },
+  ignorePatterns:[ "*.test.ts"]
 }
