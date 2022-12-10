@@ -1,57 +1,71 @@
-import { Serializable, HierarchyObject, ItemType, TextMessage, validText, saveTextMessage, readTextMessage } from "./";
+import { Serializable, HierarchyObject, ItemType, TextMessage, validText, saveTextMessage, readTextMessage, GlobalMessages } from './'
 
 export abstract class Item extends HierarchyObject<Item> implements Serializable<Item> {
-    _type: ItemType;
-    title: TextMessage;
-    readonly attributes: Map<string, any>;
+  _type: ItemType
+  private _title: TextMessage
+  readonly attributes: Map<string, any>
 
+  constructor (id: string, type: ItemType, title: TextMessage) {
+    super(id)
+    if (!validText(title)) {
+      throw new Error("invalid title path '" + title + "'")
+    }
+    this._type = type
+    this._title = title
+    this.attributes = new Map<string, any>()
+  }
 
-    constructor(id: string, type: ItemType, title: TextMessage) {
-        super(id);
-        if (!validText(title)) {
-            throw new Error("invalid title path '" + title + "'");
-        }
-        this._type = type;
-        this.title = title;
-        this.attributes = new Map<string, any>();
+  public get title (): TextMessage {
+    let t: TextMessage = this._title
+    if (typeof (t) === 'string') {
+      const msg = GlobalMessages.get(t)
+      if (msg != null) {
+        t = msg
+      }
+    }
+    return t
+  }
+
+  public set title (title: TextMessage) {
+    this._title = title
+  }
+
+  public read (o: any): this {
+    super.read(o)
+    this.attributes.clear()
+    if (o.hasOwnProperty('attributes')) {
+      Object.entries<Map<string, any>>(o.attributes).forEach((entry: [string, any]) => {
+        this.attributes.set(entry[0], entry[1])
+      })
     }
 
-    public read(o: any): this {
-        super.read(o);
-        this.attributes.clear();
-        if (o.hasOwnProperty("attributes")) {
-            Object.entries<Map<string, any>>(o.attributes).forEach((entry: [string, any]) => {
-                this.attributes.set(entry[0], entry[1]);
-            });
-        }
+    ['type', 'title'].forEach((required: string) => {
+      if (!o.hasOwnProperty(required)) {
+        throw new Error("missing '" + required + "' attribute")
+      }
+    })
+    this._type = o.type as ItemType
+    this._title = readTextMessage(o.title, this.path)
+    return this
+  }
 
-        ["type", "title"].forEach((required: string) => {
-            if (!o.hasOwnProperty(required)) {
-                throw new Error("missing '" + required + "' attribute");
-            }
-        });
-        this._type = o.type as ItemType;
-        this.title = readTextMessage(o.title, this.path);
-        return this;
+  public save (): any {
+    let result = super.save()
+    result = {
+      ...result,
+      ...{
+        type: this.type,
+        title: saveTextMessage(this._title)
+      }
+    }
+    if (this.attributes.size > 0) {
+      result.attributes = Object.fromEntries(this.attributes)
     }
 
-    public save(): any {
-        let result = super.save();
-        result = {
-            ...result, ...{
-                type: this.type,
-                title: saveTextMessage(this.title)
-            }
-        };
-        if (this.attributes.size > 0) {
-            result.attributes = Object.fromEntries(this.attributes)
-        }
+    return result
+  }
 
-
-        return result;
-    }
-
-    get type(): ItemType {
-        return this._type;
-    }
+  get type (): ItemType {
+    return this._type
+  }
 }
