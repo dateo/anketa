@@ -45,6 +45,7 @@ export class NumericValidator extends Validator {
   }
 
   public read (o: any): this {
+    super.read(o)
     if (Object.prototype.hasOwnProperty.call(o, 'min')) {
       this.min = o.min
     }
@@ -58,9 +59,7 @@ export class NumericValidator extends Validator {
   }
 
   public save (): any {
-    const result = {
-      id: this.type
-    } as any
+    const result = super.save()
     if (this.min !== Number.MIN_SAFE_INTEGER) {
       result.min = this.min
     }

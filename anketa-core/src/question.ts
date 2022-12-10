@@ -1,4 +1,5 @@
-import { TextMessage, Item, ItemType, QuestionType } from './'
+import { TextMessage, Item, ItemType, QuestionType, Validator } from './'
+import { validatorFromAny } from './validation'
 
 export abstract class Question extends Item {
   questionType: QuestionType
@@ -6,6 +7,8 @@ export abstract class Question extends Item {
   description?: Text
   /** optional help message  */
   help?: Text
+
+  validator?: Validator
 
   constructor (id: string, type: QuestionType, title: TextMessage) {
     super(id, ItemType.Question, title)
@@ -24,12 +27,21 @@ export abstract class Question extends Item {
     } else {
       this.questionType = o.questionType as QuestionType
     }
+
+    if (!Object.prototype.hasOwnProperty.call(o, "validator")  && (o.validator !== undefined)) {
+
+      this.validator = validatorFromAny(o.validator)
+    }
+
     return this
   }
 
   public save (): any {
     const result = super.save()
     result.questionType = QuestionType[this.questionType]
+    if (this.validator !== undefined) {
+      result.validator = this.validator.save();
+    }
     return result
   }
 }

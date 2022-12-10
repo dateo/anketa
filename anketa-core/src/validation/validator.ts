@@ -18,15 +18,20 @@ export abstract class Validator implements Serializable {
     if (!Object.prototype.hasOwnProperty.call(o, 'type')) {
       throw new Error("attribute 'type' is missing")
     }
-    this._type = o.type
+    if (typeof (o.type) === 'string') {
+      this._type = (ValidatorType[o.type] as any) as ValidatorType
+    } else {
+      this._type = o.type as ValidatorType
+    }
     return this
   }
 
   public save (): any {
     return {
-      id: this.type
+      type: ValidatorType[this._type]
     }
   }
+
 
   public validate (val: string, ctx: ValidationContext): boolean {
     throw new Error('not implemented')

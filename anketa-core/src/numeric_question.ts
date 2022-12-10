@@ -3,18 +3,13 @@ import type { TextMessage } from './i18n'
 
 export class NumericQuestion extends Question {
   constructor (id: string, title: TextMessage) {
-    super(id, QuestionType.Open, title)
+    super(id, QuestionType.Numeric, title)
   }
 
   public read (o: any): this {
     super.read(o);
 
-    ['questionType'].forEach((required: string) => {
-      if (!Object.prototype.hasOwnProperty.call(o, required)) {
-        throw new Error("missing '" + required + "' attribute")
-      }
-    })
-    this.questionType = o.questionType as QuestionType
+
     return this
   }
 

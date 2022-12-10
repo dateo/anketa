@@ -1,0 +1,28 @@
+import { ValidatorType } from '../types'
+import { Validator, TextValidator, NumericValidator } from './'
+
+export function validatorFromAny (src: any): Validator {
+  if (!Object.prototype.hasOwnProperty.call(src, 'type')) {
+    throw new Error('no type specified')
+  }
+
+  let qt: ValidatorType
+  if (typeof (src.type) === 'string') {
+    qt = (ValidatorType[src.type] as any) as ValidatorType
+  } else {
+    qt = src.type as ValidatorType
+  }
+  switch (qt) {
+    case ValidatorType.Numeric as ValidatorType: {
+      const q = new NumericValidator()
+      q.read(src)
+      return q
+    }
+    case ValidatorType.Text as ValidatorType: {
+        const q = new TextValidator()
+        q.read(src)
+        return q
+      }
+    }
+  throw new Error(`unsupported validator type ${ValidatorType[src.type]}`)
+}

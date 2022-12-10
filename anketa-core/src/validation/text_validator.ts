@@ -50,6 +50,7 @@ export class TextValidator extends Validator {
   }
 
   public read (o: any): this {
+    super.read(o)
     if (Object.prototype.hasOwnProperty.call(o, 'min_length')) {
       this.min_length = o.min_length
     }
@@ -67,9 +68,7 @@ export class TextValidator extends Validator {
   }
 
   public save (): any {
-    const result = {
-      id: this.type
-    } as any
+    const result = super.save()
     if (this.min_length !== Number.MIN_SAFE_INTEGER) {
       result.min_length = this.min_length
     }
