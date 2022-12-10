@@ -7,7 +7,7 @@ export function pathSegmentValidator (val: string): boolean {
   return false
 }
 
-export abstract class Validator implements Serializable <Validator> {
+export abstract class Validator implements Serializable {
   _type: ValidatorType
 
   constructor (type: ValidatorType) {
