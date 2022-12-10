@@ -20,7 +20,7 @@ export abstract class Question extends Item {
       }
     })
     if (typeof (o.questionType) === 'string') {
-      this.questionType = (<any>QuestionType)[o.questionType]
+      this.questionType = (QuestionType[o.questionType] as any) as QuestionType
     } else {
       this.questionType = o.questionType as QuestionType
     }
