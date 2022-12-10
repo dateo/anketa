@@ -7,7 +7,7 @@ function questionFromAny (src: any): Question {
 
   let qt: QuestionType
   if (typeof (src.questionType) === 'string') {
-    qt = (QuestionType[o.questionType] as any) as QuestionType
+    qt = (QuestionType[src.questionType] as any) as QuestionType
   } else {
     qt = src.questionType as QuestionType
   }
