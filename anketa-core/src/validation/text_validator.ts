@@ -1,13 +1,18 @@
 import { GlobalMessages, Translation, ValidatorType } from '../'
+import { TextValidatorType } from '../types'
 import { ValidationContext, ValidationError, Validator } from './'
 
 const hasLineBreaks = /[\n\r]+/s
 
+const emailPattern = /[a-z0-9!#$%&'*+/=?^_‘{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_‘{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?/i
+const namePattern = /^(\p{L}+[ .,-]*\p{L}*)+$/u
+
 export class TextValidator extends Validator {
+  private _subType: TextValidatorType = TextValidatorType.Generic
+  private _pattern: RegExp | undefined
   min_length: number = 1
   max_length: number = 512
   multi_line: boolean = false
-  private _pattern: RegExp | undefined
 
   static text_errors_to_short = 'default.validators.text.errors.to_short'
   static text_errors_to_long = 'default.validators.text.errors.to_long'
@@ -20,8 +25,11 @@ export class TextValidator extends Validator {
     GlobalMessages.setTranslations(TextValidator.text_errors_multiline, [new Translation('en', 'Value must be single line'), new Translation('de', 'Eingabe muss einzeilig sein')])
   }
 
-  constructor () {
+  constructor (subType?: TextValidatorType) {
     super(ValidatorType.Text)
+    if (subType !== undefined) {
+      this.subType = subType
+    }
   }
 
   public validate (val: string, ctx: ValidationContext): boolean {
@@ -64,24 +72,62 @@ export class TextValidator extends Validator {
       this.multi_line = o.multi_line
     }
 
+    if (Object.prototype.hasOwnProperty.call(o, 'subType')) {
+      if (typeof (o.subType) === 'string') {
+        this.subType = (TextValidatorType[o.subType] as any) as TextValidatorType
+      } else {
+        this.subType = o.subType as TextValidatorType
+      }
+    } else {
+      this._subType = TextValidatorType.Generic
+    }
+
     return this
   }
 
   public save (): any {
     const result = super.save()
-    if (this.min_length !== Number.MIN_SAFE_INTEGER) {
-      result.min_length = this.min_length
-    }
-    if (this.max_length !== Number.MAX_SAFE_INTEGER) {
-      result.max_length = this.max_length
-    }
-    if (this._pattern != null) {
-      result.pattern = this._pattern.source
-    }
-    if (this.multi_line) {
-      result.multi_line = this.multi_line
+    if (this._subType !== TextValidatorType.Generic) {
+      result.subType = TextValidatorType[this._subType]
+    } else {
+      if (this._pattern != null) {
+        result.pattern = this._pattern.source
+      }
+      if (this.min_length !== Number.MIN_SAFE_INTEGER) {
+        result.min_length = this.min_length
+      }
+      if (this.max_length !== Number.MAX_SAFE_INTEGER) {
+        result.max_length = this.max_length
+      }
+      if (this.multi_line) {
+        result.multi_line = this.multi_line
+      }
     }
     return result
+  }
+
+  public get subType (): TextValidatorType {
+    return this._subType
+  }
+
+  public set subType (subType: TextValidatorType) {
+    this._subType = subType
+    switch (subType) {
+      case TextValidatorType.EMail: {
+        this._pattern = emailPattern
+        this.min_length = 4
+        this.max_length = 320
+        this.multi_line = false
+        break
+      }
+      case TextValidatorType.Name: {
+        this._pattern = namePattern
+        this.min_length = 2
+        this.max_length = 100
+        this.multi_line = false
+        break
+      }
+    }
   }
 
   public get pattern (): RegExp | undefined {

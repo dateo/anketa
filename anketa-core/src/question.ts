@@ -8,7 +8,11 @@ export abstract class Question extends Item {
   /** optional help message  */
   help?: Text
 
+  // a validator to check the given answer
   validator?: Validator
+
+  // allow to skip the question options
+  optional: boolean = false
 
   constructor (id: string, type: QuestionType, title: TextMessage) {
     super(id, ItemType.Question, title)
@@ -28,11 +32,14 @@ export abstract class Question extends Item {
       this.questionType = o.questionType as QuestionType
     }
 
-    if (!Object.prototype.hasOwnProperty.call(o, "validator")  && (o.validator !== undefined)) {
-
+    if (!Object.prototype.hasOwnProperty.call(o, 'validator') && (o.validator !== undefined)) {
       this.validator = validatorFromAny(o.validator)
     }
-
+    if (!Object.prototype.hasOwnProperty.call(o, 'optional')) {
+      this.optional = o.optional === true
+    } else {
+      this.optional = false
+    }
     return this
   }
 
@@ -40,7 +47,10 @@ export abstract class Question extends Item {
     const result = super.save()
     result.questionType = QuestionType[this.questionType]
     if (this.validator !== undefined) {
-      result.validator = this.validator.save();
+      result.validator = this.validator.save()
+    }
+    if (this.optional) {
+      result.optional = this.optional
     }
     return result
   }

@@ -19,10 +19,10 @@ export function validatorFromAny (src: any): Validator {
       return q
     }
     case ValidatorType.Text as ValidatorType: {
-        const q = new TextValidator()
-        q.read(src)
-        return q
-      }
+      const q = new TextValidator()
+      q.read(src)
+      return q
     }
+  }
   throw new Error(`unsupported validator type ${ValidatorType[src.type]}`)
 }

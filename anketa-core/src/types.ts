@@ -26,3 +26,9 @@ export enum ValidatorType {
   List,
   Options,
 }
+
+export enum TextValidatorType {
+  Generic,
+  EMail,
+  Name,
+}

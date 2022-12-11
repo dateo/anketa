@@ -7,8 +7,7 @@ export class NumericQuestion extends Question {
   }
 
   public read (o: any): this {
-    super.read(o);
-
+    super.read(o)
 
     return this
   }
