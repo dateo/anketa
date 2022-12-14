@@ -9,7 +9,7 @@ export abstract class Question extends Item {
   help?: Text
 
   // a validator to check the given answer
-  validator?: Validator
+  _validator?: Validator
 
   // allow to skip the question options
   optional: boolean = false
@@ -53,5 +53,13 @@ export abstract class Question extends Item {
       result.optional = this.optional
     }
     return result
+  }
+
+  public get validator (): Validator | undefined {
+    return this._validator
+  }
+
+  public set validator (validator: Validator | undefined) {
+    this._validator = validator
   }
 }

@@ -14,7 +14,7 @@
   },
   "scripts": {
     "test": "jest",
-    "fix-format": "eslint --ext js,ts,tsx src --fix && prettier --write \"src/**/*.{ts,tsx}\""
+    "fix-format": "eslint --ext js,ts,tsx src --fix"
   },
   "keywords": [
     "anketa",

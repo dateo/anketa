@@ -1,19 +1,31 @@
-import { I18nContext } from '../i18n'
+import { I18nContext, MessageCollection, OptionMap, Options } from '../i18n'
 import { Diagnostics } from './diagnostics'
 
 export class ValidationContext {
   readonly diagnostics: Diagnostics
-  readonly i18nContext: I18nContext
+  readonly messages: MessageCollection
 
   history: any[] = new Array<any>()
 
-  constructor (i18nContext?: I18nContext) {
+  constructor (messages?: MessageCollection) {
     this.diagnostics = new Diagnostics()
-    if (i18nContext != null) {
-      this.i18nContext = i18nContext
+    if (messages != null) {
+      this.messages = messages
     } else {
-      this.i18nContext = I18nContext.Global
+      this.messages = MessageCollection.Global
     }
+  }
+
+  public get i18nContext (): I18nContext {
+    return this.messages.i18nContext
+  }
+
+  public set i18nContext (ctx: I18nContext) {
+    this.messages.i18nContext = ctx
+  }
+
+  getOptions (options: Options): OptionMap {
+    return this.messages.getOptions(options)
   }
 
   setCurrent (current: any): this {

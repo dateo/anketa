@@ -1,7 +1,7 @@
 import { NumericValidator, ValidationContext } from '..'
 
 describe('testing NumericValidator class', () => {
-  test('pattern', () => {
+  test('constructor', () => {
     const validator = new NumericValidator()
     expect(() => { validator.decimals = -1 }).toThrow()
   })

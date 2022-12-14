@@ -1,5 +1,5 @@
 import { ValidatorType } from '../types'
-import { Validator, TextValidator, NumericValidator } from './'
+import { Validator, TextValidator, NumericValidator, ScaleValidator } from './'
 
 export function validatorFromAny (src: any): Validator {
   if (!Object.prototype.hasOwnProperty.call(src, 'type')) {
@@ -20,6 +20,11 @@ export function validatorFromAny (src: any): Validator {
     }
     case ValidatorType.Text as ValidatorType: {
       const q = new TextValidator()
+      q.read(src)
+      return q
+    }
+    case ValidatorType.Scale as ValidatorType: {
+      const q = new ScaleValidator()
       q.read(src)
       return q
     }

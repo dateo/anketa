@@ -1,5 +1,4 @@
-import { QuestionType, GlobalMessages, Translation, I18nContext } from '.'
-import { NumericQuestion } from './numeric_question'
+import { QuestionType, GlobalMessages, Translation, I18nContext, NumericQuestion } from '.'
 
 describe('testing NumericQuestion class ', () => {
   test('constructor', () => {
@@ -11,5 +10,6 @@ describe('testing NumericQuestion class ', () => {
     expect(ctx.render(question.title)).toBe('Frage eins')
     ctx = new I18nContext('en-US')
     expect(ctx.render(question.title)).toBe('Question One')
+    
   })
 })

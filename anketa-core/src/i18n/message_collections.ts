@@ -2,6 +2,7 @@ import { Serializable } from '../base'
 import { PATH_SEPARATOR } from '../base/hierarchy_item_collection'
 import { I18nContext } from './context'
 import { Message, Translation, Translations } from './message'
+import { OptionMap, Options, TextMessage } from './text_message'
 
 export class MessageCollection implements Serializable {
   i18nContext: I18nContext = I18nContext.Global
@@ -14,8 +15,30 @@ export class MessageCollection implements Serializable {
     this.setTranslations(MessageCollection.lib_name, [new Translation('en', 'anketa'), new Translation('de', 'anketa')])
   }
 
+  getOptions (options: Options): OptionMap {
+    const result = new Map<string, TextMessage>()
+    if (typeof (options) === 'string') {
+      const messages = this.messagesWithPrefix(options)
+      messages.forEach((m, k) => {
+        if (m !== undefined) {
+          const id = this.render(m)
+          result.set(id, m)
+        }
+      })
+    }
+    return result
+  }
+
+  render (text: TextMessage): string {
+    return this.i18nContext.render(text)
+  }
+
   get (path: string): Message | undefined {
-    return this.items.get(path)
+    const result = this.items.get(path)
+    if ((result === undefined) && (this !== GlobalMessages)) {
+      return GlobalMessages.get(path)
+    }
+    return result
   }
 
   add (path: string, item: Message): Map<string, Message> {
@@ -42,6 +65,21 @@ export class MessageCollection implements Serializable {
 
   entries (): IterableIterator<[string, Message]> {
     return this.items.entries()
+  }
+
+  messagesWithPrefix (prefix: string): Map<string, Message> {
+    if ((prefix !== '') && (!prefix.endsWith(PATH_SEPARATOR))) {
+      prefix = prefix + PATH_SEPARATOR
+    }
+    const result = new Map<string, Message>()
+    this.items.forEach((item, k) => {
+      if (k.startsWith(prefix)) {
+        if (item !== undefined) {
+          result.set(k, item)
+        }
+      }
+    })
+    return result
   }
 
   keys (): IterableIterator<string> {

@@ -2,6 +2,8 @@ import { validPath } from '../'
 import { Message, Translation, Translations } from './message'
 
 export type TextMessage = Translation | Translations | Message | string
+export type OptionMap = Map<string, TextMessage>
+export type Options = string | OptionMap
 
 export function validText (text: TextMessage): boolean {
   if (typeof (text) === 'string') {

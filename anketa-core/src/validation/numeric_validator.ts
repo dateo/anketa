@@ -7,8 +7,8 @@ export class NumericValidator extends Validator {
   // 0 means integer
   private _decimals: number = 0
 
-  constructor () {
-    super(ValidatorType.Numeric)
+  constructor (type?: ValidatorType) {
+    super(type !== undefined ? type : ValidatorType.Numeric)
   }
 
   static numeric_errors_to_low = 'default.validators.numeric.errors.to_short'

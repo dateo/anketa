@@ -23,7 +23,7 @@ describe('testing questions class ', () => {
       questionType: 0
     };
     q.read(test)
-    expect(q.questionType).toBe(QuestionType.Dichomotous);
+    expect(q.questionType).toBe(QuestionType.Open);
   });
 
 })

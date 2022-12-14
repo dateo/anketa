@@ -8,13 +8,13 @@ export enum ItemType {
 // see: https://surveysparrow.com/blog/types-of-survey-questions/
 export enum QuestionType {
   // yes/no , radio
-  Dichomotous,
   Open,
   Numeric,
-  Rating,
-  Likert,
   Scale,
   MultipeChoice,
+  Dichotomous,
+  Likert,
+  Rating,
   Rank,
   Matrix,
 }
@@ -22,8 +22,7 @@ export enum QuestionType {
 export enum ValidatorType {
   Text,
   Numeric,
-  Range,
-  List,
+  Scale,
   Options,
 }
 
@@ -31,4 +30,11 @@ export enum TextValidatorType {
   Generic,
   EMail,
   Name,
+}
+
+export enum OptionsValidatorType {
+  Generic,
+  Numeric,
+  YesNo,
+  TrueFalse,
 }
