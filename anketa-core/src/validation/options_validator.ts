@@ -1,9 +1,11 @@
 import { GlobalMessages, Translation, ValidatorType, OptionsValidatorType, TextMessage, Options } from '..'
 import { ValidationContext, ValidationError, Validator } from '.'
+import { resourceLimits } from 'worker_threads'
 
 export class OptionsValidator extends Validator {
   private _subType: OptionsValidatorType = OptionsValidatorType.Generic
   private _options: Options
+  private multiple_choice: boolean
 
   static errors_not_an_option = 'default.validators.options.errors.not_an_option'
 
@@ -23,13 +25,15 @@ export class OptionsValidator extends Validator {
   constructor (subType?: OptionsValidatorType) {
     super(ValidatorType.Options)
     this._options = new Map<string, TextMessage>()
+    this.multiple_choice = false
     if (subType !== undefined) {
       this.subType = subType
     }
   }
 
-  public validate (val: string, ctx: ValidationContext): boolean {
+  public validate (ctx: ValidationContext): boolean {
     let result = true
+    let val = ctx.strValue
     const options = ctx.getOptions(this._options)
     if (!options.has(val)) {
       ctx.diagnostics.push(new ValidationError(OptionsValidator.errors_not_an_option, undefined, ctx.current !== undefined ? ctx.current : this))
@@ -63,6 +67,11 @@ export class OptionsValidator extends Validator {
         this._options = new Map<string, TextMessage>()
       }
     }
+
+    if (Object.prototype.hasOwnProperty.call(o, 'multiple_choice')) {
+      this.multiple_choice = o.multiple_choice;
+    }
+
     return this
   }
 
@@ -76,6 +85,9 @@ export class OptionsValidator extends Validator {
       } else if (this._options.size > 0) {
         result.options = Object.fromEntries(this._options)
       }
+    }
+    if (this.multiple_choice) {
+      result.multiple_choice = this.multiple_choice
     }
     return result
   }

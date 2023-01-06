@@ -11,7 +11,7 @@ export enum QuestionType {
   Open,
   Numeric,
   Scale,
-  MultipeChoice,
+  Options,
   Dichotomous,
   Likert,
   Rating,
@@ -38,3 +38,5 @@ export enum OptionsValidatorType {
   YesNo,
   TrueFalse,
 }
+
+// https://www.marquette.edu/student-affairs/assessment-likert-scales.php

@@ -32,8 +32,9 @@ export class TextValidator extends Validator {
     }
   }
 
-  public validate (val: string, ctx: ValidationContext): boolean {
+  public validate (ctx: ValidationContext): boolean {
     let result = true
+    let val = ctx.strValue
     if (val.length < this.min_length) {
       ctx.diagnostics.push(new ValidationError(TextValidator.text_errors_to_short, undefined, ctx.current !== undefined ? ctx.current : this))
       result = false

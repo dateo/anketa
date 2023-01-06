@@ -10,20 +10,20 @@ describe('testing NumericValidator class', () => {
     const ctx = new ValidationContext()
     const validator = new NumericValidator()
 
-    expect(validator.validate('NaN', ctx)).toBe(false)
-    expect(validator.validate('100', ctx)).toBe(true)
-    expect(validator.validate('-100', ctx)).toBe(true)
-    expect(validator.validate('100.23', ctx)).toBe(true)
-    expect(validator.validate('-100.23', ctx)).toBe(true)
-    expect(validator.validate('1.200.23', ctx)).toBe(true)
-    expect(validator.validate('-1.200.23', ctx)).toBe(true)
+    expect(validator.validate(ctx.setAnswerValue(Number.NaN))).toBe(false)
+    expect(validator.validate(ctx.setAnswerValue(100))).toBe(true)
+    expect(validator.validate(ctx.setAnswerValue(-100))).toBe(true)
+    expect(validator.validate(ctx.setAnswerValue(100.23))).toBe(true)
+    expect(validator.validate(ctx.setAnswerValue(-100.23))).toBe(true)
+    expect(validator.validate(ctx.setAnswerValue(1200.23))).toBe(true)
+    expect(validator.validate(ctx.setAnswerValue(-1200.23))).toBe(true)
     validator.min = 10
     validator.max = 20
-    expect(validator.validate('10', ctx)).toBe(true)
-    expect(validator.validate('15', ctx)).toBe(true)
-    expect(validator.validate('20', ctx)).toBe(true)
-    expect(validator.validate('9', ctx)).toBe(false)
-    expect(validator.validate('21', ctx)).toBe(false)
+    expect(validator.validate(ctx.setAnswerValue(10))).toBe(true)
+    expect(validator.validate(ctx.setAnswerValue(15))).toBe(true)
+    expect(validator.validate(ctx.setAnswerValue(20))).toBe(true)
+    expect(validator.validate(ctx.setAnswerValue(9))).toBe(false)
+    expect(validator.validate(ctx.setAnswerValue(21))).toBe(false)
   })
 
   test('serialization', () => {

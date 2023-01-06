@@ -117,6 +117,9 @@ describe('testing Base class ', () => {
     expect(ctx.size).toBe(1)
     ctx.clear()
     expect(ctx.size).toBe(0)
+
+    expect(ctx.render(1.5)).toBe("1.5")
+    expect(ctx.render(5)).toBe("5")
   })
 
   test('german formatting', () => {

@@ -1,3 +1,6 @@
+import { type } from 'os'
+import { resourceLimits } from 'worker_threads'
+import { Answer, AnswerValue } from '../base/answer'
 import { DEFAULT_LANGUAGE, GlobalMessages, Message, TextMessage, Translation, Value } from './'
 
 export class I18nContext implements Map<string, Value> {
@@ -5,13 +8,14 @@ export class I18nContext implements Map<string, Value> {
   numberFormat: Intl.NumberFormat
   numberGroupSeparator: string = ','
   numberFractionSeparator: string = '.'
+  listSeparator: string = ","
 
   view: any = {}
   size: number = 0
   static fallbackLocale: Intl.Locale = new Intl.Locale('en-US')
   static Global: I18nContext = new I18nContext(new Intl.Locale('en-US'))
 
-  constructor (locale?: Intl.Locale | string | undefined) {
+  constructor(locale?: Intl.Locale | string | undefined) {
     if (locale === undefined) {
       locale = I18nContext.fallbackLocale
     }
@@ -28,10 +32,17 @@ export class I18nContext implements Map<string, Value> {
         this.numberFractionSeparator = part.value
       }
     })
+
+    var list = ['a', 'b'], str;
+    if (list.toLocaleString) {
+      str = list.toLocaleString()
+      if (str.indexOf(';') > 0 && str.indexOf(',') == -1) {
+        this.listSeparator = ';'
+      }
+    }
   }
 
-  render (text: TextMessage): string {
-    let t: TextMessage = text
+  render(t: TextMessage | AnswerValue): string {
     if (typeof (t) === 'string') {
       const msg = GlobalMessages.get(t)
       if (msg != null) {
@@ -41,31 +52,50 @@ export class I18nContext implements Map<string, Value> {
       }
     }
 
+    if (t === undefined) {
+      return "";
+    }
+
+    if (typeof (t) === "number") {
+      if (Number.isNaN(t)) {
+        return "NaN"
+      }
+      if (Number.isInteger(t)) {
+        return (Math.trunc(t).toLocaleString(this.locale.baseName))
+      }
+      return (t.toLocaleString(this.locale.baseName))
+    }
+
     if (t instanceof Message) {
       return t.render(this)
     } else if (t instanceof Translation) {
       return t.message
     } else if (Array.isArray(t)) {
-      t.forEach((translation: Translation) => {
-        if (translation.language === this.language) {
-          return translation.message
-        }
-      })
-      if (t.length > 0) {
-        return t[0].message
+      if (t.length === 0) {
+        return ""
       }
+      let result: Array<string> = new Array<string>()
+      t.forEach((item: any) => {
+        result.push(this.render(item))
+
+      })
+      return result.join(this.listSeparator + " ");
+    }
+
+    if (I18nContext.Global === this) {
+      return `${t}`
     }
     return `${I18nContext.Global.render(t)}`
   }
 
   [Symbol.toStringTag]: string = 'AnketaI18nContext'
 
-  clear (): void {
+  clear(): void {
     this.view = {}
     this.size = 0
   }
 
-  delete (key: string): boolean {
+  delete(key: string): boolean {
     if (Object.prototype.hasOwnProperty.call(this.view, key)) {
       /* eslint-disable @typescript-eslint/no-dynamic-delete */
       delete this.view[key]
@@ -76,7 +106,7 @@ export class I18nContext implements Map<string, Value> {
     return false
   }
 
-  forEach (callbackfn: (value: Value, key: string, map: Map<string, Value>) => void, thisArg?: any): void {
+  forEach(callbackfn: (value: Value, key: string, map: Map<string, Value>) => void, thisArg?: any): void {
     const map = new Map<string, Value>()
     for (const key in this.view) {
       map.set(key, this.view[key])
@@ -84,18 +114,18 @@ export class I18nContext implements Map<string, Value> {
     return map.forEach(callbackfn)
   }
 
-  get (key: string): Value | undefined {
+  get(key: string): Value | undefined {
     if (Object.prototype.hasOwnProperty.call(this.view, key)) {
       return this.view[key]
     }
     return undefined
   }
 
-  has (key: string): boolean {
+  has(key: string): boolean {
     return Object.prototype.hasOwnProperty.call(this.view, key)
   }
 
-  set (key: string, value: Value): this {
+  set(key: string, value: Value): this {
     if (!Object.prototype.hasOwnProperty.call(this.view, key)) {
       this.size++
     }
@@ -103,7 +133,7 @@ export class I18nContext implements Map<string, Value> {
     return this
   }
 
-  normalizeNumberString (val: string): string {
+  normalizeNumberString(val: string): string {
     if (this.numberGroupSeparator !== '') {
       val = val.replaceAll(this.numberGroupSeparator, '')
     }
@@ -113,17 +143,17 @@ export class I18nContext implements Map<string, Value> {
     return val
   }
 
-  parseInt (val: string): number {
+  parseInt(val: string): number {
     val = this.normalizeNumberString(val)
     return parseInt(val)
   }
 
-  parseFloat (val: string): number {
+  parseFloat(val: string): number {
     val = this.normalizeNumberString(val)
     return parseFloat(val)
   }
 
-  setNumber (key: string, value: number | bigint): this {
+  setNumber(key: string, value: number | bigint): this {
     if (!Object.prototype.hasOwnProperty.call(this.view, key)) {
       this.size++
     }
@@ -133,7 +163,7 @@ export class I18nContext implements Map<string, Value> {
     return this
   }
 
-  setPercent (key: string, value: number | bigint): this {
+  setPercent(key: string, value: number | bigint): this {
     if (!Object.prototype.hasOwnProperty.call(this.view, key)) {
       this.size++
     }
@@ -143,7 +173,7 @@ export class I18nContext implements Map<string, Value> {
     return this
   }
 
-  setCurrency (key: string, value: number | bigint, currency: string): this {
+  setCurrency(key: string, value: number | bigint, currency: string): this {
     if (!Object.prototype.hasOwnProperty.call(this.view, key)) {
       this.size++
     }
@@ -153,12 +183,12 @@ export class I18nContext implements Map<string, Value> {
     return this
   }
 
-  get language (): string {
+  get language(): string {
     return typeof (this.locale.language) === 'string' ? this.locale.language : DEFAULT_LANGUAGE
   }
 
   // see: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat
-  formatNumber (value: number | bigint, options: Intl.NumberFormatOptions): string {
+  formatNumber(value: number | bigint, options: Intl.NumberFormatOptions): string {
     if (typeof (options.style) !== 'string') {
       options.useGrouping = true
       options.style = 'decimal'
@@ -166,7 +196,7 @@ export class I18nContext implements Map<string, Value> {
     return Intl.NumberFormat([this.locale.baseName + '', I18nContext.fallbackLocale.baseName + ''], options).format(value)
   }
 
-  formatDecimal (value: number | bigint): string {
+  formatDecimal(value: number | bigint): string {
     const options: Intl.NumberFormatOptions = {
       useGrouping: true,
       style: 'decimal'
@@ -177,7 +207,7 @@ export class I18nContext implements Map<string, Value> {
     return this.formatNumber(value, options)
   }
 
-  formatPercent (value: number | bigint): string {
+  formatPercent(value: number | bigint): string {
     const options: Intl.NumberFormatOptions = {
       useGrouping: true,
       style: 'percent'
@@ -185,7 +215,7 @@ export class I18nContext implements Map<string, Value> {
     return this.formatNumber(value, options)
   }
 
-  formatCurrency (value: number | bigint, currency: string): string {
+  formatCurrency(value: number | bigint, currency: string): string {
     const options: Intl.NumberFormatOptions = {
       useGrouping: true,
       style: 'currency',
@@ -196,19 +226,19 @@ export class I18nContext implements Map<string, Value> {
 
   // unimplemented map functions
 
-  entries (): IterableIterator<[string, Value]> {
+  entries(): IterableIterator<[string, Value]> {
     throw new Error('Method not implemented.')
   }
 
-  keys (): IterableIterator<string> {
+  keys(): IterableIterator<string> {
     throw new Error('Method not implemented.')
   }
 
-  values (): IterableIterator<Value> {
+  values(): IterableIterator<Value> {
     throw new Error('Method not implemented.')
   }
 
-  [Symbol.iterator] (): IterableIterator<[string, Value]> {
+  [Symbol.iterator](): IterableIterator<[string, Value]> {
     throw new Error('Method not implemented.')
   }
 }

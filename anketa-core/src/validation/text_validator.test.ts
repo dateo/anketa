@@ -11,49 +11,49 @@ describe('testing TextValidator class', () => {
   test('validate', () => {
     const ctx = new ValidationContext()
     const validator = new TextValidator()
-    expect(validator.validate('any text ist valid 123?!aüöä', ctx)).toBe(true)
+    expect(validator.validate(ctx.setAnswerValue('any text ist valid 123?!aüöä'))).toBe(true)
     validator.pattern = '^test$'
-    expect(validator.validate('fail', ctx)).toBe(false)
-    expect(validator.validate('test', ctx)).toBe(true)
+    expect(validator.validate(ctx.setAnswerValue('fail'))).toBe(false)
+    expect(validator.validate(ctx.setAnswerValue('test'))).toBe(true)
     validator.max_length = 2
-    expect(validator.validate('test', ctx)).toBe(false)
+    expect(validator.validate(ctx.setAnswerValue('test'))).toBe(false)
     validator.pattern = '.*'
     validator.max_length = 10
     validator.min_length = 2
-    expect(validator.validate('1', ctx)).toBe(false)
-    expect(validator.validate('1234567890123', ctx)).toBe(false)
+    expect(validator.validate(ctx.setAnswerValue(1))).toBe(false)
+    expect(validator.validate(ctx.setAnswerValue(1234567890123))).toBe(false)
 
     validator.pattern = undefined
     validator.min_length = 1
     validator.max_length = 100
-    expect(validator.validate('line1\nline2', ctx)).toBe(false)
+    expect(validator.validate(ctx.setAnswerValue('line1\nline2'))).toBe(false)
     validator.multi_line = true
-    expect(validator.validate('line1\nline2', ctx)).toBe(true)
+    expect(validator.validate(ctx.setAnswerValue('line1\nline2'))).toBe(true)
   })
 
   test('validate name', () => {
     const ctx = new ValidationContext()
     let validator = new TextValidator(TextValidatorType.Name)
-    expect(validator.validate('Arno Nühm', ctx)).toBe(true)
-    expect(validator.validate('Arno von Nühm', ctx)).toBe(true)
-    expect(validator.validate('Arnó', ctx)).toBe(true)
-    expect(validator.validate('FranK', ctx)).toBe(true)
+    expect(validator.validate(ctx.setAnswerValue('Arno Nühm'))).toBe(true)
+    expect(validator.validate(ctx.setAnswerValue('Arno von Nühm'))).toBe(true)
+    expect(validator.validate(ctx.setAnswerValue('Arnó'))).toBe(true)
+    expect(validator.validate(ctx.setAnswerValue('FranK'))).toBe(true)
 
-    expect(validator.validate(' Frank', ctx)).toBe(false)
-    expect(validator.validate('#Frank', ctx)).toBe(false)
-    expect(validator.validate('Fra!nk', ctx)).toBe(false)
-    expect(validator.validate('', ctx)).toBe(false)
+    expect(validator.validate(ctx.setAnswerValue(' Frank'))).toBe(false)
+    expect(validator.validate(ctx.setAnswerValue('#Frank'))).toBe(false)
+    expect(validator.validate(ctx.setAnswerValue('Fra!nk'))).toBe(false)
+    expect(validator.validate(ctx.setAnswerValue(''))).toBe(false)
   });
   test('validate email', () => {
     const ctx = new ValidationContext()
     let validator = new TextValidator(TextValidatorType.EMail)
-    expect(validator.validate('arno@nuhem.com', ctx)).toBe(true)
-    expect(validator.validate('me@te.st', ctx)).toBe(true)
-    expect(validator.validate('test+mail@some.other', ctx)).toBe(true)
+    expect(validator.validate(ctx.setAnswerValue('arno@nuhem.com'))).toBe(true)
+    expect(validator.validate(ctx.setAnswerValue('me@te.st'))).toBe(true)
+    expect(validator.validate(ctx.setAnswerValue('test+mail@some.other'))).toBe(true)
 
-    expect(validator.validate('arno@test', ctx)).toBe(false)
-    expect(validator.validate('@test.at', ctx)).toBe(false)
-    expect(validator.validate('öäü@b.c', ctx)).toBe(false)
+    expect(validator.validate(ctx.setAnswerValue('arno@test'))).toBe(false)
+    expect(validator.validate(ctx.setAnswerValue('@test.at'))).toBe(false)
+    expect(validator.validate(ctx.setAnswerValue('öäü@b.c'))).toBe(false)
   });
 
 

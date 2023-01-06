@@ -32,7 +32,7 @@ export abstract class Validator implements Serializable {
     }
   }
 
-  public validate (val: string, ctx: ValidationContext): boolean {
+  public validate (ctx: ValidationContext): boolean {
     throw new Error('not implemented')
   }
 

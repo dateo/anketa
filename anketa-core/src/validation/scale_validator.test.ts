@@ -6,13 +6,13 @@ describe('testing ScaleValidator class', () => {
     const ctx = new ValidationContext()
     const validator = new ScaleValidator()
 
-    expect(validator.validate('10', ctx)).toBe(true)
+    expect(validator.validate(ctx.setAnswerValue(10))).toBe(true)
     validator.decimals = 2
-    expect(validator.validate('0.5', ctx)).toBe(false)
+    expect(validator.validate(ctx.setAnswerValue(0.5))).toBe(false)
     validator.step = 0.5
-    expect(validator.validate('1.5', ctx)).toBe(true)
-    expect(validator.validate('10', ctx)).toBe(true)
-    expect(validator.validate('0.3', ctx)).toBe(false)
+    expect(validator.validate(ctx.setAnswerValue(1.5))).toBe(true)
+    expect(validator.validate(ctx.setAnswerValue(10))).toBe(true)
+    expect(validator.validate(ctx.setAnswerValue(0.3))).toBe(false)
   })
 
   test('serialization', () => {

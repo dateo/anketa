@@ -20,13 +20,13 @@ export class NumericValidator extends Validator {
     GlobalMessages.setTranslations(NumericValidator.numeric_errors_nan, [new Translation('en', 'Value is not a number'), new Translation('de', 'Eingabe ist keien Zahl')])
   }
 
-  public validate (val: string, ctx: ValidationContext): boolean {
+  public validate(ctx: ValidationContext): boolean {
     let result = true
     let nVal: number
     if (this.decimals > 0) {
-      nVal = ctx.i18nContext.parseFloat(val)
+      nVal = ctx.floatValue
     } else {
-      nVal = ctx.i18nContext.parseInt(val)
+      nVal = ctx.intValue
     }
     if (Number.isNaN(nVal)) {
       ctx.diagnostics.push(new ValidationError(NumericValidator.numeric_errors_nan, undefined, ctx.current !== undefined ? ctx.current : this, undefined))

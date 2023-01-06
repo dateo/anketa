@@ -17,6 +17,9 @@ function questionFromAny (src: any): Question {
       q.read(src)
       return q
     }
+    case QuestionType.Options as QuestionType: {
+      debugger
+    }
   }
   throw new Error(`unsupported question type ${QuestionType[src.questionType]}`)
 }

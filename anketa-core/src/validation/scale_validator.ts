@@ -13,13 +13,13 @@ export class ScaleValidator extends NumericValidator {
     GlobalMessages.setTranslations(ScaleValidator.range_errors_out_of_scale, [new Translation('en', 'Value not on scale'), new Translation('de', 'Eingabewert nicht auf der Skala')])
   }
 
-  public validate (val: string, ctx: ValidationContext): boolean {
-    let result = super.validate(val, ctx)
+  public validate (ctx: ValidationContext): boolean {
+    let result = super.validate(ctx)
     let nVal: number
     if (this.decimals > 0) {
-      nVal = ctx.i18nContext.parseFloat(val)
+      nVal = ctx.floatValue
     } else {
-      nVal = ctx.i18nContext.parseInt(val)
+      nVal = ctx.intValue
     }
 
     if (nVal % this.step !== 0) {
