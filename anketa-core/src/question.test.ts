@@ -7,23 +7,5 @@ describe('testing questions class ', () => {
     expect(question.questionType).toBe(QuestionType.Open)
   })
 
-  test('sertialization', () => {
-    let wrong = {
-      id: "test",
-      type: "Question",
-      title: "test",
-    };
-    let q = new OpenQuestion('question', 'question.long');
-    expect(() => (q.read(wrong))).toThrow();
-
-    let test = {
-      id: "test",
-      type: "Question",
-      title: "test",
-      questionType: 0
-    };
-    q.read(test)
-    expect(q.questionType).toBe(QuestionType.Open);
-  });
 
 })

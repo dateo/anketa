@@ -1,6 +1,6 @@
-import { Catalog, OpenQuestion, Question, Item, QuestionType, Group, ItemType } from './'
+import { Catalog, OpenQuestion, Question, Item, QuestionType, Group, ItemType, NumericQuestion } from './'
 
-function questionFromAny (src: any): Question {
+export function questionFromAny (src: any): Question {
   if (!Object.prototype.hasOwnProperty.call(src, 'questionType')) {
     throw new Error('no questionType specified')
   }
@@ -17,6 +17,13 @@ function questionFromAny (src: any): Question {
       q.read(src)
       return q
     }
+    case QuestionType.Numeric as QuestionType: {
+      const q = new NumericQuestion('t_m_p', 'tmp')
+      q.read(src)
+      return q
+    }
+
+    
     case QuestionType.Options as QuestionType: {
       debugger
     }

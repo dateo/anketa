@@ -1,6 +1,61 @@
-import { OpenQuestion, Group, itemFromAny, Translation } from '.'
+import { OpenQuestion, Group, itemFromAny, Translation,questionFromAny } from '.'
 
 describe('testing ItemFactory ', () => {
+
+  test('invalid question id should be rejected', () => {
+    expect(() => { 
+      let q = {}
+      questionFromAny(q) }).toThrow()
+  })
+
+  test('invalid item id should be rejected', () => {
+    expect(() => { 
+      let q = {}
+      itemFromAny(q) }).toThrow()
+  })
+
+  test('invalid item type should be rejected', () => {
+    expect(() => { 
+      let q = {
+        type: "invalid"
+      }
+      itemFromAny(q) }).toThrow()
+  })
+
+  test('invalid payload  Question should be rejected', () => {
+    expect(() => { 
+      let q = {
+        type: "Question"
+      }
+      itemFromAny(q) }).toThrow()
+  })
+  test('invalid Group payload should be rejected', () => {
+    expect(() => { 
+      let q = {
+        type: "Group"
+      }
+      itemFromAny(q) }).toThrow()
+  })
+
+  test('invalid Catalog payload should be rejected', () => {
+    expect(() => { 
+      let q = {
+        type: "Catalog"
+      }
+      itemFromAny(q) }).toThrow()
+  })
+
+  test('from string', () => {
+      let q = {
+        id: "q.id",
+        type: "Question",
+        questionType: "Open",
+        title: "title",
+
+      }
+      itemFromAny(q)
+  })
+
   test('serialize', () => {
     const group = new Group('test', 'test')
     const child = new OpenQuestion('child', 'child')

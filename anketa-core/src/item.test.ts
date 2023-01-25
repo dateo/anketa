@@ -8,6 +8,13 @@ describe('testing Item class ', () => {
     expect(() => { new OpenQuestion('open1', '.title.') }).toThrow()
   })
 
+  test('title setter', () => {
+    let item = new OpenQuestion('item', 'title')
+    expect(item.title).toBe('title')
+    item.title = "newTitle"
+    expect(item.title).toBe('newTitle')
+  })
+
   test('constructors', () => {
     let item = new OpenQuestion('item', 'title')
     expect(item.id).toBe('item')

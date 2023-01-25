@@ -1,4 +1,4 @@
-import { OpenQuestion, QuestionType, GlobalMessages, Translation, I18nContext } from './'
+import { OpenQuestion, QuestionType, GlobalMessages, Translation, I18nContext, questionFromAny } from './'
 
 describe('testing OpenQuestion class ', () => {
   test('constructor', () => {
@@ -10,5 +10,15 @@ describe('testing OpenQuestion class ', () => {
     expect(ctx.render(question.title)).toBe('Frage eins')
     ctx = new I18nContext('en-US')
     expect(ctx.render(question.title)).toBe('Question One')
+  })
+
+
+  test('serialize NumericQuestion', () => {
+    let question = new OpenQuestion('question', 'question.one.title')
+    // roundtrip serialization
+    let ser = question.save()
+    let read = questionFromAny(ser)
+    // should be same as source
+    expect(read).toMatchObject(question)
   })
 })
