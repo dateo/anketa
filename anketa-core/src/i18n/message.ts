@@ -8,14 +8,14 @@ export class Translation implements Serializable {
   message: string
 
   constructor (language: string, message: string) {
-    this.language = language
+    this.language = language.toUpperCase()
     this.message = message
   }
 
   read (o: any): void {
     /* eslint-disable no-unreachable-loop */
     for (const lang in o) {
-      this.language = lang
+      this.language = lang.toUpperCase()
       this.message = o[lang]
       return
     }

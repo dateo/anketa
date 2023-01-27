@@ -1,14 +1,23 @@
-import { OpenQuestion, QuestionType, GlobalMessages, Translation, I18nContext } from '.'
+import { ScaleQuestion, QuestionType, GlobalMessages, Translation, I18nContext, questionFromAny, NumericValidator } from '.'
 
-describe('testing OpenQuestion class ', () => {
+describe('testing ScaleQuestion class ', () => {
   test('constructor', () => {
     GlobalMessages.setTranslations('question.one.title', [new Translation('en', 'Question One'), new Translation('de', 'Frage eins')])
-    const question = new OpenQuestion('question', 'question.one.title')
-    expect(question.questionType).toBe(QuestionType.Open)
-    expect(`${question.title}`).toBe('Question One')
-    let ctx = new I18nContext('de-DE')
-    expect(ctx.render(question.title)).toBe('Frage eins')
-    ctx = new I18nContext('en-US')
-    expect(ctx.render(question.title)).toBe('Question One')
+    let val = new NumericValidator();
+    val.min = 10
+    val.max = 20
+    const question = new ScaleQuestion('question', 'question.one.title', val)
+    expect(question.questionType).toBe(QuestionType.Scale)
+    expect(question.validator.min).toBe(10)
+    expect(question.validator.max).toBe(20)
+  })
+
+  test('serialize ScaleQuestion', () => {
+    let question = new ScaleQuestion('question', 'question.one.title')
+    // roundtrip serialization
+    let ser = question.save()
+    let read = questionFromAny(ser)
+    // should be same as source
+    expect(read).toMatchObject(question)
   })
 })

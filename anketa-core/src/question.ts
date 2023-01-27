@@ -32,10 +32,10 @@ export abstract class Question extends Item {
       this.questionType = o.questionType as QuestionType
     }
 
-    if (!Object.prototype.hasOwnProperty.call(o, 'validator') && (o.validator !== undefined)) {
+    if (Object.prototype.hasOwnProperty.call(o, 'validator') && (o.validator !== undefined)) {
       this.validator = validatorFromAny(o.validator)
     }
-    if (!Object.prototype.hasOwnProperty.call(o, 'optional')) {
+    if (Object.prototype.hasOwnProperty.call(o, 'optional')) {
       this.optional = o.optional === true
     } else {
       this.optional = false

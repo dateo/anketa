@@ -1,0 +1,20 @@
+{
+	"folders": [
+		{
+			"path": "../.."
+		},
+		{
+			"name": "anketa-core",
+			"path": ".."
+		},
+		{
+			"name": "anketa-ui",
+			"path": "../../anketa-ui"
+		}
+	],
+	"settings": {
+		"jest.disabledWorkspaceFolders": [
+			"anketa"
+		]
+	}
+}

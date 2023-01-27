@@ -44,7 +44,12 @@ export abstract class Item extends HierarchyObject<Item> implements Serializable
         throw new Error("missing '" + required + "' attribute")
       }
     })
-    this._type = o.type as ItemType
+    if (typeof (o.type) === 'string') {
+      this._type = (ItemType[o.type] as any) as ItemType
+    } else {
+      this._type = o.type as ItemType
+    }
+
     this._title = readTextMessage(o.title, this.path)
     return this
   }
@@ -54,7 +59,7 @@ export abstract class Item extends HierarchyObject<Item> implements Serializable
     result = {
       ...result,
       ...{
-        type: this.type,
+        type: ItemType[this.type],
         title: saveTextMessage(this._title)
       }
     }

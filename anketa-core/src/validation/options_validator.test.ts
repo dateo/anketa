@@ -2,15 +2,13 @@ import { OptionsValidator, OptionsValidatorType, ValidationContext, I18nContext 
 
 describe('testing OptionsValidator class', () => {
   test('constructor', () => {
-    let validator = new OptionsValidator()
-    expect(() => { validator.subType = 1000 as OptionsValidatorType }).toThrow()
-    validator = new OptionsValidator(OptionsValidatorType.YesNo)
+    let validator = new OptionsValidator(OptionsValidator.options_yes_no)
     expect(validator.options).toBe(OptionsValidator.options_yes_no)
   })
 
   test('validate', () => {
     let ctx = new ValidationContext()
-    const validator = new OptionsValidator(OptionsValidatorType.YesNo)
+    const validator = new OptionsValidator(OptionsValidator.options_yes_no)
 
     expect(validator.validate(ctx.setAnswerValue('yes'))).toBe(true)
     expect(validator.validate(ctx.setAnswerValue('no'))).toBe(true)
@@ -25,16 +23,16 @@ describe('testing OptionsValidator class', () => {
   })
 
   test('serialization', () => {
-    const validator = new OptionsValidator()
+    const validator = new OptionsValidator(OptionsValidator.options_yes_no)
     const obj = validator.save()
-    const read = new OptionsValidator()
-    console.log(read)
+    const read = new OptionsValidator("")
+    read.read(obj)
     expect(read).toEqual(validator)
   })
   test('subtype serialization', () => {
-    const validator = new OptionsValidator(OptionsValidatorType.YesNo)
+    const validator = new OptionsValidator(OptionsValidator.options_yes_no)
     const obj = validator.save()
-    const read = new OptionsValidator()
+    const read = new OptionsValidator("")
     read.read(obj)
     expect(read).toEqual(validator)
   })

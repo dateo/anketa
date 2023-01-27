@@ -1,4 +1,4 @@
-import { Catalog, OpenQuestion, Question, Item, QuestionType, Group, ItemType, NumericQuestion } from './'
+import { Catalog, OpenQuestion, Question, Item, QuestionType, Group, ItemType, NumericQuestion, OptionsQuestion, ScaleQuestion } from './'
 
 export function questionFromAny (src: any): Question {
   if (!Object.prototype.hasOwnProperty.call(src, 'questionType')) {
@@ -22,8 +22,23 @@ export function questionFromAny (src: any): Question {
       q.read(src)
       return q
     }
+    case QuestionType.Options as QuestionType: {
+      const q = new OptionsQuestion('t_m_p', 'tmp', "")
+      q.read(src)
+      return q
+    }
+    case QuestionType.Numeric as QuestionType: {
+      const q = new NumericQuestion('t_m_p', 'tmp')
+      q.read(src)
+      return q
+    }
+    case QuestionType.Scale as QuestionType: {
+      const q = new ScaleQuestion('t_m_p', 'tmp')
+      q.read(src)
+      return q
+    }
 
-    
+
     case QuestionType.Options as QuestionType: {
       debugger
     }

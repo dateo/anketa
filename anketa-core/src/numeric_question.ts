@@ -6,19 +6,4 @@ export class NumericQuestion extends Question {
     super(id, QuestionType.Numeric, title)
   }
 
-  public read (o: any): this {
-    super.read(o)
-    return this
-  }
-
-  public save (): any {
-    let result = super.save()
-    result = {
-      ...result,
-      ...{
-        questionType: this.questionType
-      }
-    }
-    return result
-  }
 }

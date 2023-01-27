@@ -1,10 +1,10 @@
-import { OptionsQuestion, QuestionType, GlobalMessages, Translation, I18nContext, questionFromAny } from '.'
+import { OptionsQuestion, QuestionType, GlobalMessages, Translation, I18nContext, questionFromAny, OptionsValidator, OptionsValidatorType } from '.'
 
 describe('testing OptionsQuestion class ', () => {
   test('constructor', () => {
     GlobalMessages.setTranslations('question.one.title', [new Translation('en', 'Question One'), new Translation('de', 'Frage eins')])
-    const question = new OptionsQuestion('question', 'question.one.title')
-    expect(question.questionType).toBe(QuestionType.Open)
+    const question = new OptionsQuestion('question', 'question.one.title', OptionsValidator.options_yes_no)
+    expect(question.questionType).toBe(QuestionType.Options)
     expect(`${question.title}`).toBe('Question One')
     let ctx = new I18nContext('de-DE')
     expect(ctx.render(question.title)).toBe('Frage eins')
@@ -12,9 +12,8 @@ describe('testing OptionsQuestion class ', () => {
     expect(ctx.render(question.title)).toBe('Question One')
   })
 
-
   test('serialize NumericQuestion', () => {
-    let question = new OptionsQuestion('question', 'question.one.title')
+    let question = new OptionsQuestion('question', 'question.one.title', OptionsValidator.options_yes_no)
     // roundtrip serialization
     let ser = question.save()
     let read = questionFromAny(ser)

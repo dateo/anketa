@@ -1,16 +1,18 @@
-import { NumericQuestion, NumericValidator, QuestionType } from '.'
+import { NumericQuestion, NumericValidator, QuestionType, ValidationContext } from '.'
 import type { TextMessage } from './i18n'
 
 export class ScaleQuestion extends NumericQuestion {
   step: Number = 1
 
-  constructor (id: string, title: TextMessage) {
+  constructor (id: string, title: TextMessage, validator?: NumericValidator ) {
     super(id, title)
     this.questionType = QuestionType.Scale
-    const validator = new NumericValidator()
-    validator.min = 0
-    validator.max = 100
-    validator.decimals = 0
+    if (!ValidationContext) {
+      validator = new NumericValidator()
+      validator.min = 0
+      validator.max = 100
+      validator.decimals = 0
+    }
     this._validator = validator
   }
 
