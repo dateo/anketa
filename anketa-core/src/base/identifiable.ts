@@ -19,9 +19,7 @@ export class PathSegment implements Identifiable, Serializable {
 
   public read (o: any): this {
     if (!Object.prototype.hasOwnProperty.call(o, 'id')) {
-      if (this._id === '') {
-        throw new Error("attribute 'id' is missing")
-      }
+      throw new Error("attribute 'id' is missing")
     } else {
       this.id = o.id
     }

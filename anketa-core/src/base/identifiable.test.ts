@@ -4,6 +4,13 @@ describe('testing Identifyable class ', () => {
   test('empty id should be rejected', () => {
     expect(() => { const test = new PathSegment('') }).toThrow()
   })
+  test('read without id should be rejected', () => {
+    expect(() => {
+      const test = new PathSegment('test') ;
+      let empty ={};
+     test.read(empty)
+    }).toThrow()
+  })
   test('too long should be rejected', () => {
     expect(() => { const test = new PathSegment('01234567900123456790012345679012345') }).toThrow()
   })
@@ -24,5 +31,14 @@ describe('testing Identifyable class ', () => {
   test('valid pattern 3', () => {
     const test = new PathSegment('test-test-test')
     expect(test.id).toBe('test-test-test')
+  })
+
+  test('serialization', () => {
+      const test = new PathSegment('test') ;
+      let ser ={
+        "id": "serialized"
+      };
+      test.read(ser)
+      expect(test.id).toBe("serialized")
   })
 })
