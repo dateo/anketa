@@ -13,13 +13,11 @@ describe('testing NumericQuestion class ', () => {
   })
 
   test('serialize NumericQuestion', () => {
-    let question = new NumericQuestion('question', 'question.one.title')
+    const question = new NumericQuestion('question', 'question.one.title')
     // roundtrip serialization
-    let ser = question.save()
-    let read = questionFromAny(ser)
+    const ser = question.save()
+    const read = questionFromAny(ser)
     // should be same as source
     expect(read).toMatchObject(question)
   })
-
-
 })

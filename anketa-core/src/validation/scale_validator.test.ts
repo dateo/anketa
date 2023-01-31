@@ -1,7 +1,6 @@
 import { ScaleValidator, ValidationContext } from '..'
 
 describe('testing ScaleValidator class', () => {
-
   test('validate', () => {
     const ctx = new ValidationContext()
     const validator = new ScaleValidator()

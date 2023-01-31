@@ -1,11 +1,11 @@
-import { Question, QuestionType, Options, OptionsValidator, TextMessage  } from '.'
+import { Question, QuestionType, type Options, OptionsValidator, type TextMessage } from '.'
 
 export class OptionsQuestion extends Question {
-  private _options: Options;
+  private _options: Options
 
-  constructor (id: string, title: TextMessage, options : Options) {
+  constructor (id: string, title: TextMessage, options: Options) {
     super(id, QuestionType.Options, title)
-    this._options = options;
+    this._options = options
     this._validator = new OptionsValidator(this._options)
   }
 
@@ -14,8 +14,8 @@ export class OptionsQuestion extends Question {
     if (Object.prototype.hasOwnProperty.call(o, 'options')) {
       this._options = o.options
     }
-    if (this._options) {
-      this._validator= new OptionsValidator(this._options)
+    if (this._options !== undefined) {
+      this._validator = new OptionsValidator(this._options)
     }
     return this
   }

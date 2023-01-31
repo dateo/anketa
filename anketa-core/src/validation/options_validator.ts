@@ -1,6 +1,5 @@
-import { GlobalMessages, Translation, ValidatorType, OptionsValidatorType, TextMessage, Options } from '..'
-import { ValidationContext, ValidationError, Validator } from '.'
-import { resourceLimits } from 'worker_threads'
+import { GlobalMessages, Translation, ValidatorType, type TextMessage, type Options } from '..'
+import { type ValidationContext, ValidationError, Validator } from '.'
 
 export class OptionsValidator extends Validator {
   private _options: Options
@@ -21,7 +20,7 @@ export class OptionsValidator extends Validator {
     GlobalMessages.setTranslations(`${OptionsValidator.options_true_false}.false`, [new Translation('en', 'false'), new Translation('de', 'falsch')])
   }
 
-  constructor (options:  Options) {
+  constructor (options: Options) {
     super(ValidatorType.Options)
     this._options = options
     this.multiple_choice = false
@@ -29,7 +28,7 @@ export class OptionsValidator extends Validator {
 
   public validate (ctx: ValidationContext): boolean {
     let result = true
-    let val = ctx.strValue
+    const val = ctx.strValue
     const options = ctx.getOptions(this._options)
     if (!options.has(val)) {
       ctx.diagnostics.push(new ValidationError(OptionsValidator.errors_not_an_option, undefined, ctx.current !== undefined ? ctx.current : this))
@@ -47,7 +46,7 @@ export class OptionsValidator extends Validator {
       this._options = new Map<string, TextMessage>()
     }
     if (Object.prototype.hasOwnProperty.call(o, 'multiple_choice')) {
-      this.multiple_choice = o.multiple_choice;
+      this.multiple_choice = o.multiple_choice
     }
 
     return this
@@ -67,7 +66,7 @@ export class OptionsValidator extends Validator {
   }
 
   public get options (): Options {
-      return this._options
+    return this._options
   }
 
   public set options (options: Options) {

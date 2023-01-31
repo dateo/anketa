@@ -9,9 +9,9 @@ describe('testing Item class ', () => {
   })
 
   test('title setter', () => {
-    let item = new OpenQuestion('item', 'title')
+    const item = new OpenQuestion('item', 'title')
     expect(item.title).toBe('title')
-    item.title = "newTitle"
+    item.title = 'newTitle'
     expect(item.title).toBe('newTitle')
   })
 

@@ -1,8 +1,8 @@
-import { Serializable } from '../base'
+import { type Serializable } from '../base'
 import { PATH_SEPARATOR } from '../base/hierarchy_item_collection'
 import { I18nContext } from './context'
-import { Message, Translation, Translations } from './message'
-import { OptionMap, Options, TextMessage } from './text_message'
+import { Message, Translation, type Translations } from './message'
+import { type OptionMap, type Options, type TextMessage } from './text_message'
 
 export class MessageCollection implements Serializable {
   i18nContext: I18nContext = I18nContext.Global

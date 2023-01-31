@@ -1,4 +1,4 @@
-import { Serializable } from './serializable'
+import { type Serializable } from './serializable'
 
 export const validId = /^[a-zA-Z0-9]+([a-zA-Z0-9\-_]{0,1}[a-zA-Z0-9]+)*$/
 export const validPath = /^([a-zA-Z0-9]+[-_.]?)*[a-zA-Z0-9]+$/

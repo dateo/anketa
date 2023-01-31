@@ -5,7 +5,7 @@ import {
   EuiResizableContainer,
 } from '@elastic/eui';
 
-import { AnketaBase, AnketaCatalog } from '../../model';
+import { AnketaBase, AnketaCatalog } from '../model';
 import { GroupTree } from './group_tree';
 import { QuestionTable } from './question_table';
 

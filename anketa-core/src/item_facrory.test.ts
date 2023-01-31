@@ -1,59 +1,64 @@
-import { OpenQuestion, Group, itemFromAny, Translation,questionFromAny } from '.'
+import { OpenQuestion, Group, itemFromAny, Translation, questionFromAny } from '.'
 
 describe('testing ItemFactory ', () => {
-
   test('invalid question id should be rejected', () => {
-    expect(() => { 
-      let q = {}
-      questionFromAny(q) }).toThrow()
+    expect(() => {
+      const q = {}
+      questionFromAny(q)
+    }).toThrow()
   })
 
   test('invalid item id should be rejected', () => {
-    expect(() => { 
-      let q = {}
-      itemFromAny(q) }).toThrow()
+    expect(() => {
+      const q = {}
+      itemFromAny(q)
+    }).toThrow()
   })
 
   test('invalid item type should be rejected', () => {
-    expect(() => { 
-      let q = {
-        type: "invalid"
+    expect(() => {
+      const q = {
+        type: 'invalid'
       }
-      itemFromAny(q) }).toThrow()
+      itemFromAny(q)
+    }).toThrow()
   })
 
   test('invalid payload  Question should be rejected', () => {
-    expect(() => { 
-      let q = {
-        type: "Question"
+    expect(() => {
+      const q = {
+        type: 'Question'
       }
-      itemFromAny(q) }).toThrow()
+      itemFromAny(q)
+    }).toThrow()
   })
   test('invalid Group payload should be rejected', () => {
-    expect(() => { 
-      let q = {
-        type: "Group"
+    expect(() => {
+      const q = {
+        type: 'Group'
       }
-      itemFromAny(q) }).toThrow()
+      itemFromAny(q)
+    }).toThrow()
   })
 
   test('invalid Catalog payload should be rejected', () => {
-    expect(() => { 
-      let q = {
-        type: "Catalog"
+    expect(() => {
+      const q = {
+        type: 'Catalog'
       }
-      itemFromAny(q) }).toThrow()
+      itemFromAny(q)
+    }).toThrow()
   })
 
   test('from string', () => {
-      let q = {
-        id: "q.id",
-        type: "Question",
-        questionType: "Open",
-        title: "title",
+    const q = {
+      id: 'q.id',
+      type: 'Question',
+      questionType: 'Open',
+      title: 'title'
 
-      }
-      itemFromAny(q)
+    }
+    itemFromAny(q)
   })
 
   test('serialize', () => {

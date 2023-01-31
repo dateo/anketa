@@ -1,11 +1,11 @@
-import { Answer, AnswerValue } from '../base/answer'
-import { I18nContext, MessageCollection, OptionMap, Options } from '../i18n'
+import { Answer, type AnswerValue } from '../base/answer'
+import { type I18nContext, MessageCollection, type OptionMap, type Options } from '../i18n'
 import { Diagnostics } from './diagnostics'
 
 export class ValidationContext {
   readonly diagnostics: Diagnostics
   readonly messages: MessageCollection
-  private _answer: Answer = new Answer("")
+  private _answer: Answer = new Answer('')
 
   history: any[] = new Array<any>()
 
@@ -26,31 +26,33 @@ export class ValidationContext {
     this.messages.i18nContext = ctx
   }
 
-  public get value() : AnswerValue {
+  public get value (): AnswerValue {
     return this._answer.raw
   }
 
-  public get floatValue(): number {
+  public get floatValue (): number {
     return this.i18nContext.parseFloat(this.answer.render(this.i18nContext))
   }
-  public get intValue(): number {
+
+  public get intValue (): number {
     return this.i18nContext.parseInt(this.answer.render(this.i18nContext))
   }
-  public get strValue(): string {
+
+  public get strValue (): string {
     return this.answer.render(this.i18nContext)
   }
 
-  public get answer() : Answer {
+  public get answer (): Answer {
     return this._answer
   }
 
-  public set answer(answer : Answer)  {
+  public set answer (answer: Answer) {
     this._answer = answer
   }
 
-  public setAnswerValue(val?: AnswerValue) : ValidationContext {
-    this.answer = new Answer(val);
-    return this;
+  public setAnswerValue (val?: AnswerValue): ValidationContext {
+    this.answer = new Answer(val)
+    return this
   }
 
   getOptions (options: Options): OptionMap {

@@ -1,4 +1,4 @@
-import { Item, ItemType, TextMessage } from './'
+import { Item, ItemType, type TextMessage } from './'
 
 export class Group extends Item {
   constructor (id: string, title: TextMessage) {

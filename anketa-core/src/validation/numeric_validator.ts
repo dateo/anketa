@@ -1,11 +1,11 @@
 import { GlobalMessages, Translation, ValidatorType } from '../'
-import { ValidationContext, ValidationError, Validator } from './'
+import { type ValidationContext, ValidationError, Validator } from './'
 
 export class NumericValidator extends Validator {
   min: number = Number.MIN_SAFE_INTEGER
   max: number = Number.MAX_SAFE_INTEGER
   // 0 means integer
-  private _decimals: number = 0
+  protected _decimals: number = 0
 
   constructor (type?: ValidatorType) {
     super(type !== undefined ? type : ValidatorType.Numeric)
@@ -20,7 +20,7 @@ export class NumericValidator extends Validator {
     GlobalMessages.setTranslations(NumericValidator.numeric_errors_nan, [new Translation('en', 'Value is not a number'), new Translation('de', 'Eingabe ist keien Zahl')])
   }
 
-  public validate(ctx: ValidationContext): boolean {
+  public validate (ctx: ValidationContext): boolean {
     let result = true
     let nVal: number
     if (this.decimals > 0) {

@@ -1,5 +1,6 @@
-import { render as MustacheRender } from 'mustache'
-import { Serializable, I18nContext, Identifiable } from '../'
+import Mustache from 'mustache'
+
+import { type Serializable, I18nContext, type Identifiable } from '../'
 
 export const DEFAULT_LANGUAGE = 'EN'
 
@@ -145,6 +146,6 @@ export class Message implements Identifiable, Serializable {
       context = I18nContext.Global
     }
 
-    return MustacheRender(this.getTranslation(context.language), view, undefined, ['{', '}'])
+    return Mustache.render(this.getTranslation(context.language), view, undefined, ['{', '}'])
   }
 }

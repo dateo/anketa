@@ -1,15 +1,14 @@
-import React from 'react';
-import ReactDOM from 'react-dom';
-import './index.css';
-import App from './App';
+import React from 'react'
+import ReactDOM from 'react-dom'
+import './index.css'
+import App from './App'
 // import reportWebVitals from './reportWebVitals';
 
-import '@elastic/eui/dist/eui_theme_amsterdam_light.css';
-
+import '@elastic/eui/dist/eui_theme_amsterdam_light.css'
 
 ReactDOM.render(
     <App />
-, document.getElementById("root"));
+    , document.getElementById('root'))
 
 // If you want to start measuring performance in your app, pass a function
 // to log results (for example: reportWebVitals(console.log))

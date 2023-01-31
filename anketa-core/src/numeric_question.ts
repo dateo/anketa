@@ -5,5 +5,4 @@ export class NumericQuestion extends Question {
   constructor (id: string, title: TextMessage) {
     super(id, QuestionType.Numeric, title)
   }
-
 }

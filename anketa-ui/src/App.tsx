@@ -1,5 +1,5 @@
-import './App.css';
-import { useState} from 'react';
+import './App.css'
+import React, { useState } from 'react'
 
 import {
   EuiPage,
@@ -7,22 +7,16 @@ import {
   EuiPageHeader,
   EuiPageHeaderSection,
   EuiTitle,
-  EuiContext,
-  EuiFlexGroup, EuiFlexItem,EuiButton,EuiI18n
-} from '@elastic/eui';
+  EuiFlexGroup, EuiFlexItem, EuiButton, EuiI18n
+} from '@elastic/eui'
 
-import {APP_NAME, language_mappings} from './common/constant'
-import { LanguageMapping }   from './model/anketa_base'
+import { AnketaContextProvider } from './components'
+import { Catalog } from 'anketa-core'
 
-import {Overview} from './components/overview'
+import { APP_NAME } from './common/constant'
 
-function App() {
-  const [language, setLanguage] = useState('en');
-  const i18n = {
-    mapping: language_mappings[language as keyof LanguageMapping],
-    formatNumber: (value: any) => new Intl.NumberFormat(language).format(value),
-  };
-
+function App (): JSX.Element {
+  const [language, setLanguage] = useState('en')
   return (
     <EuiPage>
       < EuiPageBody component="div" >
@@ -35,25 +29,32 @@ function App() {
           <EuiPageHeaderSection>
           <EuiFlexGroup gutterSize="s" alignItems="center">
         <EuiFlexItem grow={false}>
-          <EuiButton fill={language === 'en'} onClick={() => setLanguage('en')}>
+          <EuiButton fill={language === 'en'} onClick={() => { setLanguage('en') }}>
             <EuiI18n token="euiContext.english" default="English" />
           </EuiButton>
         </EuiFlexItem>
 
         <EuiFlexItem grow={false}>
-          <EuiButton fill={language === 'de'} onClick={() => setLanguage('de')}>
+          <EuiButton fill={language === 'de'} onClick={() => { setLanguage('de') }}>
             <EuiI18n token="euiContext.german" default="Deutsch" />
           </EuiButton>
         </EuiFlexItem>
       </EuiFlexGroup>
               </EuiPageHeaderSection>
         </EuiPageHeader>
-        <EuiContext i18n={i18n}>
-          <Overview></Overview>
-        </EuiContext>
+
+        <AnketaContextProvider locale={language} catalog={Catalog.default}>
+            <hr/>
+        </AnketaContextProvider>
       </EuiPageBody>
     </EuiPage>
-  );
+  )
 }
 
-export default App;
+export default App
+
+/**
+<EuiContext i18n={i18n}>
+<Overview></Overview>
+</EuiContext>
+ */

@@ -1,4 +1,4 @@
-import { TextMessage, Item, ItemType, QuestionType, Validator } from './'
+import { type TextMessage, Item, ItemType, QuestionType, type Validator } from './'
 import { validatorFromAny } from './validation'
 
 export abstract class Question extends Item {

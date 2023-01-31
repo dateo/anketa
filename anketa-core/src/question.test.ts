@@ -6,6 +6,4 @@ describe('testing questions class ', () => {
     expect(question.type).toBe(ItemType.Question)
     expect(question.questionType).toBe(QuestionType.Open)
   })
-
-
 })

@@ -1,5 +1,5 @@
-import { Serializable, ValidatorType } from '../'
-import { ValidationContext } from './'
+import { type Serializable, ValidatorType } from '../'
+import { type ValidationContext } from './'
 
 export type validatorFunction<T> = (val: T) => boolean
 

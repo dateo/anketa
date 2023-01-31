@@ -6,9 +6,9 @@ describe('testing Identifyable class ', () => {
   })
   test('read without id should be rejected', () => {
     expect(() => {
-      const test = new PathSegment('test') ;
-      let empty ={};
-     test.read(empty)
+      const test = new PathSegment('test')
+      const empty = {}
+      test.read(empty)
     }).toThrow()
   })
   test('too long should be rejected', () => {
@@ -34,11 +34,11 @@ describe('testing Identifyable class ', () => {
   })
 
   test('serialization', () => {
-      const test = new PathSegment('test') ;
-      let ser ={
-        "id": "serialized"
-      };
-      test.read(ser)
-      expect(test.id).toBe("serialized")
+    const test = new PathSegment('test')
+    const ser = {
+      id: 'serialized'
+    }
+    test.read(ser)
+    expect(test.id).toBe('serialized')
   })
 })

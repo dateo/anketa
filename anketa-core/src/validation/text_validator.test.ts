@@ -33,7 +33,7 @@ describe('testing TextValidator class', () => {
 
   test('validate name', () => {
     const ctx = new ValidationContext()
-    let validator = new TextValidator(TextValidatorType.Name)
+    const validator = new TextValidator(TextValidatorType.Name)
     expect(validator.validate(ctx.setAnswerValue('Arno Nühm'))).toBe(true)
     expect(validator.validate(ctx.setAnswerValue('Arno von Nühm'))).toBe(true)
     expect(validator.validate(ctx.setAnswerValue('Arnó'))).toBe(true)
@@ -43,10 +43,10 @@ describe('testing TextValidator class', () => {
     expect(validator.validate(ctx.setAnswerValue('#Frank'))).toBe(false)
     expect(validator.validate(ctx.setAnswerValue('Fra!nk'))).toBe(false)
     expect(validator.validate(ctx.setAnswerValue(''))).toBe(false)
-  });
+  })
   test('validate email', () => {
     const ctx = new ValidationContext()
-    let validator = new TextValidator(TextValidatorType.EMail)
+    const validator = new TextValidator(TextValidatorType.EMail)
     expect(validator.validate(ctx.setAnswerValue('arno@nuhem.com'))).toBe(true)
     expect(validator.validate(ctx.setAnswerValue('me@te.st'))).toBe(true)
     expect(validator.validate(ctx.setAnswerValue('test+mail@some.other'))).toBe(true)
@@ -54,8 +54,7 @@ describe('testing TextValidator class', () => {
     expect(validator.validate(ctx.setAnswerValue('arno@test'))).toBe(false)
     expect(validator.validate(ctx.setAnswerValue('@test.at'))).toBe(false)
     expect(validator.validate(ctx.setAnswerValue('öäü@b.c'))).toBe(false)
-  });
-
+  })
 
   test('serialization', () => {
     const validator = new TextValidator()

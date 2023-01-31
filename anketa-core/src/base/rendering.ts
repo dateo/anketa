@@ -1,41 +1,42 @@
-import { ValidationContext, I18nContext } from '../'
+import { ValidationContext, I18nContext, type Catalog, itemFromAny } from '../'
 
 export class RenderContext {
-  validationContext: ValidationContext;
-  i18nContext: I18nContext;
+  validationContext: ValidationContext
+  i18nContext: I18nContext
+  catalog: Catalog
 
-  level: number = 0;
+  level: number = 0
 
   // hold what every you additionaly need here
-  custom: any;
+  custom: any
 
-  constructor(i18nContext?: I18nContext, validationContext?: ValidationContext) {
-    if (i18nContext) {
+  constructor (catalog: Catalog, i18nContext?: I18nContext, validationContext?: ValidationContext) {
+    if (i18nContext != null) {
       this.i18nContext = i18nContext
     } else {
       this.i18nContext = I18nContext.Global
     }
-    if (validationContext) {
-      this.validationContext = validationContext;
+    if (validationContext != null) {
+      this.validationContext = validationContext
     } else {
       this.validationContext = new ValidationContext()
     }
+    const ser = catalog.save()
+    this.catalog = itemFromAny(ser) as Catalog
   }
 
-
-  indent(fill?: string): string {
-    if (!fill) {
-      fill = " "
+  indent (fill?: string): string {
+    if (fill === undefined) {
+      fill = ' '
     }
-    let result = ""
-    for (let i=0; i< this.level; i++) {
+    let result = ''
+    for (let i = 0; i < this.level; i++) {
       result += fill
     }
-    return result;
+    return result
   }
-
 }
 
 export interface Renderer {
-  render (ctx: RenderContext, recursive?: boolean): string
+  render: (ctx: RenderContext, recursive?: boolean) => string
 }

@@ -1,5 +1,5 @@
 import { useState, useContext } from 'react';
-import { catalogContext, CatalogContextType } from '../../overview';
+import { catalogContext, CatalogContextType } from '..';
 import {
   useEuiI18n,
   EuiPopover,
@@ -12,7 +12,7 @@ import {
 } from '@elastic/eui';
 
 
-import { ComplianceItem } from '../../../model/compliance';
+import { ComplianceItem } from '../../model/compliance';
 
 export type ResultPopoverProps = {
   item: ComplianceItem,

@@ -1,4 +1,4 @@
- /* eslint-disable */ 
+/* eslint-disable */ 
 import { GlobalMessages, MessageCollection } from '..'
 
 describe('testing MessageCollection class ', () => {

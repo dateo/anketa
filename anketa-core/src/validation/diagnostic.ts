@@ -1,4 +1,4 @@
-import { TextMessage } from '../i18n'
+import { type TextMessage } from '../i18n'
 
 export enum Severity {
   Info = 0,
@@ -18,7 +18,7 @@ export interface DiagnosticInfo {
   // information
   readonly detail?: TextMessage
   // Source of the information
-  readonly source?: Object
+  readonly source?: any
 }
 
 export class Diagnostic implements DiagnosticInfo {
@@ -34,9 +34,9 @@ export class Diagnostic implements DiagnosticInfo {
   readonly detail?: TextMessage
 
   // Source of the information
-  readonly source?: Object
+  readonly source?: any
 
-  constructor (severity: Severity, summary: TextMessage, detail?: TextMessage, source?: Object) {
+  constructor (severity: Severity, summary: TextMessage, detail?: TextMessage, source?: any) {
     this.severity = severity
     this.summary = summary
     this.detail = detail

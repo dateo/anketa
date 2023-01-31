@@ -1,6 +1,6 @@
-import { Identifiable, PathSegment } from './identifiable'
+import { type Identifiable, PathSegment } from './identifiable'
 import { HierarchyObjectCollection, PATH_SEPARATOR } from './hierarchy_item_collection'
-import { Serializable } from './serializable'
+import { type Serializable } from './serializable'
 
 export interface Hierarchical extends Identifiable, Serializable {
   path: string

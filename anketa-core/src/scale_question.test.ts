@@ -3,7 +3,7 @@ import { ScaleQuestion, QuestionType, GlobalMessages, Translation, I18nContext, 
 describe('testing ScaleQuestion class ', () => {
   test('constructor', () => {
     GlobalMessages.setTranslations('question.one.title', [new Translation('en', 'Question One'), new Translation('de', 'Frage eins')])
-    let val = new NumericValidator();
+    const val = new NumericValidator()
     val.min = 10
     val.max = 20
     const question = new ScaleQuestion('question', 'question.one.title', val)
@@ -13,10 +13,10 @@ describe('testing ScaleQuestion class ', () => {
   })
 
   test('serialize ScaleQuestion', () => {
-    let question = new ScaleQuestion('question', 'question.one.title')
+    const question = new ScaleQuestion('question', 'question.one.title')
     // roundtrip serialization
-    let ser = question.save()
-    let read = questionFromAny(ser)
+    const ser = question.save()
+    const read = questionFromAny(ser)
     // should be same as source
     expect(read).toMatchObject(question)
   })

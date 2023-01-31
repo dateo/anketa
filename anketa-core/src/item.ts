@@ -1,4 +1,4 @@
-import { Serializable, HierarchyObject, ItemType, TextMessage, validText, saveTextMessage, readTextMessage, GlobalMessages, I18nContext } from './'
+import { type Serializable, HierarchyObject, ItemType, type TextMessage, validText, saveTextMessage, readTextMessage, GlobalMessages, I18nContext } from './'
 
 export abstract class Item extends HierarchyObject<Item> implements Serializable {
   _type: ItemType

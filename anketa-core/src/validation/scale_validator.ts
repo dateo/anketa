@@ -1,18 +1,18 @@
 import { GlobalMessages, Translation, ValidatorType } from '..'
-import { NumericValidator, ValidationContext, ValidationError } from '.'
+import { NumericValidator, type ValidationContext, ValidationError } from '.'
 
 export class ScaleValidator extends NumericValidator {
   step: number = 1
 
   constructor (min?: number, max?: number, decimals?: number) {
     super(ValidatorType.Scale)
-    if (min) {
+    if (min !== undefined) {
       this.min = min
     }
-    if (max) {
+    if (max !== undefined) {
       this.max = max
     }
-    if (decimals) {
+    if (decimals !== undefined) {
       this.decimals = decimals
     }
   }
@@ -57,10 +57,13 @@ export class ScaleValidator extends NumericValidator {
   }
 
   public get decimals (): number {
-    return super.decimals
+    return this._decimals
   }
 
   public set decimals (val: number) {
-    super.decimals = val
+    if (val < 0) {
+      throw new Error('decimals must be 0 or a positive number')
+    }
+    this._decimals = val
   }
 }

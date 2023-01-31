@@ -5,9 +5,9 @@ import {
   EuiProgress,
 } from '@elastic/eui';
 
-import { AnketaFact } from '../../../model/anketa_base';
-import { ComplianceGroup } from '../../../model/compliance';
-import { catalogContext, CatalogContextType } from '../../overview';
+import { AnketaFact } from '../../model/anketa_base';
+import { ComplianceGroup } from '../../model/compliance';
+import { catalogContext, CatalogContextType } from '..';
 
 export const GroupTree = () => {
   let items: any[] = [];

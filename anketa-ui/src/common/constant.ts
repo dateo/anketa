@@ -1,9 +1,8 @@
 
-import { LanguageMapping }   from '../model/anketa_base'
-
+import { type LanguageMapping } from '../../old/components/model/anketa_base'
 
 export const APP_NAME = 'Anketa'
-export const language_mappings : LanguageMapping = {
+export const languageMappings: LanguageMapping = {
   en: {
     'euiContext.language_id': 'en',
     'euiContext.english': 'English',
@@ -26,7 +25,7 @@ export const language_mappings : LanguageMapping = {
     'euiContext.completion_level_3': 'minor nonconformity',
     'euiContext.completion_level_4': 'major nonconformity',
     'euiContext.completion_click_to_edit': 'Click to edit completion',
-    'euiContext.completion_popup_footer': 'Select completion rate or select N/A if the control does not apply to you.',
+    'euiContext.completion_popup_footer': 'Select completion rate or select N/A if the control does not apply to you.'
   },
   de: {
     'euiContext.language_id': 'de',
@@ -52,7 +51,7 @@ export const language_mappings : LanguageMapping = {
     'euiContext.completion_level_3': 'Nebenabweichung',
     'euiContext.completion_level_4': 'Hauptabweichung',
     'euiContext.completion_click_to_edit': 'Zum editieren des Ergebnis hier klicken.',
-    'euiContext.completion_popup_footer': 'Erfüllungsgrat auswählen oder N/A sollte die Maßnahme nicht auf das Unternehmen anwendbar sein.',
-  },
+    'euiContext.completion_popup_footer': 'Erfüllungsgrat auswählen oder N/A sollte die Maßnahme nicht auf das Unternehmen anwendbar sein.'
+  }
 
-};
+}

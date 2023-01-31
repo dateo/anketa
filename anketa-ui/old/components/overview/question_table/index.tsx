@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { catalogContext, CatalogContextType } from '../../overview';
+import { catalogContext, CatalogContextType } from '..';
 
 import {
   useEuiI18n,
@@ -10,8 +10,8 @@ import {
 } from '@elastic/eui';
 
 import { ResultPopover } from '../result_popover'
-import { AnketaBase } from '../../../model/anketa_base';
-import { ComplianceItem } from '../../../model/compliance';
+import { AnketaBase } from '../../model/anketa_base';
+import { ComplianceItem } from '../../model/compliance';
 
 export const QuestionTable = () => {
   let items: ComplianceItem[] = [];

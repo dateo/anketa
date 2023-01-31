@@ -1,8 +1,8 @@
-import { Item, itemFromAny, Serializable, Hierarchical, HierarchyObject } from '..'
+import { type Item, itemFromAny, type Serializable, type Hierarchical, HierarchyObject } from '..'
 
 export const PATH_SEPARATOR = '.'
 
-export function isHierarchyObjectCollection (t: Object): t is HierarchyObjectCollection<Hierarchical> {
+export function isHierarchyObjectCollection (t: any): t is HierarchyObjectCollection<Hierarchical> {
   return (t as HierarchyObjectCollection<Hierarchical>).isHierarchyCollection
 }
 

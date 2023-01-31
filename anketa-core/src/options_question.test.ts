@@ -13,10 +13,10 @@ describe('testing OptionsQuestion class ', () => {
   })
 
   test('serialize NumericQuestion', () => {
-    let question = new OptionsQuestion('question', 'question.one.title', OptionsValidator.options_yes_no)
+    const question = new OptionsQuestion('question', 'question.one.title', OptionsValidator.options_yes_no)
     // roundtrip serialization
-    let ser = question.save()
-    let read = questionFromAny(ser)
+    const ser = question.save()
+    const read = questionFromAny(ser)
     // should be same as source
     expect(read).toMatchObject(question)
   })

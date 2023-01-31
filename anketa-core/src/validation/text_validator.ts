@@ -1,6 +1,6 @@
 import { GlobalMessages, Translation, ValidatorType } from '../'
 import { TextValidatorType } from '../types'
-import { ValidationContext, ValidationError, Validator } from './'
+import { type ValidationContext, ValidationError, Validator } from './'
 
 const hasLineBreaks = /[\n\r]+/s
 
@@ -34,7 +34,7 @@ export class TextValidator extends Validator {
 
   public validate (ctx: ValidationContext): boolean {
     let result = true
-    let val = ctx.strValue
+    const val = ctx.strValue
     if (val.length < this.min_length) {
       ctx.diagnostics.push(new ValidationError(TextValidator.text_errors_to_short, undefined, ctx.current !== undefined ? ctx.current : this))
       result = false

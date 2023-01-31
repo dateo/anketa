@@ -1,5 +1,5 @@
 import { validPath } from '../'
-import { Message, Translation, Translations } from './message'
+import { Message, Translation, type Translations } from './message'
 
 export type TextMessage = Translation | Translations | Message | string
 export type OptionMap = Map<string, TextMessage>
