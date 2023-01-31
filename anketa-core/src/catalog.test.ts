@@ -28,13 +28,12 @@ describe('testing Catalog ', () => {
     personal.addChild(qAge)
     catalog.addChild(personal)
     let ser = catalog.save()
-    console.log(JSON.stringify(ser))
-
-    let msgSer = GlobalMessages.save()
-    console.log(ymlDump(msgSer))
-    console.log(ymlDump(ser))
     let read = itemFromAny(ser)
+
     // should be same as source
     expect(read).toMatchObject(catalog)
+
+    // default catalog
+    console.log(ymlDump(Catalog.default.save()))
   })
 })

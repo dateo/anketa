@@ -7,12 +7,11 @@ export abstract class Question extends Item {
   description?: Text
   /** optional help message  */
   help?: Text
+  // allow to skip the question options
+  optional: boolean = false
 
   // a validator to check the given answer
   _validator?: Validator
-
-  // allow to skip the question options
-  optional: boolean = false
 
   constructor (id: string, type: QuestionType, title: TextMessage) {
     super(id, ItemType.Question, title)

@@ -4,8 +4,17 @@ import { NumericValidator, ValidationContext, ValidationError } from '.'
 export class ScaleValidator extends NumericValidator {
   step: number = 1
 
-  constructor () {
+  constructor (min?: number, max?: number, decimals?: number) {
     super(ValidatorType.Scale)
+    if (min) {
+      this.min = min
+    }
+    if (max) {
+      this.max = max
+    }
+    if (decimals) {
+      this.decimals = decimals
+    }
   }
 
   static range_errors_out_of_scale = 'default.validators.scale.errors.out_of_scale'

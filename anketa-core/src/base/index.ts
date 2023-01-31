@@ -6,3 +6,6 @@ export type { Serializable } from './serializable'
 export { HierarchyObjectCollection } from './hierarchy_item_collection'
 export { Answer } from './answer'
 export type { AnswerValue } from './answer'
+
+export type { Renderer } from './rendering'
+export { RenderContext } from './rendering'
