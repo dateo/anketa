@@ -2,21 +2,21 @@ import Mustache from 'mustache'
 
 import { type Serializable, I18nContext, type Identifiable } from '../'
 
-export const DEFAULT_LANGUAGE = 'EN'
+export const DEFAULT_LANGUAGE = 'en'
 
 export class Translation implements Serializable {
   language: string
   message: string
 
   constructor (language: string, message: string) {
-    this.language = language.toUpperCase()
+    this.language = language.toLowerCase()
     this.message = message
   }
 
   read (o: any): void {
     /* eslint-disable no-unreachable-loop */
     for (const lang in o) {
-      this.language = lang.toUpperCase()
+      this.language = lang.toLowerCase()
       this.message = o[lang]
       return
     }
@@ -70,7 +70,7 @@ export class Message implements Identifiable, Serializable {
     if (language === undefined) {
       language = DEFAULT_LANGUAGE
     }
-    this.setTranslation(language.toUpperCase(), message)
+    this.setTranslation(language.toLowerCase(), message)
   }
 
   static load (o: any): Message {
@@ -98,13 +98,13 @@ export class Message implements Identifiable, Serializable {
     if (message === '') {
       throw new Error('message must not be empty')
     }
-    this.translations.set(language.toUpperCase(), message)
+    this.translations.set(language.toLowerCase(), message)
   }
 
   public getTranslation (language?: string): string {
     let val: string | undefined
     if (typeof (language) === 'string') {
-      language = language.toUpperCase()
+      language = language.toLowerCase()
       // return requested language
       val = this.translations.get(language)
       if (val !== undefined) {

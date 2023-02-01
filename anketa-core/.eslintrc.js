@@ -17,5 +17,6 @@ module.exports = {
   plugins: [
   ],
   rules: {
+    "@typescript-eslint/strict-boolean-expressions": "off"
   }
 }

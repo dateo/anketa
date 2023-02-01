@@ -67,7 +67,7 @@ describe('testing ItemFactory ', () => {
     child.attributes.set('attr', 'attrval')
     group.addChild(child)
 
-    const child2 = new OpenQuestion('child2', new Translation('EN', 'some test'))
+    const child2 = new OpenQuestion('child2', new Translation('en', 'some test'))
     child2.attributes.set('attr2', 'attrval2')
     group.addChild(child2)
 

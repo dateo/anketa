@@ -1,9 +1,9 @@
-import { Item, ItemType, Group, OpenQuestion, Translation, ScaleQuestion, ScaleValidator, type Renderer, type RenderContext } from './'
+import { Item, ItemType, Group, OpenQuestion, Translation, ScaleQuestion, ScaleValidator, type Renderer, type RenderContext, type TextMessage, TextValidator, TextValidatorType } from './'
 
 export class Catalog extends Item implements Renderer {
   private static _default: Catalog
 
-  constructor (id: string, title: string) {
+  constructor (id: string, title: TextMessage) {
     super(id, ItemType.Catalog, title)
   }
 
@@ -15,18 +15,25 @@ export class Catalog extends Item implements Renderer {
     if (Catalog._default !== undefined) {
       return Catalog._default
     }
-    Catalog._default = new Catalog('default', 'Default')
+    Catalog._default = new Catalog('default', [new Translation('en', 'Default Catalog'), new Translation('de', 'Default Katalog')])
 
-    const gPersonal = new Group('personal', [new Translation('EN', 'Personal data'), new Translation('DE', 'persönliche Daten')])
+    const gPersonal = new Group('personal', [new Translation('en', 'Personal data'), new Translation('de', 'Persönliche Daten')])
+    gPersonal.description = [new Translation('en', 'Demografic data'), new Translation('de', 'Demographische Daten')]
     Catalog._default.addChild(gPersonal)
 
-    const qName = new OpenQuestion('name', [new Translation('EN', 'Name'), new Translation('DE', 'Nachname')])
+    const qName = new OpenQuestion('name', [new Translation('en', 'Name'), new Translation('de', 'Nachname')])
+    qName.validator = new TextValidator(TextValidatorType.Name)
+    qName.description = [new Translation('en', 'Your last name'), new Translation('de', 'Ihr Nachname')]
+    qName.help = [new Translation('en', 'Please provide your last name'), new Translation('de', 'Bitte ihren Nachnamen eingeben')]
     gPersonal.addChild(qName)
 
-    const qSurame = new OpenQuestion('surname', [new Translation('EN', 'Surname'), new Translation('DE', 'Vorname')])
+    const qSurame = new OpenQuestion('surname', [new Translation('en', 'Surname'), new Translation('de', 'Vorname')])
+    qSurame.validator = new TextValidator(TextValidatorType.Name)
+    qSurame.description = [new Translation('en', 'Your surname'), new Translation('de', 'Ihr Vorname')]
+    qSurame.help = [new Translation('en', 'Please provide your surname'), new Translation('de', 'Bitte ihren Vornamen eingeben')]
     gPersonal.addChild(qSurame)
 
-    const qAge = new ScaleQuestion('age', [new Translation('EN', 'Age'), new Translation('DE', 'Alter')])
+    const qAge = new ScaleQuestion('age', [new Translation('en', 'Age'), new Translation('de', 'Alter')])
     qAge.validator = new ScaleValidator(6, 130)
     gPersonal.addChild(qAge)
 

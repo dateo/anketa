@@ -40,7 +40,10 @@ export class I18nContext implements Map<string, Value> {
     }
   }
 
-  render (t: TextMessage | AnswerValue): string {
+  render (t: TextMessage | AnswerValue | undefined): string {
+    if (t === undefined) {
+      return ''
+    }
     if (typeof (t) === 'string') {
       const msg = GlobalMessages.get(t)
       if (msg !== undefined) {
@@ -73,9 +76,24 @@ export class I18nContext implements Map<string, Value> {
         return ''
       }
       const result: string[] = new Array<string>()
-      t.forEach((item: any) => {
+      let translation: Translation | undefined
+      for (let i = 0; i < t.length; i++) {
+        const item = t[i]
+        if (item instanceof Translation) {
+          if (translation === undefined) {
+            translation = item
+          }
+          if (item.language === this.language) {
+            return item.message
+          } else if ((item.language === DEFAULT_LANGUAGE)) {
+            translation = item
+          }
+        }
         result.push(this.render(item))
-      })
+      }
+      if (translation !== undefined) {
+        return translation.message
+      }
       return result.join(this.listSeparator + ' ')
     }
 

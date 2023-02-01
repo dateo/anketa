@@ -3,7 +3,7 @@ import { type I18nContext, MessageCollection, type OptionMap, type Options } fro
 import { Diagnostics } from './diagnostics'
 
 export class ValidationContext {
-  readonly diagnostics: Diagnostics
+  diagnostics: Diagnostics
   readonly messages: MessageCollection
   private _answer: Answer = new Answer('')
 
@@ -52,6 +52,7 @@ export class ValidationContext {
 
   public setAnswerValue (val?: AnswerValue): ValidationContext {
     this.answer = new Answer(val)
+    this.diagnostics = new Diagnostics()
     return this
   }
 

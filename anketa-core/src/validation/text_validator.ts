@@ -126,6 +126,7 @@ export class TextValidator extends Validator {
         this.min_length = 2
         this.max_length = 100
         this.multi_line = false
+        this.pattern = /^[A-Za-z\xC0-\xFF][A-Za-z\xC0-\xFF'-]+([ A-Za-z\xC0-\xFF][A-Za-z\xC0-\xFF'-]+)*$/
         break
       }
     }

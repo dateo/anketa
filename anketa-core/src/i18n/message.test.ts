@@ -64,14 +64,14 @@ describe('testing Base class ', () => {
   })
 
   test('serialization', () => {
-    const message = new Message('test', 'a test', 'EN')
-    message.setTranslation('DE', 'ein Test')
+    const message = new Message('test', 'a test', 'en')
+    message.setTranslation('de', 'ein Test')
     const obj = message.save()
 
     expect(obj.EN).toBe('a test')
     expect(obj.DE).toBe('ein Test')
 
     const read = Message.load(obj)
-    expect(read.getTranslation('DE')).toBe('ein Test')
+    expect(read.getTranslation('de')).toBe('ein Test')
   })
 })
