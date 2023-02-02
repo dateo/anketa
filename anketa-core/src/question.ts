@@ -1,7 +1,8 @@
-import { readTextMessage, saveTextMessage, type TextMessage, Item, ItemType, Answer, type AnswerValue, QuestionType, type Validator } from './'
-import { Diagnostics, ValidationContext, validatorFromAny } from './validation'
+import { readTextMessage, saveTextMessage, type TextMessage, Item, ItemType, Answer, type AnswerValue, QuestionType, type Validator, type ExecutionContext } from './'
+import { TextValidator, ValidationContext, validatorFromAny } from './validation'
 
 export abstract class Question extends Item {
+  static readonly DEFAULT_VALIDATOR = new TextValidator()
   questionType: QuestionType
   /** longer description additonally to the title */
   description?: TextMessage
@@ -13,14 +14,12 @@ export abstract class Question extends Item {
   // a validator to check the given answer
   _validator?: Validator
 
-  validationContext: ValidationContext
-
-  private readonly _answer: Answer | undefined
+  private _answer: Answer
 
   constructor (id: string, type: QuestionType, title: TextMessage) {
     super(id, ItemType.Question, title)
     this.questionType = type
-    this.validationContext = new ValidationContext()
+    this._answer = new Answer('')
   }
 
   public read (o: any): this {
@@ -64,8 +63,8 @@ export abstract class Question extends Item {
     if (this.description !== undefined) {
       result.description = saveTextMessage(this.description)
     }
-    if (this.validator !== undefined) {
-      result.validator = this.validator.save()
+    if (this._validator !== undefined) {
+      result.validator = this._validator.save()
     }
     if (this.optional) {
       result.optional = this.optional
@@ -73,33 +72,30 @@ export abstract class Question extends Item {
     return result
   }
 
-  public get validator (): Validator | undefined {
-    return this._validator
+  public get validator (): Validator {
+    return this._validator ?? Question.DEFAULT_VALIDATOR
   }
 
-  public set validator (validator: Validator | undefined) {
+  public set validator (validator: Validator) {
     this._validator = validator
   }
 
   public get answer (): Answer {
-    return this.validationContext.answer
+    return this._answer
   }
 
   public set answer (answer: Answer) {
-    this.validationContext.answer = answer
+    this._answer = answer
   }
 
   public setAnswerValue (val?: AnswerValue): void {
-    this.validationContext.answer = new Answer(val)
+    this._answer = new Answer(val)
   }
 
-  public validate (): boolean {
+  public validate (ctx: ExecutionContext): ValidationContext {
     if (this.validator === undefined) {
-      return true
+      return new ValidationContext(this.answer)
     }
-    this.validationContext.diagnostics = new Diagnostics()
-    const result = this.validator.validate(this.validationContext)
-    console.log(this.id, this.answer, result, this.validationContext.diagnostics.toString())
-    return result
+    return this.validator.validate(ctx, this.answer)
   }
 }

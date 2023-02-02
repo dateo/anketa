@@ -1,5 +1,5 @@
-import { GlobalMessages, Translation, ValidatorType } from '../'
-import { type ValidationContext, ValidationError, Validator } from './'
+import { GlobalMessages, Translation, ValidatorType, type ExecutionContext, type Answer } from '../'
+import { ValidationContext, ValidationError, Validator } from './'
 
 export class NumericValidator extends Validator {
   min: number = Number.MIN_SAFE_INTEGER
@@ -11,34 +11,31 @@ export class NumericValidator extends Validator {
     super(type !== undefined ? type : ValidatorType.Numeric)
   }
 
-  static numeric_errors_to_low = 'default.validators.numeric.errors.to_short'
-  static numeric_errors_to_high = 'default.validators.numeric.errors.to_long'
-  static numeric_errors_nan = 'default.validators.numeric.errors.nan'
+  static readonly numeric_errors_to_low = 'default.validators.numeric.errors.to_short'
+  static readonly numeric_errors_to_high = 'default.validators.numeric.errors.to_long'
+  static readonly numeric_errors_nan = 'default.validators.numeric.errors.nan'
   static {
     GlobalMessages.setTranslations(NumericValidator.numeric_errors_to_low, [new Translation('en', 'Value is to low'), new Translation('de', 'Eingabewert ist gering')])
     GlobalMessages.setTranslations(NumericValidator.numeric_errors_to_high, [new Translation('en', 'Value is to high'), new Translation('de', 'Eingabewert zu hoch')])
     GlobalMessages.setTranslations(NumericValidator.numeric_errors_nan, [new Translation('en', 'Value is not a number'), new Translation('de', 'Eingabe ist keien Zahl')])
   }
 
-  public validate (ctx: ValidationContext): boolean {
-    let result = true
+  public validate (ctx: ExecutionContext, answer: Answer): ValidationContext {
+    const result = new ValidationContext(answer)
     let nVal: number
     if (this.decimals > 0) {
-      nVal = ctx.floatValue
+      nVal = answer.getFloatValue(ctx.i18nContext)
     } else {
-      nVal = ctx.intValue
+      nVal = answer.getIntValue(ctx.i18nContext)
     }
     if (Number.isNaN(nVal)) {
-      ctx.diagnostics.push(new ValidationError(NumericValidator.numeric_errors_nan, undefined, ctx.current !== undefined ? ctx.current : this, undefined))
-      result = false
+      result.diagnostics.push(new ValidationError(NumericValidator.numeric_errors_nan, undefined, this, undefined))
     } else {
       if (nVal < this.min) {
-        ctx.diagnostics.push(new ValidationError(NumericValidator.numeric_errors_to_low, undefined, ctx.current !== undefined ? ctx.current : this))
-        result = false
+        result.diagnostics.push(new ValidationError(NumericValidator.numeric_errors_to_low, undefined, this))
       }
       if (nVal > this.max) {
-        ctx.diagnostics.push(new ValidationError(NumericValidator.numeric_errors_to_high, undefined, ctx.current !== undefined ? ctx.current : this))
-        result = false
+        result.diagnostics.push(new ValidationError(NumericValidator.numeric_errors_to_high, undefined, this))
       }
     }
     return result

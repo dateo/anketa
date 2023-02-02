@@ -7,5 +7,5 @@ export { HierarchyObjectCollection } from './hierarchy_item_collection'
 export { Answer } from './answer'
 export type { AnswerValue } from './answer'
 
-export type { Renderer } from './rendering'
-export { RenderContext } from './rendering'
+export type { Renderer } from './execution'
+export { ExecutionContext } from './execution'

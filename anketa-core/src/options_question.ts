@@ -1,4 +1,4 @@
-import { Question, QuestionType, type Options, OptionsValidator, type TextMessage } from '.'
+import { Question, QuestionType, type Options, OptionsValidator, type TextMessage, OptionMap } from '.'
 
 export class OptionsQuestion extends Question {
   private _options: Options
@@ -30,4 +30,20 @@ export class OptionsQuestion extends Question {
     }
     return result
   }
+
+  public get optionsValidator (): OptionsValidator {
+    if (this.validator instanceof OptionsValidator) {
+      return this.validator
+    }
+    return new OptionsValidator(OptionMap.empty)
+  }
+
+  /**
+  public get options (): Map<string, TextMessage> {
+    if (this.validator instanceof OptionsValidator) {
+      return this.ctx.getOptions(this.validator.options)
+    }
+    return new Map<string, TextMessage>()
+  }
+   */
 }

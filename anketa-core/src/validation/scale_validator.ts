@@ -1,4 +1,4 @@
-import { GlobalMessages, Translation, ValidatorType } from '..'
+import { type Answer, type ExecutionContext, GlobalMessages, Translation, ValidatorType } from '..'
 import { NumericValidator, type ValidationContext, ValidationError } from '.'
 
 export class ScaleValidator extends NumericValidator {
@@ -17,23 +17,22 @@ export class ScaleValidator extends NumericValidator {
     }
   }
 
-  static range_errors_out_of_scale = 'default.validators.scale.errors.out_of_scale'
+  static readonly range_errors_out_of_scale = 'default.validators.scale.errors.out_of_scale'
   static {
     GlobalMessages.setTranslations(ScaleValidator.range_errors_out_of_scale, [new Translation('en', 'Value not on scale'), new Translation('de', 'Eingabewert nicht auf der Skala')])
   }
 
-  public validate (ctx: ValidationContext): boolean {
-    let result = super.validate(ctx)
+  public validate (ctx: ExecutionContext, answer: Answer): ValidationContext {
+    const result = super.validate(ctx, answer)
     let nVal: number
     if (this.decimals > 0) {
-      nVal = ctx.floatValue
+      nVal = answer.getFloatValue(ctx.i18nContext)
     } else {
-      nVal = ctx.intValue
+      nVal = answer.getIntValue(ctx.i18nContext)
     }
 
     if (nVal % this.step !== 0) {
-      ctx.diagnostics.push(new ValidationError(ScaleValidator.range_errors_out_of_scale, undefined, ctx.current !== undefined ? ctx.current : this, undefined))
-      result = false
+      result.diagnostics.push(new ValidationError(ScaleValidator.range_errors_out_of_scale, undefined, this, undefined))
     }
     return result
   }

@@ -1,17 +1,17 @@
-import { ScaleValidator, ValidationContext } from '..'
+import { Answer, ExecutionContext, ScaleValidator, ValidationContext } from '..'
 
 describe('testing ScaleValidator class', () => {
   test('validate', () => {
-    const ctx = new ValidationContext()
+    const ctx = new ExecutionContext()
     const validator = new ScaleValidator()
 
-    expect(validator.validate(ctx.setAnswerValue(10))).toBe(true)
+    expect(validator.validate(ctx, new Answer(10)).valid).toBe(true)
     validator.decimals = 2
-    expect(validator.validate(ctx.setAnswerValue(0.5))).toBe(false)
+    expect(validator.validate(ctx, new Answer(0.5)).valid).toBe(false)
     validator.step = 0.5
-    expect(validator.validate(ctx.setAnswerValue(1.5))).toBe(true)
-    expect(validator.validate(ctx.setAnswerValue(10))).toBe(true)
-    expect(validator.validate(ctx.setAnswerValue(0.3))).toBe(false)
+    expect(validator.validate(ctx, new Answer(1.5)).valid).toBe(true)
+    expect(validator.validate(ctx, new Answer(10)).valid).toBe(true)
+    expect(validator.validate(ctx, new Answer(0.3)).valid).toBe(false)
   })
 
   test('serialization', () => {

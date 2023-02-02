@@ -1,16 +1,14 @@
 import { type Serializable } from '../base'
 import { PATH_SEPARATOR } from '../base/hierarchy_item_collection'
-import { I18nContext } from './context'
 import { Message, Translation, type Translations } from './message'
-import { type OptionMap, type Options, type TextMessage } from './text_message'
+import { type TextMessage, type Options } from './text_message'
+import { type OptionMap } from './options_map'
 
 export class MessageCollection implements Serializable {
-  i18nContext: I18nContext = I18nContext.Global
   items: Map<string, Message>
-  static lib_name = 'default.library'
+  static readonly lib_name = 'default.library'
 
-  constructor (i18nContext: I18nContext) {
-    this.i18nContext = i18nContext
+  constructor () {
     this.items = new Map<string, Message>()
     this.setTranslations(MessageCollection.lib_name, [new Translation('en', 'anketa'), new Translation('de', 'anketa')])
   }
@@ -21,16 +19,12 @@ export class MessageCollection implements Serializable {
       const messages = this.messagesWithPrefix(options)
       messages.forEach((m, k) => {
         if (m !== undefined) {
-          const id = this.render(m)
-          result.set(id, m)
+          const path = k.split('.')
+          result.set(path[path.length - 1], m)
         }
       })
     }
     return result
-  }
-
-  render (text: TextMessage): string {
-    return this.i18nContext.render(text)
   }
 
   get (path: string): Message | undefined {
@@ -140,7 +134,7 @@ export class MessageCollection implements Serializable {
     return result
   }
 
-  static Global: MessageCollection = new MessageCollection(I18nContext.Global)
+  static readonly Global: MessageCollection = new MessageCollection()
 }
 
 export const GlobalMessages: MessageCollection = MessageCollection.Global

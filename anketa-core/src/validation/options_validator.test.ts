@@ -1,4 +1,4 @@
-import { OptionsValidator, OptionsValidatorType, ValidationContext, I18nContext } from '..'
+import { OptionsValidator, OptionsValidatorType, ValidationContext, I18nContext, ExecutionContext, Answer } from '..'
 
 describe('testing OptionsValidator class', () => {
   test('constructor', () => {
@@ -7,19 +7,19 @@ describe('testing OptionsValidator class', () => {
   })
 
   test('validate', () => {
-    const ctx = new ValidationContext()
+    const ctx = new ExecutionContext()
     const validator = new OptionsValidator(OptionsValidator.options_yes_no)
 
-    expect(validator.validate(ctx.setAnswerValue('yes'))).toBe(true)
-    expect(validator.validate(ctx.setAnswerValue('no'))).toBe(true)
-    expect(validator.validate(ctx.setAnswerValue('Ja'))).toBe(false)
-    expect(validator.validate(ctx.setAnswerValue('gurke'))).toBe(false)
+    expect(validator.validate(ctx, new Answer('yes')).valid).toBe(true)
+    expect(validator.validate(ctx, new Answer('no')).valid).toBe(true)
+    expect(validator.validate(ctx, new Answer('Ja')).valid).toBe(false)
+    expect(validator.validate(ctx, new Answer('gurke')).valid).toBe(false)
 
     ctx.i18nContext = new I18nContext(new Intl.Locale('de-DE'))
-    expect(validator.validate(ctx.setAnswerValue('Ja'))).toBe(true)
-    expect(validator.validate(ctx.setAnswerValue('Nein'))).toBe(true)
-    expect(validator.validate(ctx.setAnswerValue('gurke'))).toBe(false)
-    expect(validator.validate(ctx.setAnswerValue('yes'))).toBe(false)
+    expect(validator.validate(ctx, new Answer('Ja')).valid).toBe(false)
+    expect(validator.validate(ctx, new Answer('Nein')).valid).toBe(false)
+    expect(validator.validate(ctx, new Answer('gurke')).valid).toBe(false)
+    expect(validator.validate(ctx, new Answer('yes')).valid).toBe(true)
   })
 
   test('serialization', () => {

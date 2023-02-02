@@ -7,8 +7,12 @@ export class Answer {
   timestamp: number
 
   constructor (val?: AnswerValue) {
-    this.raw = val
-    this.timestamp = Date.now()
+    if (val !== undefined && val !== '') {
+      this.raw = val
+      this.timestamp = Date.now()
+    } else {
+      this.timestamp = 0
+    }
   }
 
   public toString (): string {
@@ -19,6 +23,18 @@ export class Answer {
       return this.raw.join(', ')
     }
     return this.raw.toString()
+  }
+
+  public getFloatValue (i18nContext: I18nContext): number {
+    return i18nContext.parseFloat(this.render(i18nContext))
+  }
+
+  public getIntValue (i18nContext: I18nContext): number {
+    return i18nContext.parseInt(this.render(i18nContext))
+  }
+
+  public getStrValue (i18nContext: I18nContext): string {
+    return this.render(i18nContext)
   }
 
   render (ctx: I18nContext): string {

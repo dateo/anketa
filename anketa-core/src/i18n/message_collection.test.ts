@@ -8,7 +8,7 @@ describe('testing MessageCollection class ', () => {
 
   test('serialization', () => {
     const ser = GlobalMessages.save()
-    const loaded = new MessageCollection(GlobalMessages.i18nContext)
+    const loaded = new MessageCollection()
     loaded.read(ser)
     expect(GlobalMessages.get('default.library')?.toString()).toBe('anketa')
     expect(loaded.get('default.library')?.toString()).toBe('anketa')

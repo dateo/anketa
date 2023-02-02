@@ -1,11 +1,11 @@
 /* eslint-disable */
-import { Catalog, RenderContext } from '../'
+import { Catalog, ExecutionContext } from '..'
 
 describe('testing Rendering ', () => {
   test('render default', () => {
-    const ctx = new RenderContext(Catalog.default);
+    const ctx = new ExecutionContext(Catalog.default);
     let rendered = Catalog.default.render(ctx);
-    expect(rendered).toBe(Catalog.default.title.toString())
+    expect(rendered).toBe("Default Catalog")
     console.log(rendered)
   })
 })

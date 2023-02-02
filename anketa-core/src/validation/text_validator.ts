@@ -1,8 +1,8 @@
-import { GlobalMessages, Translation, ValidatorType } from '../'
+import { type Answer, type ExecutionContext, GlobalMessages, Translation, ValidatorType } from '../'
 import { TextValidatorType } from '../types'
-import { type ValidationContext, ValidationError, Validator } from './'
+import { ValidationContext, ValidationError, Validator } from './'
 
-const hasLineBreaks = /[\n\r]+/s
+const hasLineBreaks = /[',\n'\r]+/s
 
 const emailPattern = /[a-z0-9!#$%&'*+/=?^_‘{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_‘{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?/i
 const namePattern = /^(\p{L}+[ .,-]*\p{L}*)+$/u
@@ -14,10 +14,10 @@ export class TextValidator extends Validator {
   max_length: number = 512
   multi_line: boolean = false
 
-  static text_errors_to_short = 'default.validators.text.errors.to_short'
-  static text_errors_to_long = 'default.validators.text.errors.to_long'
-  static text_errors_pattern = 'default.validators.text.errors.pattern'
-  static text_errors_multiline = 'default.validators.text.errors.multiline'
+  static readonly text_errors_to_short = 'default.validators.text.errors.to_short'
+  static readonly text_errors_to_long = 'default.validators.text.errors.to_long'
+  static readonly text_errors_pattern = 'default.validators.text.errors.pattern'
+  static readonly text_errors_multiline = 'default.validators.text.errors.multiline'
   static {
     GlobalMessages.setTranslations(TextValidator.text_errors_to_short, [new Translation('en', 'Value is to short'), new Translation('de', 'Eingabe zu kurz')])
     GlobalMessages.setTranslations(TextValidator.text_errors_to_long, [new Translation('en', 'Value is to long'), new Translation('de', 'Eingabe zu lang')])
@@ -32,27 +32,23 @@ export class TextValidator extends Validator {
     }
   }
 
-  public validate (ctx: ValidationContext): boolean {
-    let result = true
-    const val = ctx.strValue
+  public validate (ctx: ExecutionContext, answer: Answer): ValidationContext {
+    const result = new ValidationContext(answer)
+    const val = answer.getStrValue(ctx.i18nContext)
     if (val.length < this.min_length) {
-      ctx.diagnostics.push(new ValidationError(TextValidator.text_errors_to_short, undefined, ctx.current !== undefined ? ctx.current : this))
-      result = false
+      result.diagnostics.push(new ValidationError(TextValidator.text_errors_to_short, undefined, this))
     }
 
     if (val.length > this.max_length) {
-      ctx.diagnostics.push(new ValidationError(TextValidator.text_errors_to_long, undefined, ctx.current !== undefined ? ctx.current : this))
-      result = false
+      result.diagnostics.push(new ValidationError(TextValidator.text_errors_to_long, undefined, this))
     }
 
     if ((this.pattern != null) && !this.pattern.test(val)) {
-      ctx.diagnostics.push(new ValidationError(TextValidator.text_errors_pattern, undefined, ctx.current !== undefined ? ctx.current : this))
-      result = false
+      result.diagnostics.push(new ValidationError(TextValidator.text_errors_pattern, undefined, this))
     }
 
     if (!this.multi_line && hasLineBreaks.test(val)) {
-      ctx.diagnostics.push(new ValidationError(TextValidator.text_errors_multiline, undefined, ctx.current !== undefined ? ctx.current : this))
-      result = false
+      result.diagnostics.push(new ValidationError(TextValidator.text_errors_multiline, undefined, this))
     }
 
     return result

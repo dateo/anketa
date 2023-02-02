@@ -1,14 +1,14 @@
-import { GlobalMessages, Translation, ValidatorType, type TextMessage, type Options } from '..'
-import { type ValidationContext, ValidationError, Validator } from '.'
+import { GlobalMessages, Translation, ValidatorType, type ExecutionContext, type TextMessage, type Options, type Answer } from '..'
+import { ValidationContext, ValidationError, Validator } from '.'
 
 export class OptionsValidator extends Validator {
   private _options: Options
   private multiple_choice: boolean
 
-  static errors_not_an_option = 'default.validators.options.errors.not_an_option'
+  static readonly errors_not_an_option = 'default.validators.options.errors.not_an_option'
 
-  static options_yes_no = 'options.yes_no'
-  static options_true_false = 'options.true_false'
+  static readonly options_yes_no = 'options.yes_no'
+  static readonly options_true_false = 'options.true_false'
 
   static {
     GlobalMessages.setTranslations(OptionsValidator.errors_not_an_option, [new Translation('en', 'Not a valid option'), new Translation('de', 'Keine gültige Auswahl')])
@@ -26,13 +26,12 @@ export class OptionsValidator extends Validator {
     this.multiple_choice = false
   }
 
-  public validate (ctx: ValidationContext): boolean {
-    let result = true
-    const val = ctx.strValue
+  public validate (ctx: ExecutionContext, answer: Answer): ValidationContext {
+    const result = new ValidationContext(answer)
+    const val = answer.getStrValue(ctx.i18nContext)
     const options = ctx.getOptions(this._options)
     if (!options.has(val)) {
-      ctx.diagnostics.push(new ValidationError(OptionsValidator.errors_not_an_option, undefined, ctx.current !== undefined ? ctx.current : this))
-      result = false
+      result.diagnostics.push(new ValidationError(OptionsValidator.errors_not_an_option, undefined, this))
     }
     return result
   }

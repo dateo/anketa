@@ -62,7 +62,7 @@ describe('testing ItemFactory ', () => {
   })
 
   test('serialize', () => {
-    const group = new Group('test', 'test')
+    const group = new Group('group', 'test')
     const child = new OpenQuestion('child', 'child')
     child.attributes.set('attr', 'attrval')
     group.addChild(child)
@@ -74,7 +74,10 @@ describe('testing ItemFactory ', () => {
     // roundtrip serialization
     const ser = group.save()
     const read = itemFromAny(ser)
+    const ser2 = read.save()
+    expect(ser2).toEqual(ser)
     // should be same as source
-    expect(read).toMatchObject(group)
+    expect(group).toMatchObject<Group>(read as Group)
+    expect(read).toMatchObject<Group>(group as Group)
   })
 })

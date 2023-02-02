@@ -15,7 +15,7 @@ export class HierarchyObjectCollection<T extends Hierarchical > implements Map<s
     this.items = new Map<string, Hierarchical>()
   }
 
-  read (o: any): this {
+  read (o: any, parent?: any): this {
     this.items.clear()
     if (typeof (o) === 'string') {
       o = JSON.parse(o)
@@ -28,6 +28,7 @@ export class HierarchyObjectCollection<T extends Hierarchical > implements Map<s
     }
     o.forEach((src: any) => {
       const item = itemFromAny(src)
+      item.parent = parent
       const unk = item as unknown
       this.set(item.id, unk as T)
     })

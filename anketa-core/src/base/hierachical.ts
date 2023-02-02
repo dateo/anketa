@@ -30,7 +30,7 @@ export class HierarchyObject<T extends Hierarchical> extends PathSegment impleme
       throw new Error('id is missing')
     }
     if (Object.prototype.hasOwnProperty.call(o, 'children')) {
-      this.children.read(o.children)
+      this.children.read(o.children, this)
       this.children.forEach((value: Hierarchical, key: string) => {
         value.parent = this
       })

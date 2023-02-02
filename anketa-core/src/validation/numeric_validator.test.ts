@@ -1,4 +1,4 @@
-import { NumericValidator, ValidationContext } from '..'
+import { Answer, Catalog, ExecutionContext, NumericValidator, ValidationContext } from '..'
 
 describe('testing NumericValidator class', () => {
   test('constructor', () => {
@@ -7,23 +7,23 @@ describe('testing NumericValidator class', () => {
   })
 
   test('validate', () => {
-    const ctx = new ValidationContext()
+    const ctx = new ExecutionContext(Catalog.default)
     const validator = new NumericValidator()
 
-    expect(validator.validate(ctx.setAnswerValue(Number.NaN))).toBe(false)
-    expect(validator.validate(ctx.setAnswerValue(100))).toBe(true)
-    expect(validator.validate(ctx.setAnswerValue(-100))).toBe(true)
-    expect(validator.validate(ctx.setAnswerValue(100.23))).toBe(true)
-    expect(validator.validate(ctx.setAnswerValue(-100.23))).toBe(true)
-    expect(validator.validate(ctx.setAnswerValue(1200.23))).toBe(true)
-    expect(validator.validate(ctx.setAnswerValue(-1200.23))).toBe(true)
+    expect(validator.validate(ctx, new Answer(Number.NaN)).valid).toBe(false)
+    expect(validator.validate(ctx, new Answer(100)).valid).toBe(true)
+    expect(validator.validate(ctx, new Answer(-100)).valid).toBe(true)
+    expect(validator.validate(ctx, new Answer(100.23)).valid).toBe(true)
+    expect(validator.validate(ctx, new Answer(-100.23)).valid).toBe(true)
+    expect(validator.validate(ctx, new Answer(1200.23)).valid).toBe(true)
+    expect(validator.validate(ctx, new Answer(-1200.23)).valid).toBe(true)
     validator.min = 10
     validator.max = 20
-    expect(validator.validate(ctx.setAnswerValue(10))).toBe(true)
-    expect(validator.validate(ctx.setAnswerValue(15))).toBe(true)
-    expect(validator.validate(ctx.setAnswerValue(20))).toBe(true)
-    expect(validator.validate(ctx.setAnswerValue(9))).toBe(false)
-    expect(validator.validate(ctx.setAnswerValue(21))).toBe(false)
+    expect(validator.validate(ctx, new Answer(10)).valid).toBe(true)
+    expect(validator.validate(ctx, new Answer(15)).valid).toBe(true)
+    expect(validator.validate(ctx, new Answer(20)).valid).toBe(true)
+    expect(validator.validate(ctx, new Answer(9)).valid).toBe(false)
+    expect(validator.validate(ctx, new Answer(21)).valid).toBe(false)
   })
 
   test('serialization', () => {

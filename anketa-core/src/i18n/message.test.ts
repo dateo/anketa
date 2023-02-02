@@ -68,8 +68,8 @@ describe('testing Base class ', () => {
     message.setTranslation('de', 'ein Test')
     const obj = message.save()
 
-    expect(obj.EN).toBe('a test')
-    expect(obj.DE).toBe('ein Test')
+    expect(obj.en).toBe('a test')
+    expect(obj.de).toBe('ein Test')
 
     const read = Message.load(obj)
     expect(read.getTranslation('de')).toBe('ein Test')
