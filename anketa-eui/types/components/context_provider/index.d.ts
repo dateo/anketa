@@ -1,6 +1,6 @@
 import React, { type ReactNode } from 'react';
-import { RenderContext, Catalog } from 'anketa-core';
-export declare class AnketaEuiContext extends RenderContext {
+import { ExecutionContext, Catalog } from 'anketa-core';
+export declare class AnketaEuiContext extends ExecutionContext {
     i18n: any;
     constructor(catalog: Catalog, locale: string);
 }

@@ -1,6 +1,6 @@
 import React, { type ReactNode, useState, createContext } from 'react'
 import { EuiContext } from '@elastic/eui'
-import { RenderContext, I18nContext, Catalog, ValidationContext, ItemType, type Hierarchical, Question } from 'anketa-core'
+import { ExecutionContext, I18nContext, Catalog, ItemType, type Hierarchical, Question } from 'anketa-core'
 import { Item } from 'anketa-core'
 import { GroupCard } from '../group_card'
 import { QuestionCard } from '../question_card'
@@ -11,10 +11,10 @@ export interface AnketaContextProviderProps {
   children: ReactNode
 }
 
-export class AnketaEuiContext extends RenderContext {
+export class AnketaEuiContext extends ExecutionContext {
   i18n: any
   constructor (catalog: Catalog, locale: string) {
-    super(catalog, new I18nContext(locale), new ValidationContext())
+    super(catalog, new I18nContext(locale))
     this.locale = locale
   }
 
@@ -61,7 +61,6 @@ export const AnketaContext = createContext<AnketaEuiContext>(new AnketaEuiContex
 export const AnketaContextProvider = ({ catalog, locale, children }: AnketaContextProviderProps): JSX.Element => {
   const [ctx] = useState(new AnketaEuiContext(catalog, locale))
   ctx.i18nContext.locale = new Intl.Locale(locale)
-  console.log(ctx.i18nContext.locale, ctx.i18nContext.language)
   return (
         <EuiContext i18n={ctx.i18n}>
             <AnketaContext.Provider value={ctx}>

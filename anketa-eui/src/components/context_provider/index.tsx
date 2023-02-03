@@ -1,6 +1,6 @@
 import React, { type ReactNode, useState, createContext } from 'react'
 import { EuiContext } from '@elastic/eui'
-import { RenderContext, I18nContext, Catalog, ValidationContext } from 'anketa-core'
+import { ExecutionContext, I18nContext, Catalog, ValidationContext } from 'anketa-core'
 
 export interface AnketaContextProviderProps {
     catalog: Catalog
@@ -8,7 +8,7 @@ export interface AnketaContextProviderProps {
     children: ReactNode
 }
 
-export class AnketaEuiContext extends RenderContext {
+export class AnketaEuiContext extends ExecutionContext {
     i18n: any
     constructor(catalog: Catalog, locale: string) {
         super(catalog, new I18nContext(locale), new ValidationContext())
