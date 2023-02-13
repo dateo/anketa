@@ -1,4 +1,4 @@
-import { Question, QuestionType, type Options, OptionsValidator, type TextMessage, OptionMap, ExecutionContext } from '.'
+import { Question, QuestionType, type Options, OptionsValidator, type TextMessage, OptionMap, type ExecutionContext } from '.'
 
 export class OptionsQuestion extends Question {
   private _options: Options
@@ -44,5 +44,4 @@ export class OptionsQuestion extends Question {
     }
     return new Map<string, TextMessage>()
   }
-
 }

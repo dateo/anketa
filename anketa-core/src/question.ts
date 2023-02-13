@@ -1,4 +1,4 @@
-import { readTextMessage, saveTextMessage, type TextMessage, Item, ItemType, Answer, type AnswerValue, QuestionType, type Validator, type ExecutionContext } from './'
+import { Evaluator, readTextMessage, saveTextMessage, type TextMessage, Item, ItemType, Fact, type FactValue, QuestionType, type Validator, type ExecutionContext } from './'
 import { TextValidator, ValidationContext, validatorFromAny } from './validation'
 
 export abstract class Question extends Item {
@@ -11,15 +11,18 @@ export abstract class Question extends Item {
   // allow to skip the question options
   optional: boolean = false
 
-  // a validator to check the given answer
+  visible: Evaluator<boolean>
+
+  // a validator to check the given fact
   _validator?: Validator
 
-  private _answer: Answer
+  private _fact: Fact
 
   constructor (id: string, type: QuestionType, title: TextMessage) {
     super(id, ItemType.Question, title)
     this.questionType = type
-    this._answer = new Answer('')
+    this._fact = new Fact('')
+    this.visible = new Evaluator('true')
   }
 
   public read (o: any): this {
@@ -51,6 +54,14 @@ export abstract class Question extends Item {
       this.description = readTextMessage(o.description, this.path)
     }
 
+    if (Object.prototype.hasOwnProperty.call(o, 'visible') && (o.visible !== undefined)) {
+      this.visible = this.visible.read(o.visible)
+    }
+
+    if (Object.prototype.hasOwnProperty.call(o, 'fact') && (o.fact !== undefined)) {
+      this._fact = this.fact.read(o.fact)
+    }
+
     return this
   }
 
@@ -69,6 +80,12 @@ export abstract class Question extends Item {
     if (this.optional) {
       result.optional = this.optional
     }
+    if (this.visible) {
+      result.visible = this.visible.save()
+    }
+    if (this._fact) {
+      result.fact = this._fact.save()
+    }
     return result
   }
 
@@ -80,22 +97,22 @@ export abstract class Question extends Item {
     this._validator = validator
   }
 
-  public get answer (): Answer {
-    return this._answer
-  }
-
-  public set answer (answer: Answer) {
-    this._answer = answer
-  }
-
-  public setAnswerValue (val?: AnswerValue): void {
-    this._answer = new Answer(val)
-  }
-
   public validate (ctx: ExecutionContext): ValidationContext {
     if (this.validator === undefined) {
-      return new ValidationContext(this.answer)
+      return new ValidationContext(this.fact)
     }
-    return this.validator.validate(ctx, this.answer)
+    return this.validator.validate(ctx, this.fact)
+  }
+
+  public get fact (): Fact {
+    return this._fact
+  }
+
+  public set fact (fact: Fact) {
+    this._fact = fact
+  }
+
+  public setFactValue (val?: FactValue): void {
+    this._fact = new Fact(val)
   }
 }

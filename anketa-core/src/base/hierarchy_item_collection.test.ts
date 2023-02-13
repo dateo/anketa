@@ -30,6 +30,10 @@ describe('testing HierarchyObjectCollection class ', () => {
     expect(col.get('root.item3')).toBe(item3)
 
     expect(() => { group.addChild(item3) }).toThrow()
+
+    for (const i of col) {
+      console.log(i)
+    }
   })
 
   test('serialization', () => {

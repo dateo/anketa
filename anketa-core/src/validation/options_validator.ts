@@ -1,4 +1,4 @@
-import { GlobalMessages, Translation, ValidatorType, type ExecutionContext, type TextMessage, type Options, type Answer } from '..'
+import { GlobalMessages, Translation, ValidatorType, type ExecutionContext, type TextMessage, type Options, type Fact } from '..'
 import { ValidationContext, ValidationError, Validator } from '.'
 
 export class OptionsValidator extends Validator {
@@ -7,11 +7,14 @@ export class OptionsValidator extends Validator {
 
   static readonly errors_not_an_option = 'default.validators.options.errors.not_an_option'
 
+  static readonly options_choose = 'options.choose'
   static readonly options_yes_no = 'options.yes_no'
   static readonly options_true_false = 'options.true_false'
 
   static {
     GlobalMessages.setTranslations(OptionsValidator.errors_not_an_option, [new Translation('en', 'Not a valid option'), new Translation('de', 'Keine gültige Auswahl')])
+
+    GlobalMessages.setTranslations(OptionsValidator.options_choose, [new Translation('en', 'Please chose'), new Translation('de', 'Treffen Sie eine Auswahl')])
 
     GlobalMessages.setTranslations(`${OptionsValidator.options_yes_no}.yes`, [new Translation('en', 'yes'), new Translation('de', 'Ja')])
     GlobalMessages.setTranslations(`${OptionsValidator.options_yes_no}.no`, [new Translation('en', 'no'), new Translation('de', 'Nein')])
@@ -26,9 +29,9 @@ export class OptionsValidator extends Validator {
     this.multiple_choice = false
   }
 
-  public validate (ctx: ExecutionContext, answer: Answer): ValidationContext {
-    const result = new ValidationContext(answer)
-    const val = answer.getStrValue(ctx.i18nContext)
+  public validate (ctx: ExecutionContext, fact: Fact): ValidationContext {
+    const result = new ValidationContext(fact)
+    const val = fact.getStrValue(ctx.i18nContext)
     const options = ctx.getOptions(this._options)
     if (!options.has(val)) {
       result.diagnostics.push(new ValidationError(OptionsValidator.errors_not_an_option, undefined, this))

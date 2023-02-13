@@ -1,4 +1,4 @@
-import { GlobalMessages, Translation, ValidatorType, type ExecutionContext, type Answer } from '../'
+import { GlobalMessages, Translation, ValidatorType, type ExecutionContext, type Fact } from '../'
 import { ValidationContext, ValidationError, Validator } from './'
 
 export class NumericValidator extends Validator {
@@ -20,13 +20,13 @@ export class NumericValidator extends Validator {
     GlobalMessages.setTranslations(NumericValidator.numeric_errors_nan, [new Translation('en', 'Value is not a number'), new Translation('de', 'Eingabe ist keien Zahl')])
   }
 
-  public validate (ctx: ExecutionContext, answer: Answer): ValidationContext {
-    const result = new ValidationContext(answer)
+  public validate (ctx: ExecutionContext, fact: Fact): ValidationContext {
+    const result = new ValidationContext(fact)
     let nVal: number
     if (this.decimals > 0) {
-      nVal = answer.getFloatValue(ctx.i18nContext)
+      nVal = fact.getFloatValue(ctx.i18nContext)
     } else {
-      nVal = answer.getIntValue(ctx.i18nContext)
+      nVal = fact.getIntValue(ctx.i18nContext)
     }
     if (Number.isNaN(nVal)) {
       result.diagnostics.push(new ValidationError(NumericValidator.numeric_errors_nan, undefined, this, undefined))

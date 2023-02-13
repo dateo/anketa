@@ -1,4 +1,4 @@
-import { type AnswerValue } from '../base/answer'
+import { type FactValue } from '../base/fact'
 import { DEFAULT_LANGUAGE, GlobalMessages, Message, type TextMessage, Translation, type Value } from './'
 
 export class I18nContext implements Map<string, Value> {
@@ -40,7 +40,7 @@ export class I18nContext implements Map<string, Value> {
     }
   }
 
-  render (t: TextMessage | AnswerValue | undefined): string {
+  render (t: TextMessage | FactValue | undefined): string {
     if (t === undefined) {
       return ''
     }

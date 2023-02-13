@@ -1,7 +1,9 @@
-export { PathSegment, validId, validPath, HierarchyObjectCollection, HierarchyObject, isHierarchyObject, Answer, ExecutionContext } from './base'
-export type { Hierarchical, Identifiable, Serializable, AnswerValue, Renderer } from './base'
+export { PathSegment, validId, validPath, HierarchyObjectCollection, HierarchyObject, isHierarchyObject, Evaluator, type EvaluatorValue, Fact } from './base'
+export type { Hierarchical, Identifiable, Serializable, FactValue } from './base'
 
 export { ItemType, QuestionType, ValidatorType, OptionsValidatorType, TextValidatorType } from './types'
+
+export { ExecutionContext } from './runtime'
 
 export { GlobalMessages } from './i18n/'
 export { MessageCollection, Translation, Message, I18nContext, validText, saveTextMessage, readTextMessage, OptionMap, OptionsType } from './i18n/'

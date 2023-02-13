@@ -1,4 +1,4 @@
-import { type Answer, type ExecutionContext, GlobalMessages, Translation, ValidatorType } from '../'
+import { type Fact, type ExecutionContext, GlobalMessages, Translation, ValidatorType } from '../'
 import { TextValidatorType } from '../types'
 import { ValidationContext, ValidationError, Validator } from './'
 
@@ -32,9 +32,9 @@ export class TextValidator extends Validator {
     }
   }
 
-  public validate (ctx: ExecutionContext, answer: Answer): ValidationContext {
-    const result = new ValidationContext(answer)
-    const val = answer.getStrValue(ctx.i18nContext)
+  public validate (ctx: ExecutionContext, fact: Fact): ValidationContext {
+    const result = new ValidationContext(fact)
+    const val = fact.getStrValue(ctx.i18nContext)
     if (val.length < this.min_length) {
       result.diagnostics.push(new ValidationError(TextValidator.text_errors_to_short, undefined, this))
     }

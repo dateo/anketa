@@ -1,25 +1,26 @@
-import { type ExecutionContext } from '../base'
-import { Answer, type AnswerValue } from '../base/answer'
+import { type ExecutionContext } from '../runtime'
+import { Fact, type FactValue } from '../base/fact'
 import { Diagnostics } from './diagnostics'
 
 export class ValidationContext {
   diagnostics: Diagnostics
   history: any[] = new Array<any>()
-  private _answer: Answer = new Answer('')
+  private _fact: Fact = new Fact('')
   ctx: ExecutionContext | undefined
 
-  constructor (answer: Answer) {
+  constructor (fact: Fact) {
     this.diagnostics = new Diagnostics()
-    this._answer = answer
+    this._fact = fact
   }
 
-  public get value (): AnswerValue {
-    return this._answer.raw
+  public get value (): FactValue {
+    return this._fact.raw
   }
 
   public get hasError (): boolean {
     return this.diagnostics.hasError
   }
+
   public get hasProblems (): boolean {
     return this.diagnostics.hasProblems
   }
@@ -27,29 +28,30 @@ export class ValidationContext {
   public get valid (): boolean {
     return !this.diagnostics.hasProblems
   }
+
   /**
   public get floatValue (): number {
-    return this.i18nContext.parseFloat(this.answer.render(this.i18nContext))
+    return this.i18nContext.parseFloat(this.fact.render(this.i18nContext))
   }
 
   public get intValue (): number {
-    return this.i18nContext.parseInt(this.answer.render(this.i18nContext))
+    return this.i18nContext.parseInt(this.fact.render(this.i18nContext))
   }
 
   public get strValue (): string {
-    return this.answer.render(this.i18nContext)
+    return this.fact.render(this.i18nContext)
   }
  */
-  public get answer (): Answer {
-    return this._answer
+  public get fact (): Fact {
+    return this._fact
   }
 
-  public set answer (answer: Answer) {
-    this._answer = answer
+  public set fact (fact: Fact) {
+    this._fact = fact
   }
 
-  public setAnswerValue (val?: AnswerValue): ValidationContext {
-    this.answer = new Answer(val)
+  public setFactValue (val?: FactValue): ValidationContext {
+    this.fact = new Fact(val)
     this.diagnostics = new Diagnostics()
     return this
   }
