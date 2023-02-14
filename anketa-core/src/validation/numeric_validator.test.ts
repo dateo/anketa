@@ -1,4 +1,4 @@
-import { Fact, Catalog, ExecutionContext, NumericValidator, ValidationContext } from '..'
+import { Fact, Catalog, ExecutionContext, NumericValidator } from '..'
 
 describe('testing NumericValidator class', () => {
   test('constructor', () => {

@@ -5,7 +5,9 @@ export class I18nContext implements Map<string, Value> {
   locale: Intl.Locale
   numberFormat: Intl.NumberFormat
   numberGroupSeparator: string = ','
+  numberGroupSeparatorRe: RegExp = /,/g
   numberFractionSeparator: string = '.'
+  numberFractionSeparatorRe: RegExp = /\./g
   listSeparator: string = ','
 
   view: any = {}
@@ -26,8 +28,10 @@ export class I18nContext implements Map<string, Value> {
     parts.forEach((part: Intl.NumberFormatPart) => {
       if (part.type === 'group') {
         this.numberGroupSeparator = part.value
+        this.numberGroupSeparatorRe = this.sepRegex(part.value)
       } else if (part.type === 'decimal') {
         this.numberFractionSeparator = part.value
+        this.numberFractionSeparatorRe = this.sepRegex(part.value)
       }
     })
 
@@ -38,6 +42,13 @@ export class I18nContext implements Map<string, Value> {
         this.listSeparator = ';'
       }
     }
+  }
+
+  private sepRegex (val: string): RegExp {
+    if ('[\\^$.|?*+()'.includes(val)) {
+      val = '\\' + val
+    }
+    return new RegExp('/' + val + '/g')
   }
 
   render (t: TextMessage | FactValue | undefined): string {
@@ -152,11 +163,14 @@ export class I18nContext implements Map<string, Value> {
   }
 
   normalizeNumberString (val: string): string {
+    if ((val === undefined) || (val === 'NaN')) {
+      return val
+    }
     if (this.numberGroupSeparator !== '') {
-      val = val.replaceAll(this.numberGroupSeparator, '')
+      val = val.replace(this.numberGroupSeparatorRe, '')
     }
     if (this.numberFractionSeparator !== '.') {
-      val = val.replaceAll(this.numberFractionSeparator, '.')
+      val = val.replace(this.numberFractionSeparatorRe, '.')
     }
     return val
   }

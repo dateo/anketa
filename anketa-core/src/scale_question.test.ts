@@ -1,4 +1,4 @@
-import { ScaleQuestion, QuestionType, GlobalMessages, Translation, I18nContext, questionFromAny, NumericValidator } from '.'
+import { ScaleQuestion, QuestionType, GlobalMessages, Translation, questionFromAny, NumericValidator } from '.'
 
 describe('testing ScaleQuestion class ', () => {
   test('constructor', () => {

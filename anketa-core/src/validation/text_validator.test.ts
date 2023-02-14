@@ -1,4 +1,4 @@
-import { TextValidator, ValidationContext, TextValidatorType, ExecutionContext, Fact, Catalog } from '..'
+import { TextValidator, TextValidatorType, ExecutionContext, Fact, Catalog } from '..'
 
 describe('testing TextValidator class', () => {
   test('pattern', () => {

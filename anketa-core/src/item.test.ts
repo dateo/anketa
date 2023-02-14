@@ -1,3 +1,4 @@
+/* eslint-disable no-new */
 import { OpenQuestion, Catalog, Group, ItemType } from './'
 
 describe('testing Item class ', () => {
@@ -41,7 +42,7 @@ describe('testing Item class ', () => {
     expect(item.containsChild(child.id)).toBe(true)
     expect(item.containsChild('dope')).toBe(false)
     expect(() => { item.removeChild('dope') }).toThrow()
-    expect(item.removeChild(child))
+    item.removeChild(child)
   })
 
   test('double assing child', () => {

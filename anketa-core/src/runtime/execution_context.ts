@@ -121,17 +121,25 @@ export class ExecutionContext {
       nResolved = 0
       for (const k in toResolve) {
         const openResolves = getOpenResolves(toResolve[k] as parse.Expression)
+        if ((openResolves) && (openResolves.length > 0)) {
+          for (let i = openResolves.length - 1; i > -1; i--) {
+            const r = openResolves[i]
+            if (Object.prototype.hasOwnProperty.call(resolved, r)) {
+              openResolves.pop()
+            }
+          }
+          console.log('openResolves', k, toResolve[k], openResolves)
+        }
         if ((!openResolves) || (openResolves.length === 0)) {
           resolved[k] = evaluate(toResolve[k], resolved)
           nResolved++
+          // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
           delete toResolve[k]
-        } else {
-          console.log('openResolves', k, toResolve[k], openResolves)
         }
       }
     } while ((toResolve.length > 0) && (nResolved > 0))
-    //const result = evaluate(ast, resolved)
-    //console.log(id + ':' + key + '=' + t, ast, result)
+    // const result = evaluate(ast, resolved)
+    // console.log(id + ':' + key + '=' + t, ast, result)
     console.log(toResolve)
     console.log(resolved)
   }

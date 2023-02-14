@@ -1,4 +1,4 @@
-import { Fact, ExecutionContext, ScaleValidator, ValidationContext } from '..'
+import { Fact, ExecutionContext, ScaleValidator } from '..'
 
 describe('testing ScaleValidator class', () => {
   test('validate', () => {

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import { PathSegment } from '../'
 
 describe('testing Identifyable class ', () => {

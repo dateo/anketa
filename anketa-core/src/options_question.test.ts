@@ -1,4 +1,4 @@
-import { OptionsQuestion, QuestionType, GlobalMessages, Translation, I18nContext, questionFromAny, OptionsValidator, OptionsValidatorType } from '.'
+import { OptionsQuestion, QuestionType, GlobalMessages, Translation, I18nContext, questionFromAny, OptionsValidator } from '.'
 
 describe('testing OptionsQuestion class ', () => {
   test('constructor', () => {

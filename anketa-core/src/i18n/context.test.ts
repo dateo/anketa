@@ -1,4 +1,4 @@
-import { I18nContext, Value } from '../'
+import { I18nContext, type Value } from '../'
 
 describe('testing Base class ', () => {
   test('empty default locale to be en-US', () => {
@@ -67,8 +67,8 @@ describe('testing Base class ', () => {
     expect(ctx.has('number'))
     let val = ctx.get('number')
     expect(typeof val === 'function').toBe(true)
-    expect(typeof val === 'function' && val() || undefined).toBe('1')
-    expect(typeof val === 'function' && val(true) || undefined).toBe(1)
+    expect((typeof val === 'function') && (val() || undefined)).toBe('1')
+    expect((typeof val === 'function') && (val(true) || undefined)).toBe(1)
 
     ctx.setNumber('number', 1)
     expect(ctx.size).toBe(1)
@@ -92,7 +92,7 @@ describe('testing Base class ', () => {
 
     val = ctx.get('currency')
     expect(typeof val === 'function').toBe(true)
-    expect(typeof val === 'function' && val(true) || undefined).toBe(100)
+    expect((typeof val === 'function') && (val(true) || undefined)).toBe(100)
 
     ctx.delete('currency')
     expect(ctx.size).toBe(1)
@@ -111,7 +111,7 @@ describe('testing Base class ', () => {
     expect(ctx.has('percent2'))
     val = ctx.get('percent')
     expect(typeof val === 'function').toBe(true)
-    expect(typeof val === 'function' && val(true) || undefined).toBe(1)
+    expect((typeof val === 'function') && (val(true) || undefined)).toBe(1)
 
     ctx.delete('percent')
     expect(ctx.size).toBe(1)
@@ -127,7 +127,7 @@ describe('testing Base class ', () => {
     expect(ctx.formatNumber(1234567.89, {})).toBe('1.234.567,89')
     expect(ctx.formatNumber(1234567.89, { style: 'decimal', useGrouping: false })).toBe('1234567,89')
     expect(ctx.formatCurrency(1234567.89, 'EUR')).toMatch(/1.234.567,89\s€/)
-    expect(ctx.formatPercent(0.75)).toMatch(/75\s\%/)
+    expect(ctx.formatPercent(0.75)).toMatch(/75\s%/)
   })
 
   test('en us formatting', () => {
