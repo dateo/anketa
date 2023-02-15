@@ -5,8 +5,9 @@ export type EvaluatorValue = boolean | string | number | undefined
 export class Evaluator<T extends EvaluatorValue> implements Serializable {
   // https://github.com/EricSmekens/jsep
   private _formula: string
-  private readonly _result: number | boolean | string | undefined
-  private readonly _previousResult?: T
+  
+  _result: number | boolean | string | undefined
+  _previousResult?: T
 
   constructor (formula: string) {
     formula = formula.trim()

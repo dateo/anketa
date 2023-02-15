@@ -6,6 +6,7 @@ export class ExecutionContext {
   catalog: Catalog
   readonly messages: MessageCollection
   cacheToken: number = 0
+  evaluationId: number = 0
 
   // hold what every you additionaly need here
   custom: any
@@ -26,6 +27,7 @@ export class ExecutionContext {
     }
     const ser = catalog.save()
     this.catalog = itemFromAny(ser) as Catalog
+    this.evaluate()
   }
 
   getOptions (options: Options): OptionMap {
@@ -128,7 +130,6 @@ export class ExecutionContext {
               openResolves.pop()
             }
           }
-          console.log('openResolves', k, toResolve[k], openResolves)
         }
         if ((!openResolves) || (openResolves.length === 0)) {
           resolved[k] = evaluate(toResolve[k], resolved)
@@ -140,7 +141,13 @@ export class ExecutionContext {
     } while ((toResolve.length > 0) && (nResolved > 0))
     // const result = evaluate(ast, resolved)
     // console.log(id + ':' + key + '=' + t, ast, result)
-    console.log(toResolve)
-    console.log(resolved)
+    console.log('oResolve')
+    console.log('resolved', resolved)
+    this.evaluationId++
+    items.forEach((item: Hierarchical) => {
+      if (item instanceof Question) {
+        item.evaluationId = this.evaluationId
+      }
+    })
   }
 }

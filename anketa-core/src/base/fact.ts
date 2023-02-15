@@ -2,7 +2,7 @@ import { type I18nContext } from '../i18n'
 import { Evaluator, type EvaluatorValue } from './evaluator'
 import { type Serializable } from './serializable'
 
-export type FactValue = EvaluatorValue | string[] | Evaluator<EvaluatorValue> | undefined
+export type FactValue = EvaluatorValue | string[] | Evaluator | undefined
 
 export class Fact implements Serializable {
   raw: FactValue

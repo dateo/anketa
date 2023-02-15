@@ -7,13 +7,13 @@ describe('testing Base class ', () => {
   })
   test('test de-DE constructor', () => {
     const ctx = new I18nContext('de-DE')
+    expect(ctx.parseInt('10.000')).toBe(10000)
+    expect(ctx.parseFloat('10.000,23')).toBe(10000.23)
     expect(ctx.locale.baseName).toBe('de-DE')
     expect(ctx.locale.language).toBe('de')
     expect(ctx.language).toBe('de')
     expect(ctx.numberGroupSeparator).toBe('.')
     expect(ctx.numberFractionSeparator).toBe(',')
-    expect(ctx.parseInt('10.000')).toBe(10000)
-    expect(ctx.parseFloat('10.000,23')).toBe(10000.23)
     expect(ctx.parseInt('x')).toBe(Number.NaN)
   })
 

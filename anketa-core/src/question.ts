@@ -11,8 +11,9 @@ export abstract class Question extends Item {
   // allow to skip the question options
   optional: boolean = false
 
-  visible: Evaluator<boolean>
+  _visible: Evaluator
 
+  evaluationId: number = 0
   // a validator to check the given fact
   _validator?: Validator
 
@@ -22,7 +23,7 @@ export abstract class Question extends Item {
     super(id, ItemType.Question, title)
     this.questionType = type
     this._fact = new Fact('')
-    this.visible = new Evaluator('true')
+    this._visible = new Evaluator('true')
   }
 
   public read (o: any): this {
@@ -55,7 +56,7 @@ export abstract class Question extends Item {
     }
 
     if (Object.prototype.hasOwnProperty.call(o, 'visible') && (o.visible !== undefined)) {
-      this.visible = this.visible.read(o.visible)
+      this._visible = this._visible.read(o.visible)
     }
 
     if (Object.prototype.hasOwnProperty.call(o, 'fact') && (o.fact !== undefined)) {
@@ -80,13 +81,23 @@ export abstract class Question extends Item {
     if (this.optional) {
       result.optional = this.optional
     }
-    if (this.visible) {
-      result.visible = this.visible.save()
+    if (this._visible) {
+      result.visible = this._visible.save()
     }
     if (this._fact) {
       result.fact = this._fact.save()
     }
     return result
+  }
+
+  public get visible (): boolean {
+    if (this.evaluationId === 0) {
+      return false
+    }
+    console.log('RAW', this._visible)
+    /* eslint no-debugger: 0 */
+    debugger
+    return this._visible._result !== false && this._visible._result !== 'false'
   }
 
   public get validator (): Validator {

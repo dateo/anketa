@@ -34,7 +34,7 @@ export class Catalog extends Item {
 
     const qPronoun = new OpenQuestion('pronoun', [new Translation('en', 'Pronoun'), new Translation('de', 'Pronomen')])
     qPronoun.setFactValue(new Evaluator<boolean>('personal.gender.value === "diverse"'))
-    qPronoun.visible = new Evaluator<boolean>('@personal.gender.value === "diverse"')
+    qPronoun._visible = new Evaluator<boolean>('@personal.gender.value === "diverse"')
     gPersonal.addChild(qPronoun)
 
     const qCountry = new OptionsQuestion('country', [new Translation('en', 'Country'), new Translation('de', 'Land')], OptionMap.country)

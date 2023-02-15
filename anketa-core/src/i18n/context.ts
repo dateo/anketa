@@ -48,7 +48,7 @@ export class I18nContext implements Map<string, Value> {
     if ('[\\^$.|?*+()'.includes(val)) {
       val = '\\' + val
     }
-    return new RegExp('/' + val + '/g')
+    return new RegExp(val, 'g')
   }
 
   render (t: TextMessage | FactValue | undefined): string {
