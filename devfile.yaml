@@ -26,7 +26,21 @@ commands:
       label: "Install UI required dependencies"
       component: magarica
       workingDir: ${PROJECT_SOURCE}/anketa-ui/
-      commandLine: "nvm use && npm install || true"
+      commandLine: |
+        export node_version=$(cat package.json | jq -r  '.engines.node' | grep -Po '(latest|stable|(\d+\.)+\d+)$' || echo "")
+        if [[ -z "$node_version" ]] && [[ -f .nvmrc ]] ; then
+          export node_version=$(cat .nvmrc)
+        fi
+        if [[ -n "$node_version" ]] || [[ -f .nvmrc ]] ; then
+          nvm install "${node_version}"
+          nvm use "${node_version}"
+        fi
+        node --version && npm --version && tsc --version
+        npm config list 
+        npm install
+        if [[  -f tsconfig.json ]]; then
+          tsc 
+        fi
       group:
         kind: build
   - id: start-application

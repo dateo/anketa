@@ -1,4 +1,5 @@
-import { Evaluator, readTextMessage, saveTextMessage, type TextMessage, Item, ItemType, Fact, type FactValue, QuestionType, type Validator, type ExecutionContext } from './'
+import { type Evaluator, readTextMessage, saveTextMessage, type TextMessage, Item, ItemType, Fact, type FactValue, QuestionType, type Validator, type ExecutionContext } from './'
+import { PropertyEvaluator } from './base/evaluator'
 import { TextValidator, ValidationContext, validatorFromAny } from './validation'
 
 export abstract class Question extends Item {
@@ -11,7 +12,8 @@ export abstract class Question extends Item {
   // allow to skip the question options
   optional: boolean = false
 
-  _visible: Evaluator
+  visibleEvaluator?: Evaluator<boolean>
+  visible: boolean = true
 
   evaluationId: number = 0
   // a validator to check the given fact
@@ -23,7 +25,7 @@ export abstract class Question extends Item {
     super(id, ItemType.Question, title)
     this.questionType = type
     this._fact = new Fact('')
-    this._visible = new Evaluator('true')
+    this.visible = true
   }
 
   public read (o: any): this {
@@ -56,7 +58,14 @@ export abstract class Question extends Item {
     }
 
     if (Object.prototype.hasOwnProperty.call(o, 'visible') && (o.visible !== undefined)) {
-      this._visible = this._visible.read(o.visible)
+      if (typeof o.visible === 'boolean') {
+        this.visible = o.visible
+      } else {
+        if (this.visibleEvaluator === undefined) {
+          this.visibleEvaluator = new PropertyEvaluator<boolean>('true', this, 'visible')
+        }
+        this.visibleEvaluator = this.visibleEvaluator.read(o.visible)
+      }
     }
 
     if (Object.prototype.hasOwnProperty.call(o, 'fact') && (o.fact !== undefined)) {
@@ -81,23 +90,17 @@ export abstract class Question extends Item {
     if (this.optional) {
       result.optional = this.optional
     }
-    if (this._visible) {
-      result.visible = this._visible.save()
+    if (this.visibleEvaluator) {
+      result.visible = this.visibleEvaluator.save()
+    } else {
+      if (!this.visible) {
+        result.visible = this.visible
+      }
     }
     if (this._fact) {
       result.fact = this._fact.save()
     }
     return result
-  }
-
-  public get visible (): boolean {
-    if (this.evaluationId === 0) {
-      return false
-    }
-    console.log('RAW', this._visible)
-    /* eslint no-debugger: 0 */
-    debugger
-    return this._visible._result !== false && this._visible._result !== 'false'
   }
 
   public get validator (): Validator {

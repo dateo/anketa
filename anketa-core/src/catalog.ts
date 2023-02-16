@@ -1,4 +1,5 @@
-import { Item, ItemType, Group, OpenQuestion, Translation, OptionMap, ScaleQuestion, ScaleValidator, type TextMessage, TextValidator, TextValidatorType, OptionsQuestion, Evaluator, NumericQuestion } from './'
+import { Item, ItemType, Group, OpenQuestion, Translation, OptionMap, ScaleQuestion, ScaleValidator, type TextMessage, TextValidator, TextValidatorType, OptionsQuestion, NumericQuestion } from './'
+import { PropertyEvaluator } from './base/evaluator'
 
 export class Catalog extends Item {
   private static _default: Catalog
@@ -33,8 +34,8 @@ export class Catalog extends Item {
     gPersonal.addChild(qGender)
 
     const qPronoun = new OpenQuestion('pronoun', [new Translation('en', 'Pronoun'), new Translation('de', 'Pronomen')])
-    qPronoun.setFactValue(new Evaluator<boolean>('personal.gender.value === "diverse"'))
-    qPronoun._visible = new Evaluator<boolean>('@personal.gender.value === "diverse"')
+    // qPronoun.setFactValue(new Evaluator<boolean>('personal.gender.value === "diverse"'))
+    qPronoun.visibleEvaluator = new PropertyEvaluator<boolean>('@personal.gender.value === "diverse"', qPronoun, 'visible')
     gPersonal.addChild(qPronoun)
 
     const qCountry = new OptionsQuestion('country', [new Translation('en', 'Country'), new Translation('de', 'Land')], OptionMap.country)
@@ -45,7 +46,7 @@ export class Catalog extends Item {
     gPersonal.addChild(qAge)
 
     const qTest = new NumericQuestion('age', [new Translation('en', 'Year of Birth'), new Translation('de', 'Birth Year')])
-    qTest.setFactValue(new Evaluator('(2023 - @personal.year.value) * @personal.year.value'))
+    //  qTest.setFactValue(new Evaluator('(2023 - @personal.year.value) * @personal.year.value'))
     gPersonal.addChild(qTest)
 
     return Catalog._default

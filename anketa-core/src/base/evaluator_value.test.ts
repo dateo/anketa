@@ -1,15 +1,21 @@
-import { Evaluator } from './evaluator'
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import { Evaluator, PropertyEvaluator } from './evaluator'
 
 describe('testing Evaluator class ', () => {
   test('empty formula should be rejected', () => {
-    expect(() => { const test = new Evaluator('') }).toThrow()
+    expect(() => { const test = new Evaluator<any>('', () => { return undefined }, (newVal: any) => {}) }).toThrow()
   })
 
   test('to string ', () => {
-    let test = new Evaluator('3+2')
-    expect(test.toString()).toBe('3+2')
+    const x = {
+      n: 0,
+      b: false
+    }
 
-    test = new Evaluator('true')
-    expect(test.toString()).toBe('true')
+    let test = new PropertyEvaluator('3+2', x, 'n')
+    expect(test.evaluate()).toBe(5)
+
+    test = new PropertyEvaluator('true', x, 'b')
+    expect(test.evaluate()).toBe(true)
   })
 })

@@ -1,7 +1,7 @@
 import React, { type ChangeEvent, useContext, useState, useEffect, useCallback } from 'react'
 import { EuiSelect, type EuiSelectOption, EuiFlexItem, EuiFormRow, EuiFieldText, EuiComboBox, EuiRadioGroup, type EuiRadioGroupOption, type EuiComboBoxOptionOption } from '@elastic/eui'
-import { AnketaContext } from '../context_provider'
-import { OpenQuestion, OptionsQuestion, Severity, type TextMessage, type Question, ValidationContext, Answer } from 'anketa-core'
+import { AnketaContext, EvaluationContext } from '../context_provider'
+import { OpenQuestion, OptionsQuestion, Severity, type TextMessage, type Question, ValidationContext, Fact, OptionsValidator } from 'anketa-core'
 
 export interface QuestionCardProps {
   question: Question
@@ -10,10 +10,12 @@ export interface QuestionCardProps {
 
 export const QuestionCard = ({ question, language }: QuestionCardProps): JSX.Element => {
   const ctx = useContext(AnketaContext)
+  const evaluationId = useContext(EvaluationContext)
   const lang = useState(language)
   const [invalid, setInvalid] = useState(false)
+  const [displayMode, setDisplayMode] = useState('block')
   const [errors, setErrors] = useState(new Array<string>())
-  const [validationContext, setValidationContext] = useState(new ValidationContext(new Answer('')))
+  const [validationContext, setValidationContext] = useState(new ValidationContext(new Fact('')))
 
   const updateErrors = useCallback(() => {
     if (validationContext.diagnostics.hasError) {
@@ -31,9 +33,10 @@ export const QuestionCard = ({ question, language }: QuestionCardProps): JSX.Ele
 
   function setValue (val: string): void {
     console.log('new value', val, lang)
-    question.setAnswerValue(val)
+    question.setFactValue(val)
     setValidationContext(question.validate(ctx))
     setInvalid(validationContext.diagnostics.hasProblems)
+    ctx.reevaluate()
     updateErrors()
   }
 
@@ -71,7 +74,7 @@ export const QuestionCard = ({ question, language }: QuestionCardProps): JSX.Ele
       <EuiRadioGroup
         key={question.path}
         options={options}
-        idSelected={question.answer.raw?.toString()}
+        idSelected={question.fact.raw?.toString()}
         onChange={(id) => { setValue(id) }}
         >
       </EuiRadioGroup>
@@ -80,6 +83,15 @@ export const QuestionCard = ({ question, language }: QuestionCardProps): JSX.Ele
 
   function getOptionsQuestionSelect (question: OptionsQuestion): JSX.Element {
     const options: EuiSelectOption[] = []
+
+    if (question.optional || question.fact.raw === undefined || question.fact.raw.toString() === '') {
+      const option: EuiSelectOption = {
+        value: '',
+        text: ctx.i18nContext.render(ctx.messages.get(OptionsValidator.options_choose))
+      }
+      options.push(option)
+    }
+
     question.getOptions(ctx).forEach((v: TextMessage, k: string) => {
       const option: EuiSelectOption = {
         value: k,
@@ -87,12 +99,13 @@ export const QuestionCard = ({ question, language }: QuestionCardProps): JSX.Ele
       }
       options.push(option)
     })
+
     return (
       <EuiSelect
         key={question.path}
         placeholder={ctx.i18nContext.render(question.help)}
         options={options}
-        value={question.answer.raw?.toString()}
+        value={question.fact.raw?.toString()}
         onChange={(e: ChangeEvent<HTMLSelectElement>) => { setValue(e.target.value) }}/>
     )
   }
@@ -105,7 +118,7 @@ export const QuestionCard = ({ question, language }: QuestionCardProps): JSX.Ele
         key: k,
         label: ctx.i18nContext.render(v)
       }
-      if (k === question.answer.raw?.toString()) {
+      if (k === question.fact.raw?.toString()) {
         selected.push(option)
       }
       options.push(option)
@@ -145,8 +158,14 @@ export const QuestionCard = ({ question, language }: QuestionCardProps): JSX.Ele
     updateErrors()
   }, [ctx.locale, updateErrors])
 
+  useEffect(() => {
+    setDisplayMode(question.visible ? 'block' : 'none')
+    console.log('setDisplayMode', evaluationId, displayMode)
+  }, [evaluationId, question.visible, displayMode])
+
   return (
-    <EuiFlexItem key={question.path}>
+    <EuiFlexItem key={question.path}
+      style={{ display: displayMode }}>
       <EuiFormRow
         label={ctx.i18nContext.render(question.title)}
         helpText={ctx.i18nContext.render(question.description)}

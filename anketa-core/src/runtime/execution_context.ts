@@ -40,7 +40,8 @@ export class ExecutionContext {
 
   public evaluate (): void {
     const items = this.catalog.children.getFlatMap()
-    const toResolve = {} as any
+    const toResolveAst = {} as any
+    const toResolveEvaluators = {} as any
     const resolved = {} as any
     items.forEach((item: Hierarchical) => {
       const id = item.path.substring(this.catalog.id.length + 1)
@@ -49,7 +50,8 @@ export class ExecutionContext {
         if (item.fact instanceof Evaluator) {
           const ast = parse(item.fact.formula)
           // const result = evaluate(ast, {})
-          toResolve[id] = ast
+          toResolveAst[id] = ast
+          toResolveEvaluators[id] = item.fact
           resolved[id + '.value'] = undefined
           resolved[id + '.old'] = item.fact.raw
         } else {
@@ -63,7 +65,8 @@ export class ExecutionContext {
         }
         if (value instanceof Evaluator) {
           const ast = parse(value.formula)
-          toResolve[id + '.' + key] = ast
+          toResolveEvaluators[id + '.' + key] = value
+          toResolveAst[id + '.' + key] = ast
         }
       }
       // iterate attibutes...
@@ -121,8 +124,8 @@ export class ExecutionContext {
     let nResolved = 0
     do {
       nResolved = 0
-      for (const k in toResolve) {
-        const openResolves = getOpenResolves(toResolve[k] as parse.Expression)
+      for (const k in toResolveAst) {
+        const openResolves = getOpenResolves(toResolveAst[k] as parse.Expression)
         if ((openResolves) && (openResolves.length > 0)) {
           for (let i = openResolves.length - 1; i > -1; i--) {
             const r = openResolves[i]
@@ -132,17 +135,19 @@ export class ExecutionContext {
           }
         }
         if ((!openResolves) || (openResolves.length === 0)) {
-          resolved[k] = evaluate(toResolve[k], resolved)
+          resolved[k] = evaluate(toResolveAst[k], resolved)
+          if (toResolveEvaluators[k] instanceof Evaluator) {
+            toResolveEvaluators[k].setter(resolved[k])
+          }
           nResolved++
           // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
-          delete toResolve[k]
+          delete toResolveAst[k]
         }
       }
-    } while ((toResolve.length > 0) && (nResolved > 0))
-    // const result = evaluate(ast, resolved)
-    // console.log(id + ':' + key + '=' + t, ast, result)
-    console.log('oResolve')
-    console.log('resolved', resolved)
+    } while ((toResolveAst.length > 0) && (nResolved > 0))
+
+    // console.log('toResolve', toResolve)
+    // console.log('resolved', resolved)
     this.evaluationId++
     items.forEach((item: Hierarchical) => {
       if (item instanceof Question) {
