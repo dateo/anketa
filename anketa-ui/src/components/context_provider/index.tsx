@@ -1,9 +1,20 @@
-import React, { type ReactNode, useState, createContext } from 'react'
+import React, { type ReactNode, createContext, useState } from 'react'
 import { EuiContext } from '@elastic/eui'
 import { ExecutionContext, I18nContext, Catalog, ItemType, type Hierarchical, Question } from 'anketa-core'
 import { Item } from 'anketa-core'
 import { GroupCard } from '../group_card'
 import { QuestionCard } from '../question_card'
+
+/**
+export type EvaluationContextProps = {
+  evaluationId: 0,
+  nextEvaluationId: (): any => {}
+}
+ */
+export const EvaluationContext = createContext({
+  evaluationId: 0,
+  nextEvaluationId: (): any => {}
+})
 
 export interface AnketaContextProviderProps {
   catalog: Catalog
@@ -11,40 +22,17 @@ export interface AnketaContextProviderProps {
   children: ReactNode
 }
 
-export interface AnketaEvaluationProviderProps {
-  evaluationId: number
-  children: ReactNode
-}
-
-export class EvaluationEuiContext {
-  evaluationId: number
-  constructor (evaluationId: number) {
-    this.evaluationId = evaluationId
-  }
-
-  updateId (n: number): void {
-    this.evaluationId = n
-  }
-}
-
-type updateIdFunction = (id: number) => void
-
 export class AnketaEuiContext extends ExecutionContext {
   i18n: any
-  updater: updateIdFunction
 
-  constructor (catalog: Catalog, locale: string, updateIdFunction: updateIdFunction) {
+  constructor (catalog: Catalog, locale: string) {
     super(catalog, new I18nContext(locale))
-    this.updater = updateIdFunction
+
     this.locale = locale
   }
 
   public reevaluate (): void {
     super.evaluate()
-    if (this.updater) {
-      console.log('UPDATER', this.evaluationId)
-      this.updater(this.evaluationId)
-    }
   }
 
   public get locale (): string {
@@ -85,29 +73,27 @@ export class AnketaEuiContext extends ExecutionContext {
   }
 }
 
-const theEvaluationContext = new EvaluationEuiContext(0)
-export const AnketaContext = createContext<AnketaEuiContext>(new AnketaEuiContext(Catalog.default, 'en', theEvaluationContext.updateId))
-export const EvaluationContext = createContext<EvaluationEuiContext>(theEvaluationContext)
-
-export const EvaluationContextProvider = ({ children }: AnketaEvaluationProviderProps): JSX.Element => {
-  return (
-    <div>
-      {children}
-    </div>
-  )
-}
+export const AnketaContext = createContext<AnketaEuiContext>(new AnketaEuiContext(Catalog.default, 'en'))
 
 export const AnketaContextProvider = ({ catalog, locale, children }: AnketaContextProviderProps): JSX.Element => {
-  const [ctx] = useState(new AnketaEuiContext(catalog, locale, theEvaluationContext.updateId))
+  const nextEvaluationId = (): any => {
+    setEvaluationId((prevEvaluation: any): any => ({
+      evaluationId: (prevEvaluation.evaluationId as number) + 1,
+      nextEvaluationId
+    }))
+  }
 
+  const [ctx] = useState(new AnketaEuiContext(catalog, locale))
+  const [evaluationId, setEvaluationId] = useState({ evaluationId: 0, nextEvaluationId })
   ctx.i18nContext.locale = new Intl.Locale(locale)
+
   return (
         <EuiContext i18n={ctx.i18n}>
+          <EvaluationContext.Provider value={evaluationId}>
             <AnketaContext.Provider value={ctx}>
-              <EvaluationContext.Provider value={theEvaluationContext}>
-                {children}
-              </EvaluationContext.Provider>
+              {children}
             </AnketaContext.Provider>
+          </EvaluationContext.Provider>
         </EuiContext>
   )
 }

@@ -27,27 +27,25 @@ function App (): JSX.Element {
             </EuiTitle>
           </EuiPageHeaderSection>
           <EuiPageHeaderSection>
-          <EuiFlexGroup gutterSize="s" alignItems="center">
-        <EuiFlexItem grow={false}>
-          <EuiButton fill={language === 'en-us'} onClick={() => { setLanguage('en-us') }}>
-            <EuiI18n token="euiContext.english" default="English" />
-          </EuiButton>
-        </EuiFlexItem>
-
-        <EuiFlexItem grow={false}>
-          <EuiButton fill={language === 'de-de'} onClick={() => { setLanguage('de-de') }}>
-            <EuiI18n token="euiContext.german" default="Deutsch" />
-          </EuiButton>
-        </EuiFlexItem>
-      </EuiFlexGroup>
-              </EuiPageHeaderSection>
+           <EuiFlexGroup gutterSize="s" alignItems="center">
+            <EuiFlexItem grow={false}>
+                <EuiButton fill={language === 'en-us'} onClick={() => { setLanguage('en-us') }}>
+                <EuiI18n token="euiContext.english" default="English" />
+              </EuiButton>
+            </EuiFlexItem>
+            <EuiFlexItem grow={false}>
+              <EuiButton fill={language === 'de-de'} onClick={() => { setLanguage('de-de') }}>
+                <EuiI18n token="euiContext.german" default="Deutsch" />
+                </EuiButton>
+              </EuiFlexItem>
+            </EuiFlexGroup>
+          </EuiPageHeaderSection>
         </EuiPageHeader>
 
-        <AnketaContextProvider locale={language} catalog={Catalog.default}>
-          <CatalogCard>
-
-          </CatalogCard>
-        </AnketaContextProvider>
+          <AnketaContextProvider locale={language} catalog={Catalog.default}>
+            <CatalogCard>
+            </CatalogCard>
+          </AnketaContextProvider>
       </EuiPageBody>
     </EuiPage>
   )

@@ -10,7 +10,7 @@ export interface QuestionCardProps {
 
 export const QuestionCard = ({ question, language }: QuestionCardProps): JSX.Element => {
   const ctx = useContext(AnketaContext)
-  const evaluationId = useContext(EvaluationContext)
+  const evalCtx = useContext(EvaluationContext)
   const lang = useState(language)
   const [invalid, setInvalid] = useState(false)
   const [displayMode, setDisplayMode] = useState('block')
@@ -38,6 +38,7 @@ export const QuestionCard = ({ question, language }: QuestionCardProps): JSX.Ele
     setInvalid(validationContext.diagnostics.hasProblems)
     ctx.reevaluate()
     updateErrors()
+    evalCtx.nextEvaluationId()
   }
 
   function getOpenQuestionEditor (question: OpenQuestion): JSX.Element {
@@ -160,8 +161,8 @@ export const QuestionCard = ({ question, language }: QuestionCardProps): JSX.Ele
 
   useEffect(() => {
     setDisplayMode(question.visible ? 'block' : 'none')
-    console.log('setDisplayMode', evaluationId, displayMode)
-  }, [evaluationId, question.visible, displayMode])
+    console.log('setDisplayMode', evalCtx.evaluationId, displayMode)
+  }, [evalCtx.evaluationId, question.visible, displayMode])
 
   return (
     <EuiFlexItem key={question.path}
