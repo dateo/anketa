@@ -9,11 +9,15 @@ export abstract class Question extends Item {
   description?: TextMessage
   /** optional help message  */
   help?: TextMessage
-  // allow to skip the question options
-  optional: boolean = false
 
   visibleEvaluator?: Evaluator<boolean>
   visible: boolean = true
+
+  requiredEvaluator?: Evaluator<boolean>
+  required: boolean = true
+
+  readonlyEvaluator?: Evaluator<boolean>
+  readonly: boolean = true
 
   evaluationId: number = 0
   // a validator to check the given fact
@@ -29,6 +33,9 @@ export abstract class Question extends Item {
   }
 
   public read (o: any): this {
+    if (!o) {
+      throw new Error('cann not read question from undefined')
+    }
     super.read(o);
     ['questionType'].forEach((required: string) => {
       if (!Object.prototype.hasOwnProperty.call(o, required)) {
@@ -43,11 +50,6 @@ export abstract class Question extends Item {
 
     if (Object.prototype.hasOwnProperty.call(o, 'validator') && (o.validator !== undefined)) {
       this.validator = validatorFromAny(o.validator)
-    }
-    if (Object.prototype.hasOwnProperty.call(o, 'optional')) {
-      this.optional = o.optional === true
-    } else {
-      this.optional = false
     }
 
     if (Object.prototype.hasOwnProperty.call(o, 'help') && (o.help !== undefined)) {
@@ -65,6 +67,28 @@ export abstract class Question extends Item {
           this.visibleEvaluator = new PropertyEvaluator<boolean>('true', this, 'visible')
         }
         this.visibleEvaluator = this.visibleEvaluator.read(o.visible)
+      }
+    }
+
+    if (Object.prototype.hasOwnProperty.call(o, 'required') && (o.required !== undefined)) {
+      if (typeof o.required === 'boolean') {
+        this.required = o.required
+      } else {
+        if (this.requiredEvaluator === undefined) {
+          this.requiredEvaluator = new PropertyEvaluator<boolean>('true', this, 'required')
+        }
+        this.requiredEvaluator = this.requiredEvaluator.read(o.required)
+      }
+    }
+
+    if (Object.prototype.hasOwnProperty.call(o, 'readonly') && (o.readonly !== undefined)) {
+      if (typeof o.readonly === 'boolean') {
+        this.readonly = o.readonly
+      } else {
+        if (this.readonlyEvaluator === undefined) {
+          this.readonlyEvaluator = new PropertyEvaluator<boolean>('true', this, 'readonly')
+        }
+        this.readonlyEvaluator = this.readonlyEvaluator.read(o.readonly)
       }
     }
 
@@ -87,14 +111,25 @@ export abstract class Question extends Item {
     if (this._validator !== undefined) {
       result.validator = this._validator.save()
     }
-    if (this.optional) {
-      result.optional = this.optional
-    }
     if (this.visibleEvaluator) {
       result.visible = this.visibleEvaluator.save()
     } else {
       if (!this.visible) {
         result.visible = this.visible
+      }
+    }
+    if (this.requiredEvaluator) {
+      result.required = this.requiredEvaluator.save()
+    } else {
+      if (!this.required) {
+        result.required = this.required
+      }
+    }
+    if (this.readonlyEvaluator) {
+      result.readonly = this.readonlyEvaluator.save()
+    } else {
+      if (!this.readonly) {
+        result.readonly = this.readonly
       }
     }
     if (this._fact) {

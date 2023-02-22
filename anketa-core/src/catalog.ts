@@ -1,4 +1,4 @@
-import { Item, ItemType, Group, OpenQuestion, Translation, OptionMap, ScaleQuestion, ScaleValidator, type TextMessage, TextValidator, TextValidatorType, OptionsQuestion, NumericQuestion } from './'
+import { Item, ItemType, Group, SuggestionsQuestion, OpenQuestion, Translation, OptionMap, ScaleQuestion, ScaleValidator, type TextMessage, TextValidator, TextValidatorType, OptionsQuestion, NumericQuestion } from './'
 import { PropertyEvaluator } from './base/evaluator'
 
 export class Catalog extends Item {
@@ -33,7 +33,12 @@ export class Catalog extends Item {
     const qGender = new OptionsQuestion('gender', [new Translation('en', 'Gender'), new Translation('de', 'Geschlecht')], OptionMap.gender)
     gPersonal.addChild(qGender)
 
-    const qPronoun = new OpenQuestion('pronoun', [new Translation('en', 'Pronoun'), new Translation('de', 'Pronomen')])
+    const qGenderLong = new SuggestionsQuestion('gender_long', [new Translation('en', 'Identity'), new Translation('de', 'Identität')], OptionMap.gender_identity)
+    // qPronoun.setFactValue(new Evaluator<boolean>('personal.gender.value === "diverse"'))
+    qGenderLong.visibleEvaluator = new PropertyEvaluator<boolean>('@personal.gender.value === "diverse"', qGenderLong, 'visible')
+    gPersonal.addChild(qGenderLong)
+
+    const qPronoun = new SuggestionsQuestion('pronoun', [new Translation('en', 'Pronoun'), new Translation('de', 'Pronomen')], OptionMap.pronoun)
     // qPronoun.setFactValue(new Evaluator<boolean>('personal.gender.value === "diverse"'))
     qPronoun.visibleEvaluator = new PropertyEvaluator<boolean>('@personal.gender.value === "diverse"', qPronoun, 'visible')
     gPersonal.addChild(qPronoun)

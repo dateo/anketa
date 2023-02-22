@@ -3,8 +3,8 @@ import { Question, QuestionType, type Options, OptionsValidator, type TextMessag
 export class OptionsQuestion extends Question {
   private _options: Options
 
-  constructor (id: string, title: TextMessage, options: Options) {
-    super(id, QuestionType.Options, title)
+  constructor (id: string, title: TextMessage, options: Options, type?: QuestionType) {
+    super(id, type ?? QuestionType.Options, title)
     this._options = options
     this._validator = new OptionsValidator(this._options)
   }
@@ -43,5 +43,11 @@ export class OptionsQuestion extends Question {
       return ctx.getOptions(this.validator.options)
     }
     return new Map<string, TextMessage>()
+  }
+
+  public setSuggestOnly (val: boolean): void {
+    if (this.validator instanceof OptionsValidator) {
+      (this._validator as OptionsValidator).suggestOnly = true
+    }
   }
 }

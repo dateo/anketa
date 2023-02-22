@@ -16,6 +16,8 @@ export { Question } from './question'
 export { OpenQuestion } from './open_question'
 export { NumericQuestion } from './numeric_question'
 export { OptionsQuestion } from './options_question'
+export { SuggestionsQuestion } from './suggestions_question'
+
 export { ScaleQuestion } from './scale_question'
 export { itemFromAny, questionFromAny } from './item_factory'
 

@@ -1,7 +1,8 @@
 import React, { type ChangeEvent, useContext, useState, useEffect, useCallback } from 'react'
 import { EuiSelect, type EuiSelectOption, EuiFlexItem, EuiFormRow, EuiFieldText, EuiComboBox, EuiRadioGroup, type EuiRadioGroupOption, type EuiComboBoxOptionOption } from '@elastic/eui'
 import { AnketaContext, EvaluationContext } from '../context_provider'
-import { OpenQuestion, OptionsQuestion, Severity, type TextMessage, type Question, ValidationContext, Fact, OptionsValidator } from 'anketa-core'
+import { OpenQuestion, OptionsQuestion, SuggestionsQuestion, Severity, type TextMessage, type Question, ValidationContext, Fact, OptionsValidator } from 'anketa-core'
+import { SuggestionsQuestionEditor } from './suggestions_question_editor'
 
 export interface QuestionCardProps {
   question: Question
@@ -11,7 +12,6 @@ export interface QuestionCardProps {
 export const QuestionCard = ({ question, language }: QuestionCardProps): JSX.Element => {
   const ctx = useContext(AnketaContext)
   const evalCtx = useContext(EvaluationContext)
-  const lang = useState(language)
   const [invalid, setInvalid] = useState(false)
   const [displayMode, setDisplayMode] = useState('block')
   const [errors, setErrors] = useState(new Array<string>())
@@ -32,7 +32,6 @@ export const QuestionCard = ({ question, language }: QuestionCardProps): JSX.Ele
   }, [ctx.i18nContext, validationContext.diagnostics])
 
   function setValue (val: string): void {
-    console.log('new value', val, lang)
     question.setFactValue(val)
     setValidationContext(question.validate(ctx))
     setInvalid(validationContext.diagnostics.hasProblems)
@@ -63,18 +62,18 @@ export const QuestionCard = ({ question, language }: QuestionCardProps): JSX.Ele
   }
 
   function getOptionsQuestionRadio (question: OptionsQuestion): JSX.Element {
-    const options = new Array<EuiRadioGroupOption>()
+    const opts = new Array<EuiRadioGroupOption>()
     question.getOptions(ctx).forEach((v: TextMessage, k: string) => {
       const option: EuiRadioGroupOption = {
         id: k,
         label: ctx.i18nContext.render(v)
       }
-      options.push(option)
+      opts.push(option)
     })
     return (
       <EuiRadioGroup
         key={question.path}
-        options={options}
+        options={opts}
         idSelected={question.fact.raw?.toString()}
         onChange={(id) => { setValue(id) }}
         >
@@ -83,14 +82,14 @@ export const QuestionCard = ({ question, language }: QuestionCardProps): JSX.Ele
   }
 
   function getOptionsQuestionSelect (question: OptionsQuestion): JSX.Element {
-    const options: EuiSelectOption[] = []
+    const opts: EuiSelectOption[] = []
 
-    if (question.optional || question.fact.raw === undefined || question.fact.raw.toString() === '') {
+    if ((!question.required) || question.fact.raw === undefined || question.fact.raw.toString() === '') {
       const option: EuiSelectOption = {
         value: '',
         text: ctx.i18nContext.render(ctx.messages.get(OptionsValidator.options_choose))
       }
-      options.push(option)
+      opts.push(option)
     }
 
     question.getOptions(ctx).forEach((v: TextMessage, k: string) => {
@@ -98,38 +97,38 @@ export const QuestionCard = ({ question, language }: QuestionCardProps): JSX.Ele
         value: k,
         text: ctx.i18nContext.render(v)
       }
-      options.push(option)
+      opts.push(option)
     })
 
     return (
       <EuiSelect
         key={question.path}
         placeholder={ctx.i18nContext.render(question.help)}
-        options={options}
+        options={opts}
         value={question.fact.raw?.toString()}
         onChange={(e: ChangeEvent<HTMLSelectElement>) => { setValue(e.target.value) }}/>
     )
   }
 
   function getOptionsQuestionCombo (question: OptionsQuestion): JSX.Element {
-    const options: Array<EuiComboBoxOptionOption<string>> = []
-    const selected: Array<EuiComboBoxOptionOption<string>> = []
+    const opts: Array<EuiComboBoxOptionOption<string>> = []
+    const sel: Array<EuiComboBoxOptionOption<string>> = []
     question.getOptions(ctx).forEach((v: TextMessage, k: string) => {
       const option: EuiComboBoxOptionOption<string> = {
         key: k,
         label: ctx.i18nContext.render(v)
       }
       if (k === question.fact.raw?.toString()) {
-        selected.push(option)
+        sel.push(option)
       }
-      options.push(option)
+      opts.push(option)
     })
     return (
       <EuiComboBox<string>
         key={question.path}
         placeholder={ctx.i18nContext.render(question.help)}
-        options={options}
-        selectedOptions={selected}
+        options={opts}
+        selectedOptions={sel}
         onChange={(options: Array<EuiComboBoxOptionOption<string>>) => {
           console.log(options)
           if ((options.length > 0) && (options[0].key !== undefined)) {
@@ -147,6 +146,9 @@ export const QuestionCard = ({ question, language }: QuestionCardProps): JSX.Ele
     if (question instanceof OpenQuestion) {
       return getOpenQuestionEditor(question)
     }
+    if (question instanceof SuggestionsQuestion) {
+      return (<SuggestionsQuestionEditor question={question} setValue={setValue} invalid={invalid} language={language}></SuggestionsQuestionEditor>)
+    }
     if (question instanceof OptionsQuestion) {
       return getOptionsQuestionEditor(question)
     }
@@ -161,7 +163,6 @@ export const QuestionCard = ({ question, language }: QuestionCardProps): JSX.Ele
 
   useEffect(() => {
     setDisplayMode(question.visible ? 'block' : 'none')
-    console.log('setDisplayMode', evalCtx.evaluationId, displayMode)
   }, [evalCtx.evaluationId, question.visible, displayMode])
 
   return (

@@ -4,6 +4,7 @@ import { ValidationContext, ValidationError, Validator } from '.'
 export class OptionsValidator extends Validator {
   private _options: Options
   private multiple_choice: boolean
+  suggestOnly: boolean = false
 
   static readonly errors_not_an_option = 'default.validators.options.errors.not_an_option'
 
@@ -33,7 +34,7 @@ export class OptionsValidator extends Validator {
     const result = new ValidationContext(fact)
     const val = fact.getStrValue(ctx.i18nContext)
     const options = ctx.getOptions(this._options)
-    if (!options.has(val)) {
+    if (!this.suggestOnly && !options.has(val)) {
       result.diagnostics.push(new ValidationError(OptionsValidator.errors_not_an_option, undefined, this))
     }
     return result

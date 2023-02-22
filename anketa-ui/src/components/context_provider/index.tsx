@@ -64,7 +64,7 @@ export class AnketaEuiContext extends ExecutionContext {
         }
         if (child instanceof Question) {
           if (child.type === ItemType.Question) {
-            result.push(<QuestionCard language={this.i18nContext.language} key={child.path} question={child}></QuestionCard>)
+            result.push(<QuestionCard key={child.path} question={child} language={this.i18nContext.locale.language}></QuestionCard>)
           }
         }
       }

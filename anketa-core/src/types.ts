@@ -17,6 +17,7 @@ export enum QuestionType {
   Rating,
   Rank,
   Matrix,
+  Suggestions,
 }
 
 export enum ValidatorType {

@@ -12,8 +12,72 @@ export class OptionMap extends Map<string, TextMessage> {
   static readonly gender_female = 'default.options.gender.female'
   static readonly gender_male = 'default.options.gender.male'
   static readonly gender_diverse = 'default.options.gender.diverse'
+  static readonly gender_identity = 'default.options.gender_identity'
+  static readonly gender_identity_agender = 'default.options.gender_identity.agender'
+  static readonly gender_identity_androgyne = 'default.options.gender_identity.androgyne'
+  static readonly gender_identity_androgynous = 'default.options.gender_identity.androgynous'
+  static readonly gender_identity_bigender = 'default.options.gender_identity.bigender'
+  static readonly gender_identity_cis = 'default.options.gender_identity.cis'
+  static readonly gender_identity_cisgender = 'default.options.gender_identity.cisgender'
+  static readonly gender_identity_cis_female = 'default.options.gender_identity.cis_female'
+  static readonly gender_identity_cis_male = 'default.options.gender_identity.cis_male'
+  static readonly gender_identity_cis_man = 'default.options.gender_identity.cis_man'
+  static readonly gender_identity_cis_woman = 'default.options.gender_identity.cis_woman'
+  static readonly gender_identity_cisgender_female = 'default.options.gender_identity.cisgender_female'
+  static readonly gender_identity_cisgender_male = 'default.options.gender_identity.cisgender_male'
+  static readonly gender_identity_cisgender_man = 'default.options.gender_identity.cisgender_man'
+  static readonly gender_identity_cisgender_woman = 'default.options.gender_identity.cisgender_woman'
+  static readonly gender_identity_female_to_male = 'default.options.gender_identity.female_to_male'
+  static readonly gender_identity_ftm = 'default.options.gender_identity.ftm'
+  static readonly gender_identity_gender_fluid = 'default.options.gender_identity.gender_fluid'
+  static readonly gender_identity_gender_nonconforming = 'default.options.gender_identity.gender_nonconforming'
+  static readonly gender_identity_gender_questioning = 'default.options.gender_identity.gender_questioning'
+  static readonly gender_identity_gender_variant = 'default.options.gender_identity.gender_variant'
+  static readonly gender_identity_genderqueer = 'default.options.gender_identity.genderqueer'
+  static readonly gender_identity_intersex = 'default.options.gender_identity.intersex'
+  static readonly gender_identity_male_to_female = 'default.options.gender_identity.male_to_female'
+  static readonly gender_identity_mtf = 'default.options.gender_identity.mtf'
+  static readonly gender_identity_neither = 'default.options.gender_identity.neither'
+  static readonly gender_identity_neutrois = 'default.options.gender_identity.neutrois'
+  static readonly gender_identity_non_binary = 'default.options.gender_identity.non-binary'
+  static readonly gender_identity_other = 'default.options.gender_identity.other'
+  static readonly gender_identity_pangender = 'default.options.gender_identity.pangender'
+  static readonly gender_identity_trans = 'default.options.gender_identity.trans'
+  static readonly gender_identity_trans_ = 'default.options.gender_identity.trans-'
+  static readonly gender_identity_trans_female = 'default.options.gender_identity.trans_female'
+  static readonly gender_identity_trans__female = 'default.options.gender_identity.trans-_female'
+  static readonly gender_identity_trans_male = 'default.options.gender_identity.trans_male'
+  static readonly gender_identity_trans__male = 'default.options.gender_identity.trans-_male'
+  static readonly gender_identity_trans_man = 'default.options.gender_identity.trans_man'
+  static readonly gender_identity_trans__man = 'default.options.gender_identity.trans-_man'
+  static readonly gender_identity_trans_person = 'default.options.gender_identity.trans_person'
+  static readonly gender_identity_trans__person = 'default.options.gender_identity.trans-_person'
+  static readonly gender_identity_trans_woman = 'default.options.gender_identity.trans_woman'
+  static readonly gender_identity_trans__woman = 'default.options.gender_identity.trans-_woman'
+  static readonly gender_identity_transfeminine = 'default.options.gender_identity.transfeminine'
+  static readonly gender_identity_transgender = 'default.options.gender_identity.transgender'
+  static readonly gender_identity_transgender_female = 'default.options.gender_identity.transgender_female'
+  static readonly gender_identity_transgender_male = 'default.options.gender_identity.transgender_male'
+  static readonly gender_identity_transgender_man = 'default.options.gender_identity.transgender_man'
+  static readonly gender_identity_transgender_person = 'default.options.gender_identity.transgender_person'
+  static readonly gender_identity_transgender_woman = 'default.options.gender_identity.transgender_woman'
+  static readonly gender_identity_transmasculine = 'default.options.gender_identity.transmasculine'
+  static readonly gender_identity_transsexual = 'default.options.gender_identity.transsexual'
+  static readonly gender_identity_transsexual_female = 'default.options.gender_identity.transsexual_female'
+  static readonly gender_identity_transsexual_male = 'default.options.gender_identity.transsexual_male'
+  static readonly gender_identity_transsexual_man = 'default.options.gender_identity.transsexual_man'
+  static readonly gender_identity_transsexual_person = 'default.options.gender_identity.transsexual_person'
+  static readonly gender_identity_transsexual_woman = 'default.options.gender_identity.transsexual_woman'
+  static readonly gender_identity_two_spirit = 'default.options.gender_identity.two-spirit'
 
   static readonly country = 'default.options.country'
+
+  static readonly pronoun = 'default.options.pronoun'
+  static readonly pronoun_she = 'default.options.pronoun.she'
+  static readonly pronoun_he = 'default.options.pronoun.he'
+  static readonly pronoun_they = 'default.options.pronoun.they'
+  static readonly pronoun_name = 'default.options.pronoun.name'
+  static readonly pronoun_ze = 'default.options.pronoun.ze'
 
   static readonly auto_languages = ['en', 'de', 'fr', 'es', 'pt']
 
@@ -280,5 +344,70 @@ export class OptionMap extends Map<string, TextMessage> {
         MessageCollection.Global.setTranslations(OptionMap.country + '.' + code, t)
       }
     })
+
+    MessageCollection.Global.setTranslations(OptionMap.gender_diverse, [new Translation('en', 'Diverse'), new Translation('de', 'Divers')])
+
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_agender, [new Translation('en', 'Agender'), new Translation('de', 'weder noch')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_androgyne, [new Translation('en', 'Androgyne'), new Translation('de', 'androgyn')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_androgynous, [new Translation('en', 'Androgynous'), new Translation('de', 'androgyner Mensch')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_bigender, [new Translation('en', 'Bigender'), new Translation('de', 'Bigender')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_cis, [new Translation('en', 'Cis'), new Translation('de', 'Cis')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_cisgender, [new Translation('en', 'Cisgender'), new Translation('de', 'Cisgender')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_cis_female, [new Translation('en', 'Cis Female'), new Translation('de', 'Cis Frau')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_cis_male, [new Translation('en', 'Cis Male'), new Translation('de', 'Cis Mann')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_cis_man, [new Translation('en', 'Cis Man'), new Translation('de', 'Cis Mensch')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_cis_woman, [new Translation('en', 'Cis Woman'), new Translation('de', 'Cis Woman')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_cisgender_female, [new Translation('en', 'Cisgender Female'), new Translation('de', 'Cisgender Frau')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_cisgender_male, [new Translation('en', 'Cisgender Male'), new Translation('de', 'Cisgender Mann')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_cisgender_man, [new Translation('en', 'Cisgender Man'), new Translation('de', 'Cisgender Mensch')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_cisgender_woman, [new Translation('en', 'Cisgender Woman'), new Translation('de', 'Cisgender Frau')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_female_to_male, [new Translation('en', 'Female to Male'), new Translation('de', 'Frau zu Mann')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_ftm, [new Translation('en', 'Ftm'), new Translation('de', 'FzM')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_gender_fluid, [new Translation('en', 'Gender Fluid'), new Translation('de', 'Gender Fluid')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_gender_nonconforming, [new Translation('en', 'Gender Nonconforming'), new Translation('de', 'Gender Nonconforming')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_gender_questioning, [new Translation('en', 'Gender Questioning'), new Translation('de', 'Gender Questioning')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_gender_variant, [new Translation('en', 'Gender Variant'), new Translation('de', 'Gender Variant')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_genderqueer, [new Translation('en', 'Genderqueer'), new Translation('de', 'Genderqueer')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_intersex, [new Translation('en', 'Intersex'), new Translation('de', 'Intersex')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_male_to_female, [new Translation('en', 'Male to Female'), new Translation('de', 'Mann zu Frau')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_mtf, [new Translation('en', 'Mtf'), new Translation('de', 'MzF')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_neither, [new Translation('en', 'Neither'), new Translation('de', 'Neither')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_neutrois, [new Translation('en', 'Neutrois'), new Translation('de', 'Neutrois')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_non_binary, [new Translation('en', 'Non-binary'), new Translation('de', 'Non-binary')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_other, [new Translation('en', 'Other'), new Translation('de', 'Andere')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_pangender, [new Translation('en', 'Pangender'), new Translation('de', 'Pangender')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_trans, [new Translation('en', 'Trans'), new Translation('de', 'Trans')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_trans_, [new Translation('en', 'Trans*'), new Translation('de', 'Trans*')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_trans_female, [new Translation('en', 'Trans Female'), new Translation('de', 'Trans Female')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_trans__female, [new Translation('en', 'Trans* Female'), new Translation('de', 'Trans* Female')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_trans_male, [new Translation('en', 'Trans Male'), new Translation('de', 'Trans Male')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_trans__male, [new Translation('en', 'Trans* Male'), new Translation('de', 'Trans* Male')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_trans_man, [new Translation('en', 'Trans Man'), new Translation('de', 'Trans Mensch')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_trans__man, [new Translation('en', 'Trans* Man'), new Translation('de', 'Trans* Mensch')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_trans_person, [new Translation('en', 'Trans Person'), new Translation('de', 'Trans Person')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_trans__person, [new Translation('en', 'Trans* Person'), new Translation('de', 'Trans* Person')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_trans_woman, [new Translation('en', 'Trans Woman'), new Translation('de', 'Trans Frau')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_trans__woman, [new Translation('en', 'Trans* Woman'), new Translation('de', 'Trans* Frau')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_transfeminine, [new Translation('en', 'Transfeminine'), new Translation('de', 'Transfeminine')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_transgender, [new Translation('en', 'Transgender'), new Translation('de', 'Transgender')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_transgender_female, [new Translation('en', 'Transgender Female'), new Translation('de', 'Transgender Frau')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_transgender_male, [new Translation('en', 'Transgender Male'), new Translation('de', 'Transgender Mann')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_transgender_man, [new Translation('en', 'Transgender Man'), new Translation('de', 'Transgender Mensch')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_transgender_person, [new Translation('en', 'Transgender Person'), new Translation('de', 'Transgender Person')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_transgender_woman, [new Translation('en', 'Transgender Woman'), new Translation('de', 'Transgender Frau')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_transmasculine, [new Translation('en', 'Transmasculine'), new Translation('de', 'Transmasculine')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_transsexual, [new Translation('en', 'Transsexual'), new Translation('de', 'Transsexual')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_transsexual_female, [new Translation('en', 'Transsexual Female'), new Translation('de', 'Transsexual Frau')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_transsexual_male, [new Translation('en', 'Transsexual Male'), new Translation('de', 'Transsexual Mann')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_transsexual_man, [new Translation('en', 'Transsexual Man'), new Translation('de', 'Transsexual Mensch')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_transsexual_person, [new Translation('en', 'Transsexual Person'), new Translation('de', 'Transsexual Person')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_transsexual_woman, [new Translation('en', 'Transsexual Woman'), new Translation('de', 'Transsexual Woman')])
+    MessageCollection.Global.setTranslations(OptionMap.gender_identity_two_spirit, [new Translation('en', 'Two-Spirit'), new Translation('de', 'Two-Spirit')])
   }
 }
+
+MessageCollection.Global.setTranslations(OptionMap.pronoun_she, [new Translation('en', 'She/Her'), new Translation('de', 'Sie/Ihr')])
+MessageCollection.Global.setTranslations(OptionMap.pronoun_he, [new Translation('en', 'He/His'), new Translation('de', 'Er/Sein')])
+MessageCollection.Global.setTranslations(OptionMap.pronoun_they, [new Translation('en', 'They/Them'), new Translation('de', 'They/Them')])
+MessageCollection.Global.setTranslations(OptionMap.pronoun_name, [new Translation('en', 'Name'), new Translation('de', 'Vorname')])
+MessageCollection.Global.setTranslations(OptionMap.pronoun_ze, [new Translation('en', 'Ze/Zee'), new Translation('de', 'Ze/Zee')])

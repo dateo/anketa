@@ -34,6 +34,10 @@ export function readTextMessage (o: any, path: string): TextMessage {
   if (typeof o === 'string') {
     return o
   }
+  if (!o) {
+    throw new Error('Can not read text message from undefined')
+  }
+
   if (Array.isArray(o)) {
     const t = new Array<Translation>()
     o.forEach((trans: Translation) => {

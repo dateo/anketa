@@ -65,11 +65,9 @@ export class Evaluator<T extends EvaluatorValue> implements Serializable {
 export class PropertyEvaluator<T extends EvaluatorValue> extends Evaluator<T> {
   constructor (formula: string, object: any, propertyName: string) {
     const getter = (): T => {
-      console.log('GETTER', object, propertyName)
       return Object.prototype.hasOwnProperty.call(object, propertyName) as T
     }
     const setter = (newVal: T): void => {
-      console.log('SETTER', object, propertyName, newVal)
       object[propertyName] = newVal
     }
     super(formula, getter, setter)
