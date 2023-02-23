@@ -18,6 +18,9 @@ export enum QuestionType {
   Rank,
   Matrix,
   Suggestions,
+  Date,
+  Time,
+  DateTime,
 }
 
 export enum ValidatorType {
@@ -25,6 +28,9 @@ export enum ValidatorType {
   Numeric,
   Scale,
   Options,
+  Date,
+  Time,
+  DateTime,
 }
 
 export enum TextValidatorType {

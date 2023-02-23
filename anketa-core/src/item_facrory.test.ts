@@ -78,6 +78,6 @@ describe('testing ItemFactory ', () => {
     expect(ser2).toEqual(ser)
     // should be same as source
     expect(group).toMatchObject<Group>(read as Group)
-    expect(read).toMatchObject<Group>(group as Group)
+    expect(read).toMatchObject<Group>(group)
   })
 })

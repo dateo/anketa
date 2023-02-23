@@ -146,6 +146,11 @@ export abstract class Question extends Item {
     this._validator = validator
   }
 
+  public getValidator<T extends Validator> (): T | undefined {
+    const result = this._validator ?? Question.DEFAULT_VALIDATOR
+    return result as T
+  }
+
   public validate (ctx: ExecutionContext): ValidationContext {
     if (this.validator === undefined) {
       return new ValidationContext(this.fact)

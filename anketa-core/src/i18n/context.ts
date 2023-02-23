@@ -1,14 +1,29 @@
+import moment, { type Moment } from 'moment'
 import { type FactValue } from '../base/fact'
 import { DEFAULT_LANGUAGE, GlobalMessages, Message, type TextMessage, Translation, type Value } from './'
 
+// see https://github.com/moment/moment/tree/develop/locale
+import 'moment/locale/fr'
+import 'moment/locale/de'
+import 'moment/locale/pt'
+import 'moment/locale/es'
+import 'moment/locale/pl'
+import 'moment/locale/ru'
+import 'moment/locale/nl'
+
+import 'moment/locale/en-gb'
+import 'moment/locale/de-ch'
+import 'moment/locale/de-at'
+
 export class I18nContext implements Map<string, Value> {
-  locale: Intl.Locale
-  numberFormat: Intl.NumberFormat
+  _locale!: Intl.Locale
+  numberFormat!: Intl.NumberFormat
   numberGroupSeparator: string = ','
   numberGroupSeparatorRe: RegExp = /,/g
   numberFractionSeparator: string = '.'
   numberFractionSeparatorRe: RegExp = /\./g
   listSeparator: string = ','
+  dateFormat!: moment.Locale
 
   view: any = {}
   size: number = 0
@@ -23,6 +38,10 @@ export class I18nContext implements Map<string, Value> {
       locale = new Intl.Locale(locale)
     }
     this.locale = locale
+  }
+
+  set locale (locale: Intl.Locale) {
+    this._locale = locale
     this.numberFormat = new Intl.NumberFormat(locale.baseName)
     const parts = this.numberFormat.formatToParts(10000.12)
     parts.forEach((part: Intl.NumberFormatPart) => {
@@ -42,6 +61,12 @@ export class I18nContext implements Map<string, Value> {
         this.listSeparator = ';'
       }
     }
+    this.dateFormat = moment.localeData([this.locale.baseName, this.language] as string[])
+    console.log('this.dateFormat', this.dateFormat)
+  }
+
+  get locale (): Intl.Locale {
+    return this._locale
   }
 
   private sepRegex (val: string): RegExp {
@@ -76,6 +101,10 @@ export class I18nContext implements Map<string, Value> {
         return (Math.trunc(t).toLocaleString(this.locale.baseName))
       }
       return (t.toLocaleString(this.locale.baseName))
+    }
+
+    if (t instanceof Date) {
+      return moment(t).format(this.dateFormat.longDateFormat('L'))
     }
 
     if (t instanceof Message) {
@@ -185,6 +214,14 @@ export class I18nContext implements Map<string, Value> {
     return parseFloat(val)
   }
 
+  parseDate (val: string): Date {
+    return this.parseMoment(val).toDate()
+  }
+
+  parseMoment (val: string): Moment {
+    return moment(val, 'L', this.locale.baseName)
+  }
+
   setNumber (key: string, value: number | bigint): this {
     if (!Object.prototype.hasOwnProperty.call(this.view, key)) {
       this.size++
@@ -216,7 +253,8 @@ export class I18nContext implements Map<string, Value> {
   }
 
   get language (): string {
-    return typeof (this.locale.language) === 'string' ? this.locale.language : DEFAULT_LANGUAGE
+    const lng = typeof (this.locale.language) === 'string' ? this.locale.language : DEFAULT_LANGUAGE
+    return lng.split('-')[0].toLowerCase()
   }
 
   // see: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat

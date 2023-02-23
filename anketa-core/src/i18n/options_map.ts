@@ -72,6 +72,10 @@ export class OptionMap extends Map<string, TextMessage> {
 
   static readonly country = 'default.options.country'
 
+  // https://gist.github.com/zspine/2365808
+  // https://deutsch.lingolia.com/de/wortschatz/laender-nationalitaeten
+  static readonly nationality = 'default.options.nationality'
+
   static readonly pronoun = 'default.options.pronoun'
   static readonly pronoun_she = 'default.options.pronoun.she'
   static readonly pronoun_he = 'default.options.pronoun.he'

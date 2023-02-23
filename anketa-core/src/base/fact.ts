@@ -1,3 +1,4 @@
+import moment, { type Moment } from 'moment'
 import { type I18nContext } from '../i18n'
 import { Evaluator, type EvaluatorValue } from './evaluator'
 import { type Serializable } from './serializable'
@@ -19,7 +20,17 @@ export class Fact implements Serializable {
 
   public read (o: any): this {
     if (Object.prototype.hasOwnProperty.call(o, 'value') && (o.fact !== undefined)) {
-      this.raw = o.fact
+      if (typeof o.fact === 'string') {
+        const asDate = moment(o.fact)
+        if (asDate.isValid()) {
+          this.raw = asDate.toDate()
+        } else {
+          this.raw = o.fact
+        }
+      } else {
+        this.raw = o.fact
+      }
+
       this.timestamp = Date.now()
     }
     if (Object.prototype.hasOwnProperty.call(o, 'timestamp') && (o.timestamp !== undefined)) {
@@ -31,6 +42,10 @@ export class Fact implements Serializable {
   public save (): any {
     if (this.raw === undefined) {
       return
+    }
+    let val = this.raw
+    if (val instanceof Date) {
+      val = '' + val.toISOString()
     }
     return {
       value: this.raw,
@@ -48,7 +63,19 @@ export class Fact implements Serializable {
     if (this.raw instanceof Evaluator) {
       this.raw.toString()
     }
+    // eslint-disable-next-line @typescript-eslint/no-base-to-string
     return this.raw.toString()
+  }
+
+  public getDateValue (i18nContext: I18nContext): Date {
+    return i18nContext.parseDate(this.render(i18nContext))
+  }
+
+  public getMomentValue (i18nContext: I18nContext): Moment {
+    if (this.raw instanceof Date) {
+      return moment(this.raw)
+    }
+    return i18nContext.parseMoment(this.render(i18nContext))
   }
 
   public getFloatValue (i18nContext: I18nContext): number {

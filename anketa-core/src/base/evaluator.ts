@@ -1,7 +1,7 @@
 import { type Serializable } from './serializable'
 import { parse, evaluate } from '../runtime/parser'
 
-export type EvaluatorValue = boolean | string | number | undefined
+export type EvaluatorValue = boolean | string | number | Date | undefined
 
 export type getter<T> = () => T
 export type setter<T> = (newVal: T) => void
