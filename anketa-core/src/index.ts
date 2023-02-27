@@ -10,7 +10,7 @@ export { MessageCollection, Translation, Message, I18nContext, validText, saveTe
 export type { TextMessage, Value, Translations, Options } from './i18n/'
 
 export { Item } from './item'
-export { Group } from './group'
+export { Group, Page, Row, Matrix } from './group'
 export { Catalog } from './catalog'
 export { Question } from './question'
 export { OpenQuestion } from './open_question'

@@ -1,4 +1,4 @@
-import { Catalog, OpenQuestion, SuggestionsQuestion, type Question, type Item, QuestionType, Group, ItemType, NumericQuestion, OptionsQuestion, ScaleQuestion, DateQuestion } from './'
+import { Catalog, OpenQuestion, SuggestionsQuestion, type Question, type Item, QuestionType, Group, ItemType, NumericQuestion, OptionsQuestion, ScaleQuestion, DateQuestion, Row, Page } from './'
 
 export function questionFromAny (src: any): Question {
   if (!Object.prototype.hasOwnProperty.call(src, 'questionType')) {
@@ -66,6 +66,15 @@ export function itemFromAny (src: any): Item {
       const grp = new Group('t_m_p', 'import')
       return grp.read(src)
     }
+    case ItemType.Row: {
+      const grp = new Row('t_m_p', 'import')
+      return grp.read(src)
+    }
+    case ItemType.Page: {
+      const grp = new Page('t_m_p', 'import')
+      return grp.read(src)
+    }
+
     case ItemType.Question: {
       return questionFromAny(src)
     }

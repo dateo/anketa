@@ -1,5 +1,8 @@
-import { MessageCollection, I18nContext, Catalog, itemFromAny, type Options, type OptionMap, type Hierarchical, Evaluator, Question } from '..'
-import { parse, evaluate } from './parser'
+import { MessageCollection, I18nContext, Catalog, itemFromAny, type Options, type OptionMap, type Hierarchical, Evaluator, Question, type EvaluatorValue } from '..'
+import { VM, VMScript } from 'vm2'
+import { parseScript } from 'esprima'
+import type * as ESTree from 'estree'
+import * as ESTraverse from 'estraverse'
 
 export class ExecutionContext {
   i18nContext: I18nContext
@@ -7,6 +10,10 @@ export class ExecutionContext {
   readonly messages: MessageCollection
   cacheToken: number = 0
   evaluationId: number = 0
+  readonly vm: VM
+  readonly sandbox: any = {
+    $catalog: {} as any
+  }
 
   // hold what every you additionaly need here
   custom: any
@@ -27,6 +34,12 @@ export class ExecutionContext {
     }
     const ser = catalog.save()
     this.catalog = itemFromAny(ser) as Catalog
+    // see: https://github.com/patriksimek/vm2#nodevm
+    this.vm = new VM({
+      timeout: 1000,
+      allowAsync: false,
+      sandbox: this.sandbox
+    })
     this.evaluate()
   }
 
@@ -38,19 +51,62 @@ export class ExecutionContext {
     return this.cacheToken++
   }
 
+  private deepen (obj: any): any {
+    const result = this.sandbox
+
+    // For each object path (property key) in the object
+    for (const objectPath in obj) {
+      // Split path into component parts
+      const parts = objectPath.split('.')
+
+      // Create sub-objects along path as needed
+      let target = result
+      while (parts.length > 1) {
+        const part = parts.shift()
+        if (typeof part === 'string') {
+          target = target[part] = target[part] || {}
+        }
+      }
+
+      // Set value at end of path
+      target[parts[0]] = obj[objectPath]
+    }
+
+    return result
+  }
+
+  private parseScript (formula: string): ESTree.Program {
+    const parseOptions = {
+      jsx: false,
+      range: false,
+      loc: false,
+      tolerant: true,
+      tokens: false,
+      comment: true
+    }
+    const ast = parseScript(formula, parseOptions, function (node, metadata) {
+      console.log(node.type, node, metadata)
+    })
+    return ast
+  }
+
   public evaluate (): void {
     const items = this.catalog.children.getFlatMap()
     const toResolveAst = {} as any
+    const toResolveFormulas = {} as any
     const toResolveEvaluators = {} as any
     const resolved = {} as any
     items.forEach((item: Hierarchical) => {
       const id = item.path.substring(this.catalog.id.length + 1)
 
       if (item instanceof Question) {
-        if (item.fact instanceof Evaluator) {
-          const ast = parse(item.fact.formula)
+        if (item.fact.raw && (item.fact.raw instanceof Evaluator)) {
+          const e = item.fact.raw as Evaluator<EvaluatorValue>
+          console.log(e.formula)
+          const ast = this.parseScript(e.formula)
           // const result = evaluate(ast, {})
           toResolveAst[id] = ast
+          toResolveFormulas[id] = e.formula
           toResolveEvaluators[id] = item.fact
           resolved[id + '.value'] = undefined
           resolved[id + '.old'] = item.fact.raw
@@ -64,7 +120,7 @@ export class ExecutionContext {
           continue
         }
         if (value instanceof Evaluator) {
-          const ast = parse(value.formula)
+          const ast = this.parseScript(value.formula)
           toResolveEvaluators[id + '.' + key] = value
           toResolveAst[id + '.' + key] = ast
         }
@@ -72,43 +128,64 @@ export class ExecutionContext {
       // iterate attibutes...
     })
 
-    function getOpenResolves (ast: parse.Expression, target?: string[]): string[] | undefined {
-      let children: parse.Expression[] | undefined
+    function getOpenResolves (ast: ESTree.Node, target?: string[]): string[] | undefined {
+      const visitor: ESTraverse.Visitor = {
+        enter: function (node: ESTree.Node, parent: ESTree.Node | null) {
+          console.log('enter', node)
+          // if (node.type === 'FunctionExpression' || node.type === 'FunctionDeclaration') { return ESTraverse.VisitorOption.Skip }
+        },
+        leave: function (node: ESTree.Node, parent: ESTree.Node | null) {
+          console.log('leave', node)
+          // if (node.type === 'VariableDeclarator') { console.log(node.id) }
+        },
+        fallback: function (this: ESTraverse.Controller, node: ESTree.Node): string[] {
+          console.log('fallback', node)
+          return []
+        },
+        keys: {}
+      }
+      ESTraverse.traverse(ast, visitor)
+      console.log(visitor)
 
+      /**
+      let children: ESTree.Expression[] | undefined
       switch (ast.type) {
         case 'ArrayExpression': {
-          children = ast.elements as parse.Expression[]
+          children = ast.elements as ESTree.Expression[]
           break
         }
+        /*
         case 'Compound': {
-          children = ast.body as parse.Expression[]
+          children = ast.body as ESTree.Expression[]
           break
         }
+        * /
+
         case 'BinaryExpression': {
-          children = [ast.left, ast.right] as parse.Expression[]
+          children = [ast.left, ast.right] as ESTree.Expression[]
           break
         }
         case 'CallExpression': {
-          children = ast.arguments as parse.Expression[]
+          children = ast.arguments as ESTree.Expression[]
           break
         }
         case 'ConditionalExpression': {
-          children = [ast.test, ast.consequent, ast.alternate] as parse.Expression[]
+          children = [ast.test, ast.consequent, ast.alternate] as ESTree.Expression[]
           break
         }
         case 'MemberExpression': {
-          children = [ast.object, ast.property] as parse.Expression[]
+          children = [ast.object, ast.property] as ESTree.Expression[]
           break
         }
         case 'UnaryExpression': {
-          children = [ast.argument] as parse.Expression[]
+          children = [ast.argument] as ESTree.Expression[]
           break
         }
         case 'Identifier': {
           if (target === undefined) {
             target = new Array<string>()
           }
-          target.push(ast.name as string)
+          target.push(ast.name)
           break
         }
       }
@@ -118,6 +195,7 @@ export class ExecutionContext {
           target = getOpenResolves(child, target)
         })
       }
+      */
       return target
     }
 
@@ -125,7 +203,7 @@ export class ExecutionContext {
     do {
       nResolved = 0
       for (const k in toResolveAst) {
-        const openResolves = getOpenResolves(toResolveAst[k] as parse.Expression)
+        const openResolves = getOpenResolves(toResolveAst[k].body as ESTree.Expression)
         if ((openResolves) && (openResolves.length > 0)) {
           for (let i = openResolves.length - 1; i > -1; i--) {
             const r = openResolves[i]
@@ -135,7 +213,13 @@ export class ExecutionContext {
           }
         }
         if ((!openResolves) || (openResolves.length === 0)) {
-          resolved[k] = evaluate(toResolveAst[k], resolved)
+          const deepened = this.deepen(resolved)
+          for (const k in deepened) {
+            this.vm.setGlobal(k, deepened[k])
+          }
+          const script = new VMScript(toResolveFormulas[k] as string)
+          const result = this.vm.run(script)
+          resolved[k] = result
           if (toResolveEvaluators[k] instanceof Evaluator) {
             toResolveEvaluators[k].setter(resolved[k])
           }

@@ -62,7 +62,6 @@ export class I18nContext implements Map<string, Value> {
       }
     }
     this.dateFormat = moment.localeData([this.locale.baseName, this.language] as string[])
-    console.log('this.dateFormat', this.dateFormat)
   }
 
   get locale (): Intl.Locale {

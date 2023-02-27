@@ -132,7 +132,7 @@ export abstract class Question extends Item {
         result.readonly = this.readonly
       }
     }
-    if (this._fact) {
+    if (this._fact?.raw) {
       result.fact = this._fact.save()
     }
     return result
@@ -168,5 +168,6 @@ export abstract class Question extends Item {
 
   public setFactValue (val?: FactValue): void {
     this._fact = new Fact(val)
+    console.log(this.id, this._fact)
   }
 }

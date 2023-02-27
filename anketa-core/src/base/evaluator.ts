@@ -1,16 +1,16 @@
 import { type Serializable } from './serializable'
-import { parse, evaluate } from '../runtime/parser'
+import { type Fact } from './fact'
 
 export type EvaluatorValue = boolean | string | number | Date | undefined
 
-export type getter<T> = () => T
-export type setter<T> = (newVal: T) => void
+export type getter<T extends EvaluatorValue> = () => T
+export type setter<T extends EvaluatorValue> = (newVal: T) => void
 
 export class Evaluator<T extends EvaluatorValue> implements Serializable {
   // https://github.com/EricSmekens/jsep
   private _formula: string
-
-  _result: number | boolean | string | undefined
+  readonly isEvaluator: boolean = true
+  _result: EvaluatorValue
   _previousResult?: T
   readonly getter: getter<T>
   readonly setter: setter<T>
@@ -23,6 +23,26 @@ export class Evaluator<T extends EvaluatorValue> implements Serializable {
     this.getter = getter
     this.setter = setter
     this._formula = formula
+  }
+
+  isEvaluatorValue (val: any): boolean {
+    if (val === undefined) {
+      return true
+    }
+    if ((typeof val in ['number', 'boolean', 'string']) || (val instanceof Date)) {
+      return true
+    }
+    return false
+  }
+
+  asEvaluatorValue (val: any): EvaluatorValue {
+    if (val === undefined) {
+      return true
+    }
+    if ((typeof val in ['number', 'boolean', 'string']) || (val instanceof Date)) {
+      return val
+    }
+    return undefined
   }
 
   public get formula (): string {
@@ -43,22 +63,19 @@ export class Evaluator<T extends EvaluatorValue> implements Serializable {
     return '`' + this.formula + '`'
   }
 
-  public evaluate (context?: any): T {
-    const ast = parse(this.formula)
-    const result = evaluate(ast, context ?? {}) as T
-    this.setter(result)
-    return result
-  }
-
   public toString (): string {
     if (this._result === undefined) {
-      return this.formula
+      return this.formula || ''
     }
-    switch (typeof (this._result)) {
+    switch (typeof this._result) {
       case 'string': return this._result
       case 'boolean': return this._result ? 'true' : 'false'
       case 'number': return this._result.toString()
     }
+    if (this._result instanceof Date) {
+      return this._result.toISOString()
+    }
+    return this.formula || ''
   }
 }
 
@@ -69,6 +86,23 @@ export class PropertyEvaluator<T extends EvaluatorValue> extends Evaluator<T> {
     }
     const setter = (newVal: T): void => {
       object[propertyName] = newVal
+    }
+    super(formula, getter, setter)
+  }
+}
+
+export class FactEvaluator<T extends EvaluatorValue> extends Evaluator<T> {
+  constructor (formula: string, fact: Fact) {
+    const getter = (): T => {
+      if (this.isEvaluatorValue(fact.raw)) {
+        return this.asEvaluatorValue(fact.raw) as T
+      }
+      throw new Error('Evaluator holds incompatible type')
+    }
+    const setter = (newVal: T): void => {
+      if (this.isEvaluatorValue(newVal)) {
+        fact.raw = this.asEvaluatorValue(newVal)
+      }
     }
     super(formula, getter, setter)
   }

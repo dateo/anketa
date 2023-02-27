@@ -1,12 +1,12 @@
 import moment, { type Moment } from 'moment'
 import { type I18nContext } from '../i18n'
-import { Evaluator, type EvaluatorValue } from './evaluator'
+import { Evaluator, FactEvaluator, type EvaluatorValue } from './evaluator'
 import { type Serializable } from './serializable'
 
 export type FactValue = EvaluatorValue | string[] | Evaluator<EvaluatorValue> | undefined
 
 export class Fact implements Serializable {
-  raw: FactValue
+  raw: EvaluatorValue | FactValue
   timestamp: number
 
   constructor (val?: FactValue) {
@@ -19,19 +19,24 @@ export class Fact implements Serializable {
   }
 
   public read (o: any): this {
-    if (Object.prototype.hasOwnProperty.call(o, 'value') && (o.fact !== undefined)) {
-      if (typeof o.fact === 'string') {
-        const asDate = moment(o.fact)
-        if (asDate.isValid()) {
-          this.raw = asDate.toDate()
+    if (Object.prototype.hasOwnProperty.call(o, 'value')) {
+      if (typeof o.value === 'string') {
+        if ((o.value.length > 1) && (o.value[0] === '`') && (o.value[o.value.length - 1] === '`')) {
+          this.raw = new FactEvaluator(o.value.substring(1, o.value.length - 1), o.value)
         } else {
-          this.raw = o.fact
+          const asDate = moment(o.fact)
+          if (asDate.isValid()) {
+            this.raw = asDate.toDate()
+            this.timestamp = Date.now()
+          } else {
+            this.raw = o.fact
+            this.timestamp = Date.now()
+          }
         }
       } else {
-        this.raw = o.fact
+        this.raw = o.value
+        this.timestamp = Date.now()
       }
-
-      this.timestamp = Date.now()
     }
     if (Object.prototype.hasOwnProperty.call(o, 'timestamp') && (o.timestamp !== undefined)) {
       this.timestamp = o.timestamp
@@ -41,14 +46,17 @@ export class Fact implements Serializable {
 
   public save (): any {
     if (this.raw === undefined) {
-      return
+      return null
     }
     let val = this.raw
     if (val instanceof Date) {
       val = '' + val.toISOString()
     }
+    if (val instanceof Evaluator) {
+      val = '`' + val.formula + '`'
+    }
     return {
-      value: this.raw,
+      value: val,
       timestamp: this.timestamp
     }
   }

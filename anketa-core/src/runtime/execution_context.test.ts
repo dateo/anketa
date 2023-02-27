@@ -1,5 +1,5 @@
 /* eslint-disable */
-import { Catalog, Evaluator, ExecutionContext } from '..'
+import { Catalog, ExecutionContext } from '..'
 
 describe('testing Rendering ', () => {
   test('evaluation', () => {

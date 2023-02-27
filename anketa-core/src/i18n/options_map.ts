@@ -7,11 +7,11 @@ export enum OptionsType {
 }
 
 export class OptionMap extends Map<string, TextMessage> {
-  static readonly gender = 'default.options.gender'
+  static readonly sex = 'default.options.gender'
   static readonly empty = 'default.options.empty'
-  static readonly gender_female = 'default.options.gender.female'
-  static readonly gender_male = 'default.options.gender.male'
-  static readonly gender_diverse = 'default.options.gender.diverse'
+  static readonly sex_female = 'default.options.gender.female'
+  static readonly sex_male = 'default.options.gender.male'
+  static readonly sex_diverse = 'default.options.gender.diverse'
   static readonly gender_identity = 'default.options.gender_identity'
   static readonly gender_identity_agender = 'default.options.gender_identity.agender'
   static readonly gender_identity_androgyne = 'default.options.gender_identity.androgyne'
@@ -332,9 +332,9 @@ export class OptionMap extends Map<string, TextMessage> {
   static {
     MessageCollection.Global.setTranslations(OptionMap.empty + '.undefined', [new Translation('en', 'Undefined'), new Translation('de', 'Undefiniert')])
 
-    MessageCollection.Global.setTranslations(OptionMap.gender_female, [new Translation('en', 'Female'), new Translation('de', 'Weiblich')])
-    MessageCollection.Global.setTranslations(OptionMap.gender_male, [new Translation('en', 'Male'), new Translation('de', 'Männlich')])
-    MessageCollection.Global.setTranslations(OptionMap.gender_diverse, [new Translation('en', 'Diverse'), new Translation('de', 'Divers')])
+    MessageCollection.Global.setTranslations(OptionMap.sex_female, [new Translation('en', 'Female'), new Translation('de', 'Weiblich')])
+    MessageCollection.Global.setTranslations(OptionMap.sex_male, [new Translation('en', 'Male'), new Translation('de', 'Männlich')])
+    MessageCollection.Global.setTranslations(OptionMap.sex_diverse, [new Translation('en', 'Diverse'), new Translation('de', 'Divers')])
     OptionMap.country_codes.forEach((code: string) => {
       const t = new Array<Translation>()
       OptionMap.auto_languages.forEach((lang: string) => {
@@ -349,7 +349,7 @@ export class OptionMap extends Map<string, TextMessage> {
       }
     })
 
-    MessageCollection.Global.setTranslations(OptionMap.gender_diverse, [new Translation('en', 'Diverse'), new Translation('de', 'Divers')])
+    MessageCollection.Global.setTranslations(OptionMap.sex_diverse, [new Translation('en', 'Diverse'), new Translation('de', 'Divers')])
 
     MessageCollection.Global.setTranslations(OptionMap.gender_identity_agender, [new Translation('en', 'Agender'), new Translation('de', 'weder noch')])
     MessageCollection.Global.setTranslations(OptionMap.gender_identity_androgyne, [new Translation('en', 'Androgyne'), new Translation('de', 'androgyn')])

@@ -1,8 +1,10 @@
 export enum ItemType {
   Catalog,
+  Page,
   Group,
+  Row,
+  Matrix,
   Question,
-  Choice,
 }
 
 // see: https://surveysparrow.com/blog/types-of-survey-questions/
@@ -16,7 +18,6 @@ export enum QuestionType {
   Likert,
   Rating,
   Rank,
-  Matrix,
   Suggestions,
   Date,
   Time,
