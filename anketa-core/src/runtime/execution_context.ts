@@ -129,24 +129,6 @@ export class ExecutionContext {
     })
 
     function getOpenResolves (ast: ESTree.Node, target?: string[]): string[] | undefined {
-      const visitor: ESTraverse.Visitor = {
-        enter: function (node: ESTree.Node, parent: ESTree.Node | null) {
-          console.log('enter', node)
-          // if (node.type === 'FunctionExpression' || node.type === 'FunctionDeclaration') { return ESTraverse.VisitorOption.Skip }
-        },
-        leave: function (node: ESTree.Node, parent: ESTree.Node | null) {
-          console.log('leave', node)
-          // if (node.type === 'VariableDeclarator') { console.log(node.id) }
-        },
-        fallback: function (this: ESTraverse.Controller, node: ESTree.Node): string[] {
-          console.log('fallback', node)
-          return []
-        },
-        keys: {}
-      }
-      ESTraverse.traverse(ast, visitor)
-      console.log(visitor)
-
       /**
       let children: ESTree.Expression[] | undefined
       switch (ast.type) {

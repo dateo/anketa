@@ -1,5 +1,8 @@
 import { type Serializable } from './serializable'
 import { type Fact } from './fact'
+import { parseScript } from 'esprima'
+import type * as ESTree from 'estree'
+import * as ESTraverse from 'estraverse'
 
 export type EvaluatorValue = boolean | string | number | Date | undefined
 
@@ -8,7 +11,8 @@ export type setter<T extends EvaluatorValue> = (newVal: T) => void
 
 export class Evaluator<T extends EvaluatorValue> implements Serializable {
   // https://github.com/EricSmekens/jsep
-  private _formula: string
+  private _formula!: string
+  private ast!: ESTree.Program
   readonly isEvaluator: boolean = true
   _result: EvaluatorValue
   _previousResult?: T
@@ -22,7 +26,7 @@ export class Evaluator<T extends EvaluatorValue> implements Serializable {
     }
     this.getter = getter
     this.setter = setter
-    this._formula = formula
+    this.formula = formula
   }
 
   isEvaluatorValue (val: any): boolean {
@@ -45,6 +49,55 @@ export class Evaluator<T extends EvaluatorValue> implements Serializable {
     return undefined
   }
 
+  private parseScript (formula: string): ESTree.Program {
+    const parseOptions = {
+      jsx: false,
+      range: false,
+      loc: false,
+      tolerant: true,
+      tokens: false,
+      comment: true
+    }
+    const ast = parseScript(formula, parseOptions, function (node, metadata) {
+      console.log(node.type, node, metadata)
+    })
+
+    const visitor: ESTraverse.Visitor = {
+      enter: function (node: ESTree.Node, parent: ESTree.Node | null) {
+        if (node.type === 'FunctionExpression') {
+          console.log('enter', node)
+          //  return ESTraverse.VisitorOption.Skip
+        }
+        if (node.type === 'MemberExpression') {
+          console.log('enter', node)
+          //  return ESTraverse.VisitorOption.Skip
+        }
+        if ((node.type === 'Property') || (node.type === 'Identifier')) {
+          console.log('enter', node)
+          //  return ESTraverse.VisitorOption.Skip
+        }
+      },
+      leave: function (node: ESTree.Node, parent: ESTree.Node | null) {
+        console.log('leave', node)
+        // if (node.type === 'VariableDeclarator') { console.log(node.id) }
+      },
+      fallback: function (this: ESTraverse.Controller, node: ESTree.Node): string[] {
+        console.log('fallback', node)
+        return []
+      },
+      keys: {}
+    }
+    ESTraverse.traverse(ast, visitor)
+    console.log(visitor)
+
+    return ast
+  }
+
+  public set formula (formula: string) {
+    this._formula = formula
+    this.ast = this.parseScript(formula)
+  }
+
   public get formula (): string {
     return this._formula
   }
@@ -55,7 +108,7 @@ export class Evaluator<T extends EvaluatorValue> implements Serializable {
     if ((o.length > 1) && (o[0] === '`') && (o[o.length - 1] === '`')) {
       o = o.substring(1, o.length - 1)
     }
-    this._formula = o.trim()
+    this.formula = o.trim()
     return this
   }
 
