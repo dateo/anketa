@@ -3,6 +3,7 @@ import { type Fact } from './fact'
 import { parseScript } from 'esprima'
 import type * as ESTree from 'estree'
 import * as ESTraverse from 'estraverse'
+import { VMScript } from 'vm2'
 
 export type EvaluatorValue = boolean | string | number | Date | undefined
 
@@ -13,9 +14,11 @@ export class Evaluator<T extends EvaluatorValue> implements Serializable {
   // https://github.com/EricSmekens/jsep
   private _formula!: string
   private ast!: ESTree.Program
+  dependencies!: string[]
   readonly isEvaluator: boolean = true
   _result: EvaluatorValue
   _previousResult?: T
+  script!: VMScript
   readonly getter: getter<T>
   readonly setter: setter<T>
 
@@ -58,44 +61,57 @@ export class Evaluator<T extends EvaluatorValue> implements Serializable {
       tokens: false,
       comment: true
     }
-    const ast = parseScript(formula, parseOptions, function (node, metadata) {
-      console.log(node.type, node, metadata)
-    })
+    const ast = parseScript(formula, parseOptions)
 
+    this.dependencies = []
+    let self = this
+    function getDependencyPath(identifier: ESTree.Identifier, parent: ESTree.BaseNode | null): string{
+      let result = identifier.name
+      if (parent && parent.type ==  'MemberExpression') {
+        if (((parent as ESTree.MemberExpression).property).type ==  'Identifier') {
+          result = ((parent as ESTree.MemberExpression).property as ESTree.Identifier).name + '.' + result
+        }
+      }
+      return result
+    }
+    let curIdentifier = [] as string[]
     const visitor: ESTraverse.Visitor = {
-      enter: function (node: ESTree.Node, parent: ESTree.Node | null) {
-        if (node.type === 'FunctionExpression') {
-          console.log('enter', node)
-          //  return ESTraverse.VisitorOption.Skip
+      enter: function (node: ESTree.BaseNode, parent: ESTree.BaseNode | null) {
+        // console.log('enter', node.type, parent?.type)
+      },
+      leave: function (node: ESTree.BaseNode, parent: ESTree.BaseNode | null) {
+        if (node.type === 'Identifier') {
+          if (parent?.type === 'MemberExpression' ) {
+            curIdentifier.push((node as ESTree.Identifier).name)
+          }
         }
-        if (node.type === 'MemberExpression') {
-          console.log('enter', node)
-          //  return ESTraverse.VisitorOption.Skip
-        }
-        if ((node.type === 'Property') || (node.type === 'Identifier')) {
-          console.log('enter', node)
-          //  return ESTraverse.VisitorOption.Skip
+        if (node.type.endsWith('Expression')) {
+          if (node.type === 'MemberExpression' && parent?.type === 'CallExpression') {
+            curIdentifier.pop()
+            self.dependencies.push(curIdentifier.join('.'))
+            curIdentifier = []
+          }
+          if (parent?.type !== 'MemberExpression') {
+            self.dependencies.push(curIdentifier.join('.'))
+            curIdentifier = []
+          }
+          // console.log('leave',curIdentifier, node.type, parent?.type)
         }
       },
-      leave: function (node: ESTree.Node, parent: ESTree.Node | null) {
-        console.log('leave', node)
-        // if (node.type === 'VariableDeclarator') { console.log(node.id) }
-      },
-      fallback: function (this: ESTraverse.Controller, node: ESTree.Node): string[] {
+      fallback: function (this: ESTraverse.Controller, node: ESTree.BaseNode): string[] {
         console.log('fallback', node)
         return []
       },
       keys: {}
     }
     ESTraverse.traverse(ast, visitor)
-    console.log(visitor)
-
     return ast
   }
 
   public set formula (formula: string) {
     this._formula = formula
     this.ast = this.parseScript(formula)
+    this.script = new VMScript(this.formula)
   }
 
   public get formula (): string {

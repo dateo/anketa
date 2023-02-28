@@ -75,24 +75,9 @@ export class ExecutionContext {
     return result
   }
 
-  private parseScript (formula: string): ESTree.Program {
-    const parseOptions = {
-      jsx: false,
-      range: false,
-      loc: false,
-      tolerant: true,
-      tokens: false,
-      comment: true
-    }
-    const ast = parseScript(formula, parseOptions, function (node, metadata) {
-      console.log(node.type, node, metadata)
-    })
-    return ast
-  }
-
+   
   public evaluate (): void {
     const items = this.catalog.children.getFlatMap()
-    const toResolveAst = {} as any
     const toResolveFormulas = {} as any
     const toResolveEvaluators = {} as any
     const resolved = {} as any
@@ -103,9 +88,6 @@ export class ExecutionContext {
         if (item.fact.raw && (item.fact.raw instanceof Evaluator)) {
           const e = item.fact.raw as Evaluator<EvaluatorValue>
           console.log(e.formula)
-          const ast = this.parseScript(e.formula)
-          // const result = evaluate(ast, {})
-          toResolveAst[id] = ast
           toResolveFormulas[id] = e.formula
           toResolveEvaluators[id] = item.fact
           resolved[id + '.value'] = undefined
@@ -120,68 +102,15 @@ export class ExecutionContext {
           continue
         }
         if (value instanceof Evaluator) {
-          const ast = this.parseScript(value.formula)
           toResolveEvaluators[id + '.' + key] = value
-          toResolveAst[id + '.' + key] = ast
         }
       }
-      // iterate attibutes...
+      // iterate attributes...
     })
-
-    function getOpenResolves (ast: ESTree.Node, target?: string[]): string[] | undefined {
-      /**
-      let children: ESTree.Expression[] | undefined
-      switch (ast.type) {
-        case 'ArrayExpression': {
-          children = ast.elements as ESTree.Expression[]
-          break
-        }
-        /*
-        case 'Compound': {
-          children = ast.body as ESTree.Expression[]
-          break
-        }
-        * /
-
-        case 'BinaryExpression': {
-          children = [ast.left, ast.right] as ESTree.Expression[]
-          break
-        }
-        case 'CallExpression': {
-          children = ast.arguments as ESTree.Expression[]
-          break
-        }
-        case 'ConditionalExpression': {
-          children = [ast.test, ast.consequent, ast.alternate] as ESTree.Expression[]
-          break
-        }
-        case 'MemberExpression': {
-          children = [ast.object, ast.property] as ESTree.Expression[]
-          break
-        }
-        case 'UnaryExpression': {
-          children = [ast.argument] as ESTree.Expression[]
-          break
-        }
-        case 'Identifier': {
-          if (target === undefined) {
-            target = new Array<string>()
-          }
-          target.push(ast.name)
-          break
-        }
-      }
-
-      if ((children) && (children.length > 0)) {
-        children.forEach(child => {
-          target = getOpenResolves(child, target)
-        })
-      }
-      */
-      return target
-    }
+ 
 
     let nResolved = 0
+    /**
     do {
       nResolved = 0
       for (const k in toResolveAst) {
@@ -211,7 +140,7 @@ export class ExecutionContext {
         }
       }
     } while ((toResolveAst.length > 0) && (nResolved > 0))
-
+ */
     // console.log('toResolve', toResolve)
     // console.log('resolved', resolved)
     this.evaluationId++
