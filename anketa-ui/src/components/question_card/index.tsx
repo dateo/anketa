@@ -1,8 +1,9 @@
 import React, { type ChangeEvent, useContext, useState, useEffect, useCallback } from 'react'
-import { EuiSelect, type EuiSelectOption, EuiFlexItem, EuiFormRow, EuiFieldText, EuiComboBox, EuiRadioGroup, type EuiRadioGroupOption, type EuiComboBoxOptionOption } from '@elastic/eui'
+import { EuiSelect, type EuiSelectOption, EuiFlexItem, EuiFormRow, EuiFieldText, EuiFieldNumber, EuiComboBox, EuiRadioGroup, type EuiRadioGroupOption, type EuiComboBoxOptionOption } from '@elastic/eui'
 import { AnketaContext, EvaluationContext } from '../context_provider'
-import { OpenQuestion, OptionsQuestion, SuggestionsQuestion, Severity, type TextMessage, type Question, ValidationContext, Fact, OptionsValidator } from 'anketa-core'
+import { OpenQuestion, OptionsQuestion, DateQuestion, NumericQuestion, SuggestionsQuestion, Severity, type TextMessage, type Question, ValidationContext, Fact, OptionsValidator, type NumericValidator, type EvaluatorValue } from 'anketa-core'
 import { SuggestionsQuestionEditor } from './suggestions_question_editor'
+import { DateQuestionEditor } from './date_question_editor'
 
 export interface QuestionCardProps {
   question: Question
@@ -31,7 +32,8 @@ export const QuestionCard = ({ question, language }: QuestionCardProps): JSX.Ele
     }
   }, [ctx.i18nContext, validationContext.diagnostics])
 
-  function setValue (val: string): void {
+  function setValue (val: EvaluatorValue): void {
+    console.debug(question.id, 'setValue', val)
     question.setFactValue(val)
     setValidationContext(question.validate(ctx))
     setInvalid(validationContext.diagnostics.hasProblems)
@@ -46,6 +48,22 @@ export const QuestionCard = ({ question, language }: QuestionCardProps): JSX.Ele
         name={question.path}
         placeholder={ctx.i18nContext.render(question.help)}
         isInvalid={invalid}
+        onChange={(e: ChangeEvent<HTMLInputElement>) => { setValue(e.target.value) }}/>
+    )
+  }
+
+  function getNumericQuestionEditor (question: OpenQuestion): JSX.Element {
+    const validator = question.getValidator<NumericValidator>()
+    const min = (validator?.min) ? question.getValidator<NumericValidator>()?.min : undefined
+    const max = (validator?.max) ? question.getValidator<NumericValidator>()?.max : undefined
+
+    return (
+      <EuiFieldNumber
+        name={question.path}
+        placeholder={ctx.i18nContext.render(question.help)}
+        isInvalid={invalid}
+        min={min}
+        max={max}
         onChange={(e: ChangeEvent<HTMLInputElement>) => { setValue(e.target.value) }}/>
     )
   }
@@ -130,7 +148,6 @@ export const QuestionCard = ({ question, language }: QuestionCardProps): JSX.Ele
         options={opts}
         selectedOptions={sel}
         onChange={(options: Array<EuiComboBoxOptionOption<string>>) => {
-          console.log(options)
           if ((options.length > 0) && (options[0].key !== undefined)) {
             setValue(options[0].key)
           } else {
@@ -146,11 +163,17 @@ export const QuestionCard = ({ question, language }: QuestionCardProps): JSX.Ele
     if (question instanceof OpenQuestion) {
       return getOpenQuestionEditor(question)
     }
+    if (question instanceof DateQuestion) {
+      return (<DateQuestionEditor question={question} setValue={setValue} invalid={invalid} language={language}></DateQuestionEditor>)
+    }
     if (question instanceof SuggestionsQuestion) {
       return (<SuggestionsQuestionEditor question={question} setValue={setValue} invalid={invalid} language={language}></SuggestionsQuestionEditor>)
     }
     if (question instanceof OptionsQuestion) {
       return getOptionsQuestionEditor(question)
+    }
+    if (question instanceof NumericQuestion) {
+      return getNumericQuestionEditor(question)
     }
     return (
       <pre>Unsupported Question Type</pre>
@@ -163,11 +186,12 @@ export const QuestionCard = ({ question, language }: QuestionCardProps): JSX.Ele
 
   useEffect(() => {
     setDisplayMode(question.visible ? 'block' : 'none')
-  }, [evalCtx.evaluationId, question.visible, displayMode])
+  }, [evalCtx.evaluationId, question.visible, question.id, displayMode])
 
   return (
     <EuiFlexItem key={question.path}
-      style={{ display: displayMode }}>
+      grow={false}
+      style={{ display: displayMode, minWidth: '200px' }}>
       <EuiFormRow
         label={ctx.i18nContext.render(question.title)}
         helpText={ctx.i18nContext.render(question.description)}

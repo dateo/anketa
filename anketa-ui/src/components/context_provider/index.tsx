@@ -1,8 +1,9 @@
-import React, { type ReactNode, createContext, useState } from 'react'
-import { EuiContext } from '@elastic/eui'
+import React, { type ReactNode, createContext, useState, useEffect } from 'react'
+import { EuiContext, EuiForm } from '@elastic/eui'
 import { ExecutionContext, I18nContext, Catalog, ItemType, type Hierarchical, Question } from 'anketa-core'
 import { Item } from 'anketa-core'
 import { GroupCard } from '../group_card'
+import { RowCard } from '../row_card'
 import { QuestionCard } from '../question_card'
 
 /**
@@ -27,7 +28,6 @@ export class AnketaEuiContext extends ExecutionContext {
 
   constructor (catalog: Catalog, locale: string) {
     super(catalog, new I18nContext(locale))
-
     this.locale = locale
   }
 
@@ -59,6 +59,9 @@ export class AnketaEuiContext extends ExecutionContext {
     const result = new Array<JSX.Element>()
     item.children.forEach((child: Hierarchical) => {
       if (child instanceof Item) {
+        if (child.type === ItemType.Row) {
+          result.push(<RowCard key={child.path} row={child}></RowCard>)
+        }
         if (child.type === ItemType.Group) {
           result.push(<GroupCard key={child.path} group={child}></GroupCard>)
         }
@@ -83,15 +86,27 @@ export const AnketaContextProvider = ({ catalog, locale, children }: AnketaConte
     }))
   }
 
-  const [ctx] = useState(new AnketaEuiContext(catalog, locale))
+  const [ctx, setCtx] = useState<AnketaEuiContext | undefined>()
   const [evaluationId, setEvaluationId] = useState({ evaluationId: 0, nextEvaluationId })
-  ctx.i18nContext.locale = new Intl.Locale(locale)
 
+  useEffect(() => {
+    if (!ctx) {
+      setCtx(new AnketaEuiContext(catalog, locale))
+    } else {
+      ctx.i18nContext.locale = new Intl.Locale(locale)
+    }
+  }, [ctx, catalog, locale])
+
+  if (!ctx) {
+    return (<div/>)
+  }
   return (
         <EuiContext i18n={ctx.i18n}>
           <EvaluationContext.Provider value={evaluationId}>
             <AnketaContext.Provider value={ctx}>
+            <EuiForm component="form">
               {children}
+            </EuiForm>
             </AnketaContext.Provider>
           </EvaluationContext.Provider>
         </EuiContext>

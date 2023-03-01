@@ -15,6 +15,19 @@ export abstract class Item extends HierarchyObject<Item> implements Serializable
     this.attributes = new Map<string, any>()
   }
 
+  public item<T extends Item> (key: string): T | undefined {
+    let parts = key.split('.')
+    if ((parts.length > 0) && this.children.has(parts[0])) {
+      const child = this.children.get(parts[0]) as T
+      if (parts.length === 1) {
+        return child
+      }
+      parts = parts.slice(1)
+      return child.item(parts.join('.'))
+    }
+    return undefined
+  }
+
   public get title (): TextMessage {
     let t: TextMessage = this._title
     if (typeof (t) === 'string') {

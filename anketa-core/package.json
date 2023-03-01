@@ -41,6 +41,14 @@
       "last 1 safari version"
     ]
   },
+  "browser": {
+    "fs": false,
+    "path": false,
+    "vm": false,
+    "vm2": false,
+    "buffer": false,
+    "os": false
+  },
   "devDependencies": {
     "@jest/globals": "^29.4.1",
     "@testing-library/jest-dom": "^5.16.5",

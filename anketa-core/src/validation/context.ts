@@ -51,7 +51,11 @@ export class ValidationContext {
   }
 
   public setFactValue (val?: FactValue): ValidationContext {
-    this.fact = new Fact(val)
+    if (this.fact) {
+      this.fact.setValue(val)
+    } else {
+      this.fact = new Fact(val)
+    }
     this.diagnostics = new Diagnostics()
     return this
   }

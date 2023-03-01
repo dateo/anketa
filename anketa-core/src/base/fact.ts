@@ -7,6 +7,7 @@ export type FactValue = EvaluatorValue | string[] | Evaluator<EvaluatorValue> | 
 
 export class Fact implements Serializable {
   raw: EvaluatorValue | FactValue
+  evaluator: Evaluator<EvaluatorValue> | undefined
   timestamp: number
 
   constructor (val?: FactValue) {
@@ -15,6 +16,13 @@ export class Fact implements Serializable {
       this.timestamp = Date.now()
     } else {
       this.timestamp = 0
+    }
+  }
+
+  public setValue (val?: FactValue): void {
+    if (this.raw !== val) {
+      this.raw = val
+      this.timestamp = Date.now()
     }
   }
 

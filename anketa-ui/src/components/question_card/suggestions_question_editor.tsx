@@ -80,9 +80,7 @@ export const SuggestionsQuestionEditor = ({ question, setValue, invalid, languag
       singleSelection={{ asPlainText: true }}
       onCreateOption={onCreateOption}
       onChange={(options: Array<EuiComboBoxOptionOption<string>>) => {
-        console.log(options)
         if ((options.length > 0) && (options[0].label !== undefined)) {
-          console.log('SET', options[0].label)
           setValue(options[0].label)
         } else {
           setValue('')

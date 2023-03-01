@@ -37,6 +37,28 @@
     "fix-format": "eslint --ignore-pattern *.test.ts --ext js,ts,tsx src --fix",
     "postinstall": "link-module-alias"
   },
+  "browser": {
+    "fs": false,
+    "path": false,
+    "vm": false,
+    "vm2": false,
+    "os": false
+  },
+  "resolve": {
+    "fallback": {
+      "path": false,
+      "vm": false,
+      "vm2": false,
+      "fs": false,
+      "buffer": false
+    },
+    "extensions": [
+      ".jsx",
+      ".js",
+      ".tsx",
+      ".ts"
+    ]
+  },
   "_moduleAliases": {
     "anketa-core": "../anketa-core/dist/"
   },

@@ -167,7 +167,11 @@ export abstract class Question extends Item {
   }
 
   public setFactValue (val?: FactValue): void {
-    this._fact = new Fact(val)
+    if (this._fact) {
+      this._fact.setValue(val)
+    } else {
+      this._fact = new Fact(val)
+    }
     console.log(this.id, this._fact)
   }
 }

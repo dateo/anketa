@@ -6,6 +6,18 @@ import App from './App'
 
 import '@elastic/eui/dist/eui_theme_amsterdam_light.css'
 
+// Make sure all locales are loaded
+import 'moment/locale/fr'
+import 'moment/locale/de'
+import 'moment/locale/pt'
+import 'moment/locale/es'
+import 'moment/locale/pl'
+import 'moment/locale/ru'
+import 'moment/locale/nl'
+import 'moment/locale/en-gb'
+import 'moment/locale/de-ch'
+import 'moment/locale/de-at'
+
 ReactDOM.render(
     <App />
     , document.getElementById('root'))

@@ -7,7 +7,9 @@ export const CatalogCard = (props: any): JSX.Element => {
   const ctx = useContext(AnketaContext)
   return (
     <EuiPanel
-      color="subdued">
+      hasBorder={true}
+      grow={true}
+      color='subdued'>
         <EuiTitle>
           <h3>{ctx.i18nContext.render(ctx.catalog.title)}</h3>
         </EuiTitle>

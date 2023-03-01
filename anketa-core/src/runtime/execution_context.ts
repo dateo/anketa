@@ -1,8 +1,6 @@
 import { MessageCollection, I18nContext, Catalog, itemFromAny, type Options, type OptionMap, type Hierarchical, Evaluator, Question, type EvaluatorValue } from '..'
-import { VM, VMScript } from 'vm2'
-import { parseScript } from 'esprima'
-import type * as ESTree from 'estree'
-import * as ESTraverse from 'estraverse'
+import { VM as VM2 } from 'vm2'
+import { VM } from './vm'
 
 export class ExecutionContext {
   i18nContext: I18nContext
@@ -10,10 +8,7 @@ export class ExecutionContext {
   readonly messages: MessageCollection
   cacheToken: number = 0
   evaluationId: number = 0
-  readonly vm: VM
-  readonly sandbox: any = {
-    $catalog: {} as any
-  }
+  readonly vm?: VM | VM2
 
   // hold what every you additionaly need here
   custom: any
@@ -34,12 +29,16 @@ export class ExecutionContext {
     }
     const ser = catalog.save()
     this.catalog = itemFromAny(ser) as Catalog
-    // see: https://github.com/patriksimek/vm2#nodevm
-    this.vm = new VM({
-      timeout: 1000,
-      allowAsync: false,
-      sandbox: this.sandbox
-    })
+    if (typeof process === 'object') {
+      // see: https://github.com/patriksimek/vm2#nodevm
+      this.vm = new VM2({
+        timeout: 1000,
+        allowAsync: false,
+        sandbox: {}
+      })
+    } else {
+      this.vm = new VM()
+    }
     this.evaluate()
   }
 
@@ -52,7 +51,7 @@ export class ExecutionContext {
   }
 
   private deepen (obj: any): any {
-    const result = this.sandbox
+    const result = {} as any
 
     // For each object path (property key) in the object
     for (const objectPath in obj) {
@@ -67,18 +66,25 @@ export class ExecutionContext {
           target = target[part] = target[part] || {}
         }
       }
-
       // Set value at end of path
       target[parts[0]] = obj[objectPath]
     }
-
     return result
   }
 
-   
   public evaluate (): void {
+    console.log('EVALUATE')
+    function getOpenResolves (dependencies: string[]): string[] {
+      const result = [] as string[]
+      dependencies.forEach((d: string) => {
+        if (!(d in resolved)) {
+          result.push(d)
+        }
+      })
+      return result
+    }
+
     const items = this.catalog.children.getFlatMap()
-    const toResolveFormulas = {} as any
     const toResolveEvaluators = {} as any
     const resolved = {} as any
     items.forEach((item: Hierarchical) => {
@@ -86,15 +92,13 @@ export class ExecutionContext {
 
       if (item instanceof Question) {
         if (item.fact.raw && (item.fact.raw instanceof Evaluator)) {
-          const e = item.fact.raw as Evaluator<EvaluatorValue>
-          console.log(e.formula)
-          toResolveFormulas[id] = e.formula
-          toResolveEvaluators[id] = item.fact
+          toResolveEvaluators[id] = item.fact.raw
           resolved[id + '.value'] = undefined
           resolved[id + '.old'] = item.fact.raw
         } else {
           resolved[id + '.value'] = item.fact.raw
           resolved[id + '.old'] = item.fact.raw
+          console.log('FACT', id + '.value', item.fact)
         }
       }
       for (const [key, value] of Object.entries(item)) {
@@ -107,40 +111,40 @@ export class ExecutionContext {
       }
       // iterate attributes...
     })
- 
 
     let nResolved = 0
-    /**
     do {
       nResolved = 0
-      for (const k in toResolveAst) {
-        const openResolves = getOpenResolves(toResolveAst[k].body as ESTree.Expression)
-        if ((openResolves) && (openResolves.length > 0)) {
-          for (let i = openResolves.length - 1; i > -1; i--) {
-            const r = openResolves[i]
-            if (Object.prototype.hasOwnProperty.call(resolved, r)) {
-              openResolves.pop()
-            }
-          }
-        }
+      for (const k in toResolveEvaluators) {
+        const evaluator = toResolveEvaluators[k] as Evaluator<EvaluatorValue>
+        const openResolves = getOpenResolves(evaluator.dependencies)
+
         if ((!openResolves) || (openResolves.length === 0)) {
+          let result
           const deepened = this.deepen(resolved)
-          for (const k in deepened) {
-            this.vm.setGlobal(k, deepened[k])
+          if (typeof process === 'object') {
+            for (const k in deepened) {
+              (this.vm as VM2).setGlobal(k, deepened[k])
+            }
+            result = (this.vm as VM2).run(evaluator.script)
+          } else {
+            console.log('deepened', resolved, deepened)
+            result = (this.vm as VM).run(evaluator.formula, deepened)
+            console.log('RESULT', k, evaluator.formula, deepened, result)
           }
-          const script = new VMScript(toResolveFormulas[k] as string)
-          const result = this.vm.run(script)
+
           resolved[k] = result
+          // resolved[k] = result
           if (toResolveEvaluators[k] instanceof Evaluator) {
             toResolveEvaluators[k].setter(resolved[k])
           }
           nResolved++
           // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
-          delete toResolveAst[k]
+          delete toResolveEvaluators[k]
         }
       }
-    } while ((toResolveAst.length > 0) && (nResolved > 0))
- */
+    } while ((toResolveEvaluators.length > 0) && (nResolved > 0))
+
     // console.log('toResolve', toResolve)
     // console.log('resolved', resolved)
     this.evaluationId++

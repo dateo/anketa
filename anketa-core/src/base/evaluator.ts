@@ -13,7 +13,6 @@ export type setter<T extends EvaluatorValue> = (newVal: T) => void
 export class Evaluator<T extends EvaluatorValue> implements Serializable {
   // https://github.com/EricSmekens/jsep
   private _formula!: string
-  private ast!: ESTree.Program
   dependencies!: string[]
   readonly isEvaluator: boolean = true
   _result: EvaluatorValue
@@ -64,45 +63,34 @@ export class Evaluator<T extends EvaluatorValue> implements Serializable {
     const ast = parseScript(formula, parseOptions)
 
     this.dependencies = []
-    let self = this
-    function getDependencyPath(identifier: ESTree.Identifier, parent: ESTree.BaseNode | null): string{
-      let result = identifier.name
-      if (parent && parent.type ==  'MemberExpression') {
-        if (((parent as ESTree.MemberExpression).property).type ==  'Identifier') {
-          result = ((parent as ESTree.MemberExpression).property as ESTree.Identifier).name + '.' + result
-        }
-      }
-      return result
-    }
     let curIdentifier = [] as string[]
     const visitor: ESTraverse.Visitor = {
-      enter: function (node: ESTree.BaseNode, parent: ESTree.BaseNode | null) {
+      enter: (node: ESTree.BaseNode, parent: ESTree.BaseNode | null) => {
         // console.log('enter', node.type, parent?.type)
       },
-      leave: function (node: ESTree.BaseNode, parent: ESTree.BaseNode | null) {
+      leave: (node: ESTree.BaseNode, parent: ESTree.BaseNode | null) => {
         if (node.type === 'Identifier') {
-          if (parent?.type === 'MemberExpression' ) {
+          if (parent?.type === 'MemberExpression') {
             curIdentifier.push((node as ESTree.Identifier).name)
           }
         }
         if (node.type.endsWith('Expression')) {
           if (node.type === 'MemberExpression' && parent?.type === 'CallExpression') {
             curIdentifier.pop()
-            self.dependencies.push(curIdentifier.join('.'))
+            if (curIdentifier.length > 0) {
+              this.dependencies.push(curIdentifier.join('.'))
+            }
             curIdentifier = []
           }
           if (parent?.type !== 'MemberExpression') {
-            self.dependencies.push(curIdentifier.join('.'))
+            if (curIdentifier.length > 0) {
+              this.dependencies.push(curIdentifier.join('.'))
+            }
             curIdentifier = []
           }
           // console.log('leave',curIdentifier, node.type, parent?.type)
         }
-      },
-      fallback: function (this: ESTraverse.Controller, node: ESTree.BaseNode): string[] {
-        console.log('fallback', node)
-        return []
-      },
-      keys: {}
+      }
     }
     ESTraverse.traverse(ast, visitor)
     return ast
@@ -110,8 +98,10 @@ export class Evaluator<T extends EvaluatorValue> implements Serializable {
 
   public set formula (formula: string) {
     this._formula = formula
-    this.ast = this.parseScript(formula)
-    this.script = new VMScript(this.formula)
+    this.parseScript(formula)
+    if (typeof process === 'object') {
+      this.script = new VMScript(this.formula, 'evaluator.js')
+    }
   }
 
   public get formula (): string {
@@ -170,7 +160,14 @@ export class FactEvaluator<T extends EvaluatorValue> extends Evaluator<T> {
     }
     const setter = (newVal: T): void => {
       if (this.isEvaluatorValue(newVal)) {
-        fact.raw = this.asEvaluatorValue(newVal)
+        // eslint-disable-next-line no-debugger
+        debugger
+        if (fact.raw instanceof Evaluator) {
+          fact.raw._previousResult = fact.raw._result
+          fact.raw._result = this.asEvaluatorValue(newVal)
+        } else {
+          fact.raw = this.asEvaluatorValue(newVal)
+        }
       }
     }
     super(formula, getter, setter)

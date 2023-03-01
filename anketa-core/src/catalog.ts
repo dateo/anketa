@@ -23,7 +23,7 @@ export class Catalog extends Item {
     qAge.validator = new ScaleValidator(6, 130)
     qAge.readonly = true
     qAge.visibleEvaluator = new PropertyEvaluator<boolean>('personal.birthdate.value !== undefined', qAge, 'visible')
-    qAge.setFactValue(new FactEvaluator('2023 - personal.birthdate.value.getFullYear()', qAge.fact))
+    qAge.setFactValue(new FactEvaluator('2023 - new Date(personal.birthdate.value).getFullYear()', qAge.fact))
     gPersonal.addChild(qAge)
 
     const rName = new Row('name', [new Translation('en', 'Name'), new Translation('de', 'Name')])
@@ -49,7 +49,7 @@ export class Catalog extends Item {
 
     const qGenderLong = new SuggestionsQuestion('gender_long', [new Translation('en', 'Identity'), new Translation('de', 'Identität')], OptionMap.gender_identity)
     // qPronoun.setFactValue(new Evaluator<boolean>('personal.gender.value === "diverse"'))
-    qGenderLong.visibleEvaluator = new PropertyEvaluator<boolean>('a.b.c.d.e.f.personal.gender.sex.value === "diverse"', qGenderLong, 'visible')
+    qGenderLong.visibleEvaluator = new PropertyEvaluator<boolean>('personal.gender.sex.value === "diverse"', qGenderLong, 'visible')
     rGender.addChild(qGenderLong)
 
     const qPronoun = new SuggestionsQuestion('pronoun', [new Translation('en', 'Pronoun'), new Translation('de', 'Pronomen')], OptionMap.pronoun)
@@ -68,5 +68,11 @@ export class Catalog extends Item {
     gPersonal.addChild(qTest)
 
     return Catalog._default
+  }
+
+  public clone (): Catalog {
+    const ser = this.save()
+    const result = new Catalog(this.id, this.title)
+    return result.read(ser)
   }
 }

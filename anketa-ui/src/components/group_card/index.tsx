@@ -1,5 +1,5 @@
 import React, { useContext } from 'react'
-import { EuiPanel, EuiForm, EuiTitle, EuiFlexGroup } from '@elastic/eui'
+import { EuiDescribedFormGroup, EuiFlexItem, EuiTitle } from '@elastic/eui'
 import { AnketaContext } from '../context_provider'
 import { type Group } from 'anketa-core'
 
@@ -9,16 +9,33 @@ export interface GroupCardProps {
 
 export const GroupCard = ({ group }: GroupCardProps): JSX.Element => {
   const ctx = useContext(AnketaContext)
+  if (group.description) {
+    return (
+      <EuiDescribedFormGroup
+          /* ratio='quarter' */
+          title={(<EuiTitle>
+          <h4 title={ctx.i18nContext.render(group.help)}>{ctx.i18nContext.render(group.title)}</h4>
+          </EuiTitle>)}
+          fullWidth={false}
+          description={<p>{ctx.i18nContext.render(group.description)}</p>}>
+        {ctx.childrenForItem(group)}
+      </EuiDescribedFormGroup>
+    )
+  }
   return (
+  <EuiFlexItem key={group.id} grow={true}>
+    {ctx.childrenForItem(group)}
+  </EuiFlexItem>
+  )
+}
+
+/**
     <EuiPanel key={group.path} >
-        <EuiTitle>
-          <h4 title={ctx.i18nContext.render(group.description)}>{ctx.i18nContext.render(group.title)}</h4>
-        </EuiTitle>
       <EuiForm key={group.path} component="form">
         <EuiFlexGroup style={{ maxWidth: '100%' }}>
           {ctx.childrenForItem(group)}
         </EuiFlexGroup>
       </EuiForm>
+
     </EuiPanel>
-  )
-}
+*/
