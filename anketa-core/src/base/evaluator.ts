@@ -4,6 +4,8 @@ import { parseScript } from 'esprima'
 import type * as ESTree from 'estree'
 import * as ESTraverse from 'estraverse'
 import { VMScript } from 'vm2'
+import type jsep from 'jsep'
+import { parse } from 'expression-eval'
 
 export type EvaluatorValue = boolean | string | number | Date | undefined
 
@@ -17,7 +19,7 @@ export class Evaluator<T extends EvaluatorValue> implements Serializable {
   readonly isEvaluator: boolean = true
   _result: EvaluatorValue
   _previousResult?: T
-  script!: VMScript
+  script!: VMScript | jsep.Expression
   readonly getter: getter<T>
   readonly setter: setter<T>
 
@@ -35,7 +37,7 @@ export class Evaluator<T extends EvaluatorValue> implements Serializable {
     if (val === undefined) {
       return true
     }
-    if ((typeof val in ['number', 'boolean', 'string']) || (val instanceof Date)) {
+    if (['number', 'boolean', 'string'].includes(typeof val) || (val instanceof Date)) {
       return true
     }
     return false
@@ -45,7 +47,7 @@ export class Evaluator<T extends EvaluatorValue> implements Serializable {
     if (val === undefined) {
       return true
     }
-    if ((typeof val in ['number', 'boolean', 'string']) || (val instanceof Date)) {
+    if (['number', 'boolean', 'string'].includes(typeof val) || (val instanceof Date)) {
       return val
     }
     return undefined
@@ -101,6 +103,8 @@ export class Evaluator<T extends EvaluatorValue> implements Serializable {
     this.parseScript(formula)
     if (typeof process === 'object') {
       this.script = new VMScript(this.formula, 'evaluator.js')
+    } else {
+      this.script = parse(this.formula)
     }
   }
 
@@ -159,15 +163,12 @@ export class FactEvaluator<T extends EvaluatorValue> extends Evaluator<T> {
       throw new Error('Evaluator holds incompatible type')
     }
     const setter = (newVal: T): void => {
+      console.log('SETTER', newVal)
       if (this.isEvaluatorValue(newVal)) {
-        // eslint-disable-next-line no-debugger
-        debugger
-        if (fact.raw instanceof Evaluator) {
-          fact.raw._previousResult = fact.raw._result
-          fact.raw._result = this.asEvaluatorValue(newVal)
-        } else {
-          fact.raw = this.asEvaluatorValue(newVal)
-        }
+        fact.raw = this.asEvaluatorValue(newVal)
+        console.log('SETTER', newVal, fact.raw)
+      } else {
+        console.log('NON-SETTER', newVal, fact.raw, typeof newVal)
       }
     }
     super(formula, getter, setter)

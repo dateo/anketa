@@ -1,5 +1,5 @@
 import { type Evaluator, readTextMessage, saveTextMessage, type TextMessage, Item, ItemType, Fact, type FactValue, QuestionType, type Validator, type ExecutionContext } from './'
-import { PropertyEvaluator } from './base/evaluator'
+import { type EvaluatorValue, PropertyEvaluator, FactEvaluator } from './base/evaluator'
 import { TextValidator, ValidationContext, validatorFromAny } from './validation'
 
 export abstract class Question extends Item {
@@ -23,6 +23,7 @@ export abstract class Question extends Item {
   // a validator to check the given fact
   _validator?: Validator
 
+  factEvaluator?: Evaluator<EvaluatorValue>
   private _fact: Fact
 
   constructor (id: string, type: QuestionType, title: TextMessage) {
@@ -93,9 +94,22 @@ export abstract class Question extends Item {
     }
 
     if (Object.prototype.hasOwnProperty.call(o, 'fact') && (o.fact !== undefined)) {
-      this._fact = this.fact.read(o.fact)
+      if ((o.fact.length > 1) && (o.fact[0] === '`') && (o.fact[o.fact.length - 1] === '`')) {
+        const ev = new FactEvaluator('true', this.fact)
+        ev.read(o.fact)
+        this.factEvaluator = ev
+      } else {
+        this._fact = this.fact.read(o.fact)
+      }
     }
 
+    /*
+    if (Object.prototype.hasOwnProperty.call(o, 'factEvaluator') && (o.factEvaluator !== undefined)) {
+      const ev = new FactEvaluator('true', this.fact)
+      ev.read(o.factEvaluator)
+      this.factEvaluator = ev
+    }
+  */
     return this
   }
 
@@ -132,8 +146,12 @@ export abstract class Question extends Item {
         result.readonly = this.readonly
       }
     }
-    if (this._fact?.raw) {
-      result.fact = this._fact.save()
+    if (this.factEvaluator) {
+      result.fact = this.factEvaluator.save()
+    } else {
+      if (this._fact?.raw) {
+        result.fact = this._fact.save()
+      }
     }
     return result
   }
@@ -172,6 +190,5 @@ export abstract class Question extends Item {
     } else {
       this._fact = new Fact(val)
     }
-    console.log(this.id, this._fact)
   }
 }

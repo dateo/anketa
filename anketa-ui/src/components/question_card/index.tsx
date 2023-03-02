@@ -56,6 +56,7 @@ export const QuestionCard = ({ question, language }: QuestionCardProps): JSX.Ele
     const validator = question.getValidator<NumericValidator>()
     const min = (validator?.min) ? question.getValidator<NumericValidator>()?.min : undefined
     const max = (validator?.max) ? question.getValidator<NumericValidator>()?.max : undefined
+    const val = question.fact.raw?.toString()
 
     return (
       <EuiFieldNumber
@@ -64,6 +65,7 @@ export const QuestionCard = ({ question, language }: QuestionCardProps): JSX.Ele
         isInvalid={invalid}
         min={min}
         max={max}
+        value={val}
         onChange={(e: ChangeEvent<HTMLInputElement>) => { setValue(e.target.value) }}/>
     )
   }

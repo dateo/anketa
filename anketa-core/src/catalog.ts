@@ -19,13 +19,6 @@ export class Catalog extends Item {
     // gPersonal.description = [new Translation('en', 'Demographic data'), new Translation('de', 'Demographische Daten')]
     Catalog._default.addChild(gPersonal)
 
-    const qAge = new NumericQuestion('age', [new Translation('en', 'Age'), new Translation('de', 'Alter')])
-    qAge.validator = new ScaleValidator(6, 130)
-    qAge.readonly = true
-    qAge.visibleEvaluator = new PropertyEvaluator<boolean>('personal.birthdate.value !== undefined', qAge, 'visible')
-    qAge.setFactValue(new FactEvaluator('2023 - new Date(personal.birthdate.value).getFullYear()', qAge.fact))
-    gPersonal.addChild(qAge)
-
     const rName = new Row('name', [new Translation('en', 'Name'), new Translation('de', 'Name')])
     gPersonal.addChild(rName)
 
@@ -60,8 +53,17 @@ export class Catalog extends Item {
     const qCountry = new OptionsQuestion('country', [new Translation('en', 'Country of birth'), new Translation('de', 'Geburtsland')], OptionMap.country)
     gPersonal.addChild(qCountry)
 
-    const qBirthdate = new DateQuestion('birthdate', [new Translation('en', 'Birthday'), new Translation('de', 'Geburtsdatum')])
-    gPersonal.addChild(qBirthdate)
+    const qBirthday = new DateQuestion('birthday', [new Translation('en', 'Birthday'), new Translation('de', 'Geburtsdatum')])
+    gPersonal.addChild(qBirthday)
+
+    const qAge = new NumericQuestion('age', [new Translation('en', 'Age'), new Translation('de', 'Alter')])
+    qAge.validator = new ScaleValidator(6, 130)
+    qAge.readonly = true
+    qAge.visibleEvaluator = new PropertyEvaluator<boolean>('personal.birthday.value !== undefined', qAge, 'visible')
+    qAge.factEvaluator = (new FactEvaluator('now.getFullYear() - personal.birthday.value.getFullYear()', qAge.fact))
+    gPersonal.addChild(qAge)
+
+
 
     const qTest = new NumericQuestion('birthyear', [new Translation('en', 'Year of Birth'), new Translation('de', 'Geburtsjahr')])
     qTest.validator = new ScaleValidator(1900, new Date().getFullYear())

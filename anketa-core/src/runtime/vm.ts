@@ -12,19 +12,17 @@ const handleMessage = (event) => {
   if ((event.source !== window.parent) || (event.origin !== origin)) {
     return;
   }
-  const { id, src, scope } = event.data || {};
+  const { id, corelationId, src, scope } = event.data || {};
   if (id !== receiverId) {
     return;
   }
   try {
-    const result = new Function(...Object.keys(scope), "'use strict';" + src)(...Object.values(scope));
+    const result = new Function(...Object.keys(scope), "'use strict';return (" + src + ")")(...Object.values(scope));
     const returnResult = result ? JSON.parse(JSON.stringify(result)) : undefined
-    console.log('eval Result', src, scope, returnResult)
-    window.parent.postMessage({ id: senderId, result: returnResult }, origin);
+    window.parent.postMessage({ id: senderId, ready: true, corelationId: corelationId, result: returnResult }, origin);
   } catch (error) {
-    window.parent.postMessage({ id: senderId, error }, origin);
+    window.parent.postMessage({ id: senderId, ready: true, corelationId: corelationId, error }, origin);
   }
-  window.removeEventListener('message', handleMessage);
 };
 window.addEventListener('message', handleMessage);
 window.parent.postMessage({ id: senderId, ready: true }, origin);
@@ -53,32 +51,18 @@ export class VM {
     document.body.removeChild(this.iframe)
   }
 
-  public run (src: string, scope: any): any {
-    this.eval(src, scope).then((value: any) => {
-      return value
-    }).catch((error: any) => {
-      console.warn('eval error', error)
-      return undefined
-    })
-  }
-
   public async eval (src: string, scope: any): Promise<any> {
     if (!scope) {
       scope = {}
     }
-    const result = await new Promise((resolve, reject) => {
+    const _correlationId = genId()
+    const result = new Promise((resolve, reject) => {
       const handleMessage = (event: any): void => {
         if (event.source !== this.iframe.contentWindow) {
           return
         }
-        const { id, result, error, ready } = event.data ?? {}
-        if (id !== this.senderId) {
-          return
-        }
-        if (ready && this.iframe.contentWindow) {
-          const sendScope = JSON.parse(JSON.stringify(scope))
-          console.log('eval Call', src, scope, sendScope)
-          this.iframe.contentWindow.postMessage({ id: this.receiverId, src, scope: sendScope }, '*')
+        const { id, corelationId, result, error } = event.data ?? {}
+        if ((id !== this.senderId) || (corelationId !== _correlationId)) {
           return
         }
         if (error) {
@@ -88,8 +72,14 @@ export class VM {
         }
         window.removeEventListener('message', handleMessage)
       }
+
       window.addEventListener('message', handleMessage)
+      if (this.iframe.contentWindow) {
+        const sendScope = JSON.parse(JSON.stringify(scope))
+        console.log('eval Call', src, scope, sendScope)
+        this.iframe.contentWindow.postMessage({ id: this.receiverId, corelationId: _correlationId, src, scope: sendScope }, '*')
+      }
     })
-    return result
+    return await result
   }
 }

@@ -1,13 +1,12 @@
 import moment, { type Moment } from 'moment'
 import { type I18nContext } from '../i18n'
-import { Evaluator, FactEvaluator, type EvaluatorValue } from './evaluator'
+import { Evaluator, type EvaluatorValue } from './evaluator'
 import { type Serializable } from './serializable'
 
 export type FactValue = EvaluatorValue | string[] | Evaluator<EvaluatorValue> | undefined
 
 export class Fact implements Serializable {
   raw: EvaluatorValue | FactValue
-  evaluator: Evaluator<EvaluatorValue> | undefined
   timestamp: number
 
   constructor (val?: FactValue) {
@@ -29,17 +28,13 @@ export class Fact implements Serializable {
   public read (o: any): this {
     if (Object.prototype.hasOwnProperty.call(o, 'value')) {
       if (typeof o.value === 'string') {
-        if ((o.value.length > 1) && (o.value[0] === '`') && (o.value[o.value.length - 1] === '`')) {
-          this.raw = new FactEvaluator(o.value.substring(1, o.value.length - 1), o.value)
+        const asDate = moment(o.fact)
+        if (asDate.isValid()) {
+          this.raw = asDate.toDate()
+          this.timestamp = Date.now()
         } else {
-          const asDate = moment(o.fact)
-          if (asDate.isValid()) {
-            this.raw = asDate.toDate()
-            this.timestamp = Date.now()
-          } else {
-            this.raw = o.fact
-            this.timestamp = Date.now()
-          }
+          this.raw = o.fact
+          this.timestamp = Date.now()
         }
       } else {
         this.raw = o.value
@@ -59,9 +54,6 @@ export class Fact implements Serializable {
     let val = this.raw
     if (val instanceof Date) {
       val = '' + val.toISOString()
-    }
-    if (val instanceof Evaluator) {
-      val = '`' + val.formula + '`'
     }
     return {
       value: val,

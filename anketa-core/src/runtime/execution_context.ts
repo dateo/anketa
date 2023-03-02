@@ -1,6 +1,7 @@
 import { MessageCollection, I18nContext, Catalog, itemFromAny, type Options, type OptionMap, type Hierarchical, Evaluator, Question, type EvaluatorValue } from '..'
-import { VM as VM2 } from 'vm2'
-import { VM } from './vm'
+import { type VMScript, VM as VM2 } from 'vm2'
+import { eval as run } from 'expression-eval'
+import type jsep from 'jsep'
 
 export class ExecutionContext {
   i18nContext: I18nContext
@@ -8,7 +9,7 @@ export class ExecutionContext {
   readonly messages: MessageCollection
   cacheToken: number = 0
   evaluationId: number = 0
-  readonly vm?: VM | VM2
+  readonly vm?: VM2
 
   // hold what every you additionaly need here
   custom: any
@@ -36,8 +37,6 @@ export class ExecutionContext {
         allowAsync: false,
         sandbox: {}
       })
-    } else {
-      this.vm = new VM()
     }
     this.evaluate()
   }
@@ -55,6 +54,9 @@ export class ExecutionContext {
 
     // For each object path (property key) in the object
     for (const objectPath in obj) {
+      if (objectPath.startsWith('$')) {
+        continue
+      }
       // Split path into component parts
       const parts = objectPath.split('.')
 
@@ -67,13 +69,19 @@ export class ExecutionContext {
         }
       }
       // Set value at end of path
-      target[parts[0]] = obj[objectPath]
+      try {
+        target[parts[0]] = obj[objectPath]
+      } catch (e) {
+        console.warn('deepen', objectPath, obj, parts, e)
+      }
     }
+    // some additional veriables
+    result['now'] = new Date()
     return result
   }
 
   public evaluate (): void {
-    console.log('EVALUATE')
+    const resolved = {} as any
     function getOpenResolves (dependencies: string[]): string[] {
       const result = [] as string[]
       dependencies.forEach((d: string) => {
@@ -86,27 +94,35 @@ export class ExecutionContext {
 
     const items = this.catalog.children.getFlatMap()
     const toResolveEvaluators = {} as any
-    const resolved = {} as any
+
     items.forEach((item: Hierarchical) => {
       const id = item.path.substring(this.catalog.id.length + 1)
-
       if (item instanceof Question) {
-        if (item.fact.raw && (item.fact.raw instanceof Evaluator)) {
-          toResolveEvaluators[id] = item.fact.raw
+        if (item.factEvaluator instanceof Evaluator) {
+          toResolveEvaluators[id+ '.value'] = item.factEvaluator
           resolved[id + '.value'] = undefined
           resolved[id + '.old'] = item.fact.raw
+          console.debug('EVAL', id, item.factEvaluator.formula)
         } else {
           resolved[id + '.value'] = item.fact.raw
           resolved[id + '.old'] = item.fact.raw
-          console.log('FACT', id + '.value', item.fact)
+          console.debug('FACT', id + '.value', item.fact)
         }
       }
       for (const [key, value] of Object.entries(item)) {
-        if (key === '_fact') {
+        if ((key === '_fact') || (key === 'fact') || (key === 'factEvaluator')) {
           continue
         }
         if (value instanceof Evaluator) {
-          toResolveEvaluators[id + '.' + key] = value
+          let evalId = id
+          if (key.endsWith('Evaluator')) {
+            evalId = id + '.' + key.substring(0, key.length - 9)
+            resolved[evalId] = value.getter()
+          } else {
+            evalId = '$' + id + '.' + key
+          }
+          toResolveEvaluators[evalId] = value
+          console.debug('EVAL', evalId, value)
         }
       }
       // iterate attributes...
@@ -122,19 +138,21 @@ export class ExecutionContext {
         if ((!openResolves) || (openResolves.length === 0)) {
           let result
           const deepened = this.deepen(resolved)
-          if (typeof process === 'object') {
-            for (const k in deepened) {
-              (this.vm as VM2).setGlobal(k, deepened[k])
+          try {
+            if (typeof process === 'object') {
+              for (const k in deepened) {
+                (this.vm as VM2).setGlobal(k, deepened[k])
+              }
+              result = (this.vm as VM2).run(evaluator.script as VMScript)
+            } else {
+            // result = (this.vm as VM).eval(evaluator.formula, deepened)
+              result = run(evaluator.script as jsep.Expression, deepened)
             }
-            result = (this.vm as VM2).run(evaluator.script)
-          } else {
-            console.log('deepened', resolved, deepened)
-            result = (this.vm as VM).run(evaluator.formula, deepened)
-            console.log('RESULT', k, evaluator.formula, deepened, result)
+          } catch (e) {
+            console.warn('eval', e)
+            result = undefined
           }
-
           resolved[k] = result
-          // resolved[k] = result
           if (toResolveEvaluators[k] instanceof Evaluator) {
             toResolveEvaluators[k].setter(resolved[k])
           }
@@ -145,8 +163,8 @@ export class ExecutionContext {
       }
     } while ((toResolveEvaluators.length > 0) && (nResolved > 0))
 
-    // console.log('toResolve', toResolve)
-    // console.log('resolved', resolved)
+    console.log('toResolve', toResolveEvaluators)
+    console.log('resolved', resolved)
     this.evaluationId++
     items.forEach((item: Hierarchical) => {
       if (item instanceof Question) {
