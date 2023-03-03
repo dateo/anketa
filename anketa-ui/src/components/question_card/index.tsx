@@ -45,8 +45,9 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
     return (
       <EuiFieldText
         name={question.path}
-        placeholder={ctx.i18nContext.render(question.help)}
+        placeholder={ctx.i18nContext.render(question.placeholder)}
         isInvalid={invalid}
+        readOnly={question.readonly}
         onChange={(e: ChangeEvent<HTMLInputElement>) => { setValue(e.target.value) }}/>
     )
   }
@@ -63,11 +64,12 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
     return (
       <EuiFieldNumber
         name={question.path}
-        placeholder={ctx.i18nContext.render(question.help)}
+        placeholder={ctx.i18nContext.render(question.placeholder)}
         isInvalid={invalid}
         min={min}
         max={max}
         value={val}
+        readOnly={question.readonly}
         onChange={(e: ChangeEvent<HTMLInputElement>) => { setValue(e.target.value) }}/>
     )
   }
@@ -125,7 +127,7 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
     return (
       <EuiSelect
         key={question.path}
-        placeholder={ctx.i18nContext.render(question.help)}
+        placeholder={ctx.i18nContext.render(question.placeholder)}
         options={opts}
         value={question.fact.raw?.toString()}
         onChange={(e: ChangeEvent<HTMLSelectElement>) => { setValue(e.target.value) }}/>
@@ -148,7 +150,7 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
     return (
       <EuiComboBox<string>
         key={question.path}
-        placeholder={ctx.i18nContext.render(question.help)}
+        placeholder={ctx.i18nContext.render(question.placeholder)}
         options={opts}
         selectedOptions={sel}
         onChange={(options: Array<EuiComboBoxOptionOption<string>>) => {

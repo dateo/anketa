@@ -24,8 +24,9 @@ export const DateQuestionEditor = ({ question, setValue, invalid }: DateQuestion
   return (
     <EuiDatePicker
       key={question.path}
-      placeholder={ctx.i18nContext.render(question.help)}
+      placeholder={ctx.i18nContext.render(question.placeholder)}
       isInvalid={invalid}
+      readOnly={question.readonly}
       locale={locale}
       minDate={min}
       maxDate={max}

@@ -407,11 +407,11 @@ export class OptionMap extends Map<string, TextMessage> {
     MessageCollection.Global.setTranslations(OptionMap.gender_identity_transsexual_person, [new Translation('en', 'Transsexual Person'), new Translation('de', 'Transsexual Person')])
     MessageCollection.Global.setTranslations(OptionMap.gender_identity_transsexual_woman, [new Translation('en', 'Transsexual Woman'), new Translation('de', 'Transsexual Woman')])
     MessageCollection.Global.setTranslations(OptionMap.gender_identity_two_spirit, [new Translation('en', 'Two-Spirit'), new Translation('de', 'Two-Spirit')])
+
+    MessageCollection.Global.setTranslations(OptionMap.pronoun_she, [new Translation('en', 'She/Her'), new Translation('de', 'Sie/Ihr')])
+    MessageCollection.Global.setTranslations(OptionMap.pronoun_he, [new Translation('en', 'He/His'), new Translation('de', 'Er/Sein')])
+    MessageCollection.Global.setTranslations(OptionMap.pronoun_they, [new Translation('en', 'They/Them'), new Translation('de', 'They/Them')])
+    MessageCollection.Global.setTranslations(OptionMap.pronoun_name, [new Translation('en', 'Name'), new Translation('de', 'Vorname')])
+    MessageCollection.Global.setTranslations(OptionMap.pronoun_ze, [new Translation('en', 'Ze/Zee'), new Translation('de', 'Ze/Zee')])
   }
 }
-
-MessageCollection.Global.setTranslations(OptionMap.pronoun_she, [new Translation('en', 'She/Her'), new Translation('de', 'Sie/Ihr')])
-MessageCollection.Global.setTranslations(OptionMap.pronoun_he, [new Translation('en', 'He/His'), new Translation('de', 'Er/Sein')])
-MessageCollection.Global.setTranslations(OptionMap.pronoun_they, [new Translation('en', 'They/Them'), new Translation('de', 'They/Them')])
-MessageCollection.Global.setTranslations(OptionMap.pronoun_name, [new Translation('en', 'Name'), new Translation('de', 'Vorname')])
-MessageCollection.Global.setTranslations(OptionMap.pronoun_ze, [new Translation('en', 'Ze/Zee'), new Translation('de', 'Ze/Zee')])

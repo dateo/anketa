@@ -9,6 +9,8 @@ export abstract class Question extends Item {
   description?: TextMessage
   /** optional help message  */
   help?: TextMessage
+  /** optional placeholder message  */
+  placeholder?: TextMessage
 
   visibleEvaluator?: Evaluator<boolean>
   visible: boolean = true
@@ -17,7 +19,7 @@ export abstract class Question extends Item {
   required: boolean = true
 
   readonlyEvaluator?: Evaluator<boolean>
-  readonly: boolean = true
+  readonly: boolean = false
 
   evaluationId: number = 0
   // a validator to check the given fact
@@ -56,6 +58,9 @@ export abstract class Question extends Item {
     if (Object.prototype.hasOwnProperty.call(o, 'help') && (o.help !== undefined)) {
       this.help = readTextMessage(o.help, this.path)
     }
+    if (Object.prototype.hasOwnProperty.call(o, 'placeholder') && (o.placeholder !== undefined)) {
+      this.help = readTextMessage(o.placeholder, this.path)
+    }
     if (Object.prototype.hasOwnProperty.call(o, 'description') && (o.description !== undefined)) {
       this.description = readTextMessage(o.description, this.path)
     }
@@ -87,7 +92,7 @@ export abstract class Question extends Item {
         this.readonly = o.readonly
       } else {
         if (this.readonlyEvaluator === undefined) {
-          this.readonlyEvaluator = new PropertyEvaluator<boolean>('true', this, 'readonly')
+          this.readonlyEvaluator = new PropertyEvaluator<boolean>('false', this, 'readonly')
         }
         this.readonlyEvaluator = this.readonlyEvaluator.read(o.readonly)
       }
@@ -118,6 +123,9 @@ export abstract class Question extends Item {
     result.questionType = QuestionType[this.questionType]
     if (this.help !== undefined) {
       result.help = saveTextMessage(this.help)
+    }
+    if (this.placeholder !== undefined) {
+      result.placeholder = saveTextMessage(this.placeholder)
     }
     if (this.description !== undefined) {
       result.description = saveTextMessage(this.description)

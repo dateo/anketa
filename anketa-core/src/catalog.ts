@@ -1,4 +1,4 @@
-import { Item, ItemType, Group, SuggestionsQuestion, OpenQuestion, Translation, OptionMap, ScaleValidator, type TextMessage, TextValidator, TextValidatorType, OptionsQuestion, NumericQuestion, DateQuestion, Row } from './'
+import { Item, ItemType, Group, SuggestionsQuestion, OpenQuestion, LikertQuestion, Translation, OptionMap, ScaleValidator, type TextMessage, TextValidator, TextValidatorType, OptionsQuestion, NumericQuestion, DateQuestion, Row, LikertScale } from './'
 import { FactEvaluator, PropertyEvaluator } from './base/evaluator'
 
 export class Catalog extends Item {
@@ -24,12 +24,14 @@ export class Catalog extends Item {
 
     const qName = new OpenQuestion('name', [new Translation('en', 'Name'), new Translation('de', 'Nachname')])
     qName.validator = new TextValidator(TextValidatorType.Name)
+    qName.placeholder = [new Translation('en', 'last name'), new Translation('de', 'Nachname')]
     qName.description = [new Translation('en', 'Your last name'), new Translation('de', 'Ihr Nachname')]
     qName.help = [new Translation('en', 'Please provide your last name'), new Translation('de', 'Bitte ihren Nachnamen eingeben')]
     rName.addChild(qName)
 
     const qSurame = new OpenQuestion('surname', [new Translation('en', 'Surname'), new Translation('de', 'Vorname')])
     qSurame.validator = new TextValidator(TextValidatorType.Name)
+    qSurame.placeholder = [new Translation('en', 'surname'), new Translation('de', 'Vorname')]
     qSurame.description = [new Translation('en', 'Your surname'), new Translation('de', 'Ihr Vorname')]
     qSurame.help = [new Translation('en', 'Please provide your surname'), new Translation('de', 'Bitte ihren Vornamen eingeben')]
     rName.addChild(qSurame)
@@ -63,9 +65,14 @@ export class Catalog extends Item {
     qAge.factEvaluator = (new FactEvaluator('now.getFullYear() - personal.birthday.value.getFullYear()', qAge.fact))
     gPersonal.addChild(qAge)
 
-    const qTest = new NumericQuestion('birthyear', [new Translation('en', 'Year of Birth'), new Translation('de', 'Geburtsjahr')])
-    qTest.validator = new ScaleValidator(1900, new Date().getFullYear())
-    gPersonal.addChild(qTest)
+    const gSatisfaction = new Group('satisfaction', [new Translation('en', 'Satisfaction'), new Translation('de', 'Zufriedenheit')])
+    gSatisfaction.help = [new Translation('en', 'Your satisfaction with the service.'), new Translation('de', 'Zufriedenheit mit der Dienstleistung')]
+    Catalog._default.addChild(gSatisfaction)
+    const qAllCool = new LikertQuestion('all_cool', [new Translation('en', 'Anketa is cool'), new Translation('de', 'Anketa ist töfte')], LikertScale.agreement_5)
+    gSatisfaction.addChild(qAllCool)
+
+    const qLikeAnswer = new LikertQuestion('like_ansers', [new Translation('en', 'I like answering questions'), new Translation('de', 'Ich beantworte gerne Fragen')], LikertScale.agreement_5)
+    gSatisfaction.addChild(qLikeAnswer)
 
     return Catalog._default
   }

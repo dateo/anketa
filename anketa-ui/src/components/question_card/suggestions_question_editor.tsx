@@ -72,7 +72,7 @@ export const SuggestionsQuestionEditor = ({ question, setValue, invalid }: Sugge
   return (
     <EuiComboBox
       key={question.path}
-      placeholder={ctx.i18nContext.render(question.help)}
+      placeholder={ctx.i18nContext.render(question.placeholder)}
       options={options}
       isInvalid={invalid}
       selectedOptions={selected}
