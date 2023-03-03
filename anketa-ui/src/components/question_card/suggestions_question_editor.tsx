@@ -7,10 +7,9 @@ export interface SuggestionsQuestionEditorProps {
   question: SuggestionsQuestion
   setValue: (val: string) => void
   invalid: boolean
-  language: string
 }
 
-export const SuggestionsQuestionEditor = ({ question, setValue, invalid, language }: SuggestionsQuestionEditorProps): JSX.Element => {
+export const SuggestionsQuestionEditor = ({ question, setValue, invalid }: SuggestionsQuestionEditorProps): JSX.Element => {
   const ctx = useContext(AnketaContext)
 
   const [options, setOptions] = useState(new Array<EuiComboBoxOptionOption<string>>())
@@ -40,7 +39,7 @@ export const SuggestionsQuestionEditor = ({ question, setValue, invalid, languag
     }
     setSelected(sel)
     setOptions(opts)
-  }, [ctx, question, question.fact.raw, language])
+  }, [ctx, question, question.fact.raw, ctx.locale])
 
   const onCreateOption = (searchValue: string, flattenedOptions: EuiComboBoxOptionOption[] = []): void => {
     if (!searchValue) {

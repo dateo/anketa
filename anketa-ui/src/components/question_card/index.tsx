@@ -7,10 +7,9 @@ import { DateQuestionEditor } from './date_question_editor'
 
 export interface QuestionCardProps {
   question: Question
-  language: string
 }
 
-export const QuestionCard = ({ question, language }: QuestionCardProps): JSX.Element => {
+export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
   const ctx = useContext(AnketaContext)
   const evalCtx = useContext(EvaluationContext)
   const [invalid, setInvalid] = useState(false)
@@ -56,7 +55,10 @@ export const QuestionCard = ({ question, language }: QuestionCardProps): JSX.Ele
     const validator = question.getValidator<NumericValidator>()
     const min = (validator?.min) ? question.getValidator<NumericValidator>()?.min : undefined
     const max = (validator?.max) ? question.getValidator<NumericValidator>()?.max : undefined
-    const val = question.fact.raw?.toString()
+    let val: number | undefined = question.fact.getFloatValue(ctx.i18nContext)
+    if (isNaN(val)) {
+      val = undefined
+    }
 
     return (
       <EuiFieldNumber
@@ -166,10 +168,10 @@ export const QuestionCard = ({ question, language }: QuestionCardProps): JSX.Ele
       return getOpenQuestionEditor(question)
     }
     if (question instanceof DateQuestion) {
-      return (<DateQuestionEditor question={question} setValue={setValue} invalid={invalid} language={language}></DateQuestionEditor>)
+      return (<DateQuestionEditor question={question} setValue={setValue} invalid={invalid}></DateQuestionEditor>)
     }
     if (question instanceof SuggestionsQuestion) {
-      return (<SuggestionsQuestionEditor question={question} setValue={setValue} invalid={invalid} language={language}></SuggestionsQuestionEditor>)
+      return (<SuggestionsQuestionEditor question={question} setValue={setValue} invalid={invalid}></SuggestionsQuestionEditor>)
     }
     if (question instanceof OptionsQuestion) {
       return getOptionsQuestionEditor(question)

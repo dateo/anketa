@@ -6,12 +6,6 @@ import { GroupCard } from '../group_card'
 import { RowCard } from '../row_card'
 import { QuestionCard } from '../question_card'
 
-/**
-export type EvaluationContextProps = {
-  evaluationId: 0,
-  nextEvaluationId: (): any => {}
-}
- */
 export const EvaluationContext = createContext({
   evaluationId: 0,
   nextEvaluationId: (): any => {}
@@ -49,9 +43,9 @@ export class AnketaEuiContext extends ExecutionContext {
 
   public componentForItem (item: Item): JSX.Element {
     return (
-            <div>
-                Unhandled item type: <pre>{JSON.stringify(item.save, null, 2)}</pre>
-            </div>
+      <div>
+          Unhandled item type: <pre>{JSON.stringify(item.save, null, 2)}</pre>
+      </div>
     )
   }
 
@@ -67,7 +61,7 @@ export class AnketaEuiContext extends ExecutionContext {
         }
         if (child instanceof Question) {
           if (child.type === ItemType.Question) {
-            result.push(<QuestionCard key={child.path} question={child} language={this.i18nContext.locale.language}></QuestionCard>)
+            result.push(<QuestionCard key={child.path} question={child}></QuestionCard>)
           }
         }
       }
@@ -93,7 +87,11 @@ export const AnketaContextProvider = ({ catalog, locale, children }: AnketaConte
     if (!ctx) {
       setCtx(new AnketaEuiContext(catalog, locale))
     } else {
-      ctx.i18nContext.locale = new Intl.Locale(locale)
+      if (locale.toLowerCase() !== ctx.i18nContext.locale.baseName.toLowerCase()) {
+        const newCtx = new AnketaEuiContext(catalog, locale)
+        newCtx.catalog = ctx.catalog
+        setCtx(newCtx)
+      }
     }
   }, [ctx, catalog, locale])
 
@@ -101,14 +99,14 @@ export const AnketaContextProvider = ({ catalog, locale, children }: AnketaConte
     return (<div/>)
   }
   return (
-        <EuiContext i18n={ctx.i18n}>
-          <EvaluationContext.Provider value={evaluationId}>
-            <AnketaContext.Provider value={ctx}>
+      <EvaluationContext.Provider value={evaluationId}>
+        <AnketaContext.Provider value={ctx}>
+          <EuiContext i18n={ctx.i18n}>
             <EuiForm component="form">
               {children}
             </EuiForm>
-            </AnketaContext.Provider>
-          </EvaluationContext.Provider>
-        </EuiContext>
+          </EuiContext>
+        </AnketaContext.Provider>
+      </EvaluationContext.Provider>
   )
 }

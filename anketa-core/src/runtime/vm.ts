@@ -76,7 +76,6 @@ export class VM {
       window.addEventListener('message', handleMessage)
       if (this.iframe.contentWindow) {
         const sendScope = JSON.parse(JSON.stringify(scope))
-        console.log('eval Call', src, scope, sendScope)
         this.iframe.contentWindow.postMessage({ id: this.receiverId, corelationId: _correlationId, src, scope: sendScope }, '*')
       }
     })

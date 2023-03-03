@@ -163,12 +163,10 @@ export class FactEvaluator<T extends EvaluatorValue> extends Evaluator<T> {
       throw new Error('Evaluator holds incompatible type')
     }
     const setter = (newVal: T): void => {
-      console.log('SETTER', newVal)
       if (this.isEvaluatorValue(newVal)) {
         fact.raw = this.asEvaluatorValue(newVal)
-        console.log('SETTER', newVal, fact.raw)
       } else {
-        console.log('NON-SETTER', newVal, fact.raw, typeof newVal)
+        console.debug('NON-SETTER', newVal, fact.raw, typeof newVal)
       }
     }
     super(formula, getter, setter)

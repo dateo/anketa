@@ -8,10 +8,9 @@ export interface DateQuestionEditorProps {
   question: DateQuestion
   setValue: (val: EvaluatorValue) => void
   invalid: boolean
-  language: string
 }
 
-export const DateQuestionEditor = ({ question, setValue, invalid, language }: DateQuestionEditorProps): JSX.Element => {
+export const DateQuestionEditor = ({ question, setValue, invalid }: DateQuestionEditorProps): JSX.Element => {
   const ctx = useContext(AnketaContext)
   let locale = ctx.i18nContext.language
   const dfAny = ctx.i18nContext.dateFormat as any

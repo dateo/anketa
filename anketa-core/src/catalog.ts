@@ -63,8 +63,6 @@ export class Catalog extends Item {
     qAge.factEvaluator = (new FactEvaluator('now.getFullYear() - personal.birthday.value.getFullYear()', qAge.fact))
     gPersonal.addChild(qAge)
 
-
-
     const qTest = new NumericQuestion('birthyear', [new Translation('en', 'Year of Birth'), new Translation('de', 'Geburtsjahr')])
     qTest.validator = new ScaleValidator(1900, new Date().getFullYear())
     gPersonal.addChild(qTest)

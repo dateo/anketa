@@ -76,7 +76,6 @@ export class ExecutionContext {
       }
     }
     // some additional veriables
-    result['now'] = new Date()
     return result
   }
 
@@ -94,12 +93,13 @@ export class ExecutionContext {
 
     const items = this.catalog.children.getFlatMap()
     const toResolveEvaluators = {} as any
+    resolved.now = new Date()
 
     items.forEach((item: Hierarchical) => {
       const id = item.path.substring(this.catalog.id.length + 1)
       if (item instanceof Question) {
         if (item.factEvaluator instanceof Evaluator) {
-          toResolveEvaluators[id+ '.value'] = item.factEvaluator
+          toResolveEvaluators[id + '.value'] = item.factEvaluator
           resolved[id + '.value'] = undefined
           resolved[id + '.old'] = item.fact.raw
           console.debug('EVAL', id, item.factEvaluator.formula)
@@ -153,6 +153,7 @@ export class ExecutionContext {
             result = undefined
           }
           resolved[k] = result
+          console.log('RESULT', k, result)
           if (toResolveEvaluators[k] instanceof Evaluator) {
             toResolveEvaluators[k].setter(resolved[k])
           }
