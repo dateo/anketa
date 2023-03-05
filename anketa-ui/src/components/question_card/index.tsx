@@ -89,7 +89,7 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
     const opts = new Array<EuiRadioGroupOption>()
     question.getOptions(ctx).forEach((v: TextMessage, k: string) => {
       const option: EuiRadioGroupOption = {
-        id: k,
+        id: question.path + '.' + k,
         label: ctx.i18nContext.render(v)
       }
       opts.push(option)
@@ -99,7 +99,7 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
         key={question.path}
         options={opts}
         idSelected={question.fact.raw?.toString()}
-        onChange={(id) => { setValue(id) }}
+        onChange={(id) => { setValue(id.substring(question.path.length + 1)) }}
         >
       </EuiRadioGroup>
     )

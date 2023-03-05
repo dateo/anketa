@@ -1,15 +1,15 @@
 import moment, { type Moment } from 'moment'
-import { type I18nContext } from '../i18n'
+import { I18nContext } from '../i18n'
 import { Evaluator, type EvaluatorValue } from './evaluator'
 import { type Serializable } from './serializable'
 
 export type FactValue = EvaluatorValue | string[] | Evaluator<EvaluatorValue> | undefined
 
-export class Fact implements Serializable {
-  raw: EvaluatorValue | FactValue
+export class Fact<T> implements Serializable {
+  raw: EvaluatorValue | T
   timestamp: number
 
-  constructor (val?: FactValue) {
+  constructor (val?: T) {
     if (val !== undefined && val !== '') {
       this.raw = val
       this.timestamp = Date.now()
@@ -18,7 +18,7 @@ export class Fact implements Serializable {
     }
   }
 
-  public setValue (val?: FactValue): void {
+  public setValue (val?: T | string, i18nContext?: I18nContext): void {
     if (this.raw !== val) {
       this.raw = val
       this.timestamp = Date.now()
@@ -100,5 +100,44 @@ export class Fact implements Serializable {
 
   render (ctx: I18nContext): string {
     return ctx.render(this.raw)
+  }
+}
+
+export class NumberFact extends Fact<number> {
+  public setValue (val?: string | number, i18nContext?: I18nContext): void {
+    if (val && (typeof val === 'string')) {
+      const ctx = i18nContext ?? I18nContext.Global
+      val = ctx.parseFloat(val)
+    }
+    if (this.raw !== val) {
+      this.raw = val
+      this.timestamp = Date.now()
+    }
+  }
+}
+
+export class IntegerFact extends Fact<number> {
+  public setValue (val?: string | number, i18nContext?: I18nContext): void {
+    if (val && (typeof val === 'string')) {
+      const ctx = i18nContext ?? I18nContext.Global
+      val = ctx.parseInt(val)
+    }
+    if (this.raw !== val) {
+      this.raw = val
+      this.timestamp = Date.now()
+    }
+  }
+}
+
+export class DateFact extends Fact<Date> {
+  public setValue (val?: string | Date, i18nContext?: I18nContext): void {
+    if (val && (typeof val === 'string')) {
+      const ctx = i18nContext ?? I18nContext.Global
+      val = ctx.parseDate(val)
+    }
+    if (this.raw !== val) {
+      this.raw = val
+      this.timestamp = Date.now()
+    }
   }
 }

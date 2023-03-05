@@ -1,8 +1,8 @@
-import { type Evaluator, readTextMessage, saveTextMessage, type TextMessage, Item, ItemType, Fact, type FactValue, QuestionType, type Validator, type ExecutionContext } from './'
+import { type Evaluator, readTextMessage, saveTextMessage, type TextMessage, Item, ItemType, Fact, FactValue, QuestionType, type Validator, type ExecutionContext, I18nContext } from './'
 import { type EvaluatorValue, PropertyEvaluator, FactEvaluator } from './base/evaluator'
 import { TextValidator, ValidationContext, validatorFromAny } from './validation'
 
-export abstract class Question extends Item {
+export abstract class Question<T: FactValue> extends Item {
   static readonly DEFAULT_VALIDATOR = new TextValidator()
   questionType: QuestionType
   /** longer description additonally to the title */
@@ -26,12 +26,12 @@ export abstract class Question extends Item {
   _validator?: Validator
 
   factEvaluator?: Evaluator<EvaluatorValue>
-  private _fact: Fact
+  private _fact: Fact<T>
 
   constructor (id: string, type: QuestionType, title: TextMessage) {
     super(id, ItemType.Question, title)
     this.questionType = type
-    this._fact = new Fact('')
+    this._fact = new Fact<T>()
     this.visible = true
   }
 
@@ -184,19 +184,23 @@ export abstract class Question extends Item {
     return this.validator.validate(ctx, this.fact)
   }
 
-  public get fact (): Fact {
+  public get fact (): Fact<T> {
     return this._fact
   }
 
-  public set fact (fact: Fact) {
+  public set fact (fact: Fact<T>) {
     this._fact = fact
   }
 
-  public setFactValue (val?: FactValue): void {
+  public setFactValue (val?: T | string, i18nContext?: I18nContext): void {
     if (this._fact) {
-      this._fact.setValue(val)
+      this._fact.setValue(val, i18nContext)
     } else {
-      this._fact = new Fact(val)
+      this._fact = new Fact<T>()
+      if (val) {
+        this._fact.setValue(val, i18nContext)
+      }
     }
   }
 }
+

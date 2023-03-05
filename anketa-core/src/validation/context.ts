@@ -1,6 +1,7 @@
 import { type ExecutionContext } from '../runtime'
 import { Fact, type FactValue } from '../base/fact'
 import { Diagnostics } from './diagnostics'
+import { I18nContext } from '../i18n'
 
 export class ValidationContext {
   diagnostics: Diagnostics
@@ -50,9 +51,9 @@ export class ValidationContext {
     this._fact = fact
   }
 
-  public setFactValue (val?: FactValue): ValidationContext {
+  public setFactValue (val?: FactValue, i18nContext?: I18nContext): ValidationContext {
     if (this.fact) {
-      this.fact.setValue(val)
+      this.fact.setValue(val, i18nContext)
     } else {
       this.fact = new Fact(val)
     }
