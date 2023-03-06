@@ -1,8 +1,8 @@
-import { type Evaluator, readTextMessage, saveTextMessage, type TextMessage, Item, ItemType, Fact, FactValue, QuestionType, type Validator, type ExecutionContext, I18nContext } from './'
+import { type Evaluator, readTextMessage, saveTextMessage, type TextMessage, Item, ItemType, Fact, QuestionType, type Validator, type ExecutionContext, type I18nContext } from './'
 import { type EvaluatorValue, PropertyEvaluator, FactEvaluator } from './base/evaluator'
 import { TextValidator, ValidationContext, validatorFromAny } from './validation'
 
-export abstract class Question<T: FactValue> extends Item {
+export abstract class Question<T extends EvaluatorValue> extends Item {
   static readonly DEFAULT_VALIDATOR = new TextValidator()
   questionType: QuestionType
   /** longer description additonally to the title */
@@ -25,7 +25,7 @@ export abstract class Question<T: FactValue> extends Item {
   // a validator to check the given fact
   _validator?: Validator
 
-  factEvaluator?: Evaluator<EvaluatorValue>
+  factEvaluator?: Evaluator<T>
   private _fact: Fact<T>
 
   constructor (id: string, type: QuestionType, title: TextMessage) {
@@ -100,7 +100,7 @@ export abstract class Question<T: FactValue> extends Item {
 
     if (Object.prototype.hasOwnProperty.call(o, 'fact') && (o.fact !== undefined)) {
       if ((o.fact.length > 1) && (o.fact[0] === '`') && (o.fact[o.fact.length - 1] === '`')) {
-        const ev = new FactEvaluator('true', this.fact)
+        const ev = new FactEvaluator<T>('true', this.fact)
         ev.read(o.fact)
         this.factEvaluator = ev
       } else {
@@ -203,4 +203,3 @@ export abstract class Question<T: FactValue> extends Item {
     }
   }
 }
-

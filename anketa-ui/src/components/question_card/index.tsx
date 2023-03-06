@@ -6,7 +6,7 @@ import { SuggestionsQuestionEditor } from './suggestions_question_editor'
 import { DateQuestionEditor } from './date_question_editor'
 
 export interface QuestionCardProps {
-  question: Question
+  question: Question<EvaluatorValue>
 }
 
 export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
@@ -52,7 +52,7 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
     )
   }
 
-  function getNumericQuestionEditor (question: OpenQuestion): JSX.Element {
+  function getNumericQuestionEditor (question: NumericQuestion): JSX.Element {
     const validator = question.getValidator<NumericValidator>()
     const min = (validator?.min) ? question.getValidator<NumericValidator>()?.min : undefined
     const max = (validator?.max) ? question.getValidator<NumericValidator>()?.max : undefined
@@ -94,11 +94,12 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
       }
       opts.push(option)
     })
+    const selectedId = question.fact.raw ? question.path + '.' + question.fact.raw?.toString() : undefined
     return (
       <EuiRadioGroup
         key={question.path}
         options={opts}
-        idSelected={question.fact.raw?.toString()}
+        idSelected={selectedId}
         onChange={(id) => { setValue(id.substring(question.path.length + 1)) }}
         >
       </EuiRadioGroup>
@@ -165,7 +166,7 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
     )
   }
 
-  function getEditor (question: Question): JSX.Element {
+  function getEditor (question: Question<EvaluatorValue>): JSX.Element {
     if (question instanceof OpenQuestion) {
       return getOpenQuestionEditor(question)
     }

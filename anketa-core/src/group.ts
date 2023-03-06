@@ -1,4 +1,4 @@
-import { readTextMessage, saveTextMessage, Item, ItemType, type TextMessage } from './'
+import { readTextMessage, saveTextMessage, Item, ItemType, type TextMessage, type Question, QuestionType, type EvaluatorValue } from './'
 
 export class Group extends Item {
   /** longer description additonally to the title */
@@ -35,6 +35,13 @@ export class Row extends Group {
 export class Matrix extends Group {
   constructor (id: string, title: TextMessage) {
     super(id, title, ItemType.Matrix)
+  }
+
+  public addChild (item: Item): void {
+    if ((item.type !== ItemType.Question) && ((item as Question<EvaluatorValue>).questionType !== QuestionType.Likert)) {
+      throw new Error('Only LikertQuestions can be added to a matrix')
+    }
+    super.addChild(item)
   }
 }
 

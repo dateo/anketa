@@ -1,6 +1,6 @@
 import { Question, QuestionType, type Options, OptionsValidator, type TextMessage, OptionMap, type ExecutionContext } from '.'
 
-export class OptionsQuestion extends Question {
+export class OptionsQuestion extends Question<number> {
   private _options: Options
 
   constructor (id: string, title: TextMessage, options: Options, type?: QuestionType) {

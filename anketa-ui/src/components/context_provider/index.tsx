@@ -5,6 +5,7 @@ import { Item } from 'anketa-core'
 import { GroupCard } from '../group_card'
 import { RowCard } from '../row_card'
 import { QuestionCard } from '../question_card'
+import { MatrixCard } from '../matrix_card'
 
 export const EvaluationContext = createContext({
   evaluationId: 0,
@@ -55,6 +56,9 @@ export class AnketaEuiContext extends ExecutionContext {
       if (child instanceof Item) {
         if (child.type === ItemType.Row) {
           result.push(<RowCard key={child.path} row={child}></RowCard>)
+        }
+        if (child.type === ItemType.Matrix) {
+          result.push(<MatrixCard key={child.path} matrix={child}></MatrixCard>)
         }
         if (child.type === ItemType.Group) {
           result.push(<GroupCard key={child.path} group={child}></GroupCard>)

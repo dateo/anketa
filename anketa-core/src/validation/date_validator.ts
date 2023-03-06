@@ -1,4 +1,4 @@
-import { GlobalMessages, Translation, ValidatorType, type ExecutionContext, type Fact } from '..'
+import { GlobalMessages, Translation, ValidatorType, type ExecutionContext, type Fact, type EvaluatorValue } from '..'
 import { ValidationContext, ValidationError, Validator } from '.'
 import moment from 'moment'
 
@@ -19,7 +19,7 @@ export class DateValidator extends Validator {
     GlobalMessages.setTranslations(DateValidator.numeric_errors_nan, [new Translation('en', 'Value is not a number'), new Translation('de', 'Eingabe ist keien Zahl')])
   }
 
-  public validate (ctx: ExecutionContext, fact: Fact): ValidationContext {
+  public validate (ctx: ExecutionContext, fact: Fact<EvaluatorValue>): ValidationContext {
     const result = new ValidationContext(fact)
     const nVal: Date = fact.getDateValue(ctx.i18nContext)
     if (!nVal) {

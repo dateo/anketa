@@ -1,4 +1,4 @@
-import { Item, ItemType, Group, SuggestionsQuestion, OpenQuestion, LikertQuestion, Translation, OptionMap, ScaleValidator, type TextMessage, TextValidator, TextValidatorType, OptionsQuestion, NumericQuestion, DateQuestion, Row, LikertScale } from './'
+import { Item, ItemType, Group, SuggestionsQuestion, OpenQuestion, LikertQuestion, Translation, OptionMap, ScaleValidator, type TextMessage, TextValidator, TextValidatorType, OptionsQuestion, NumericQuestion, DateQuestion, Row, LikertScale, Matrix } from './'
 import { FactEvaluator, PropertyEvaluator } from './base/evaluator'
 
 export class Catalog extends Item {
@@ -62,10 +62,10 @@ export class Catalog extends Item {
     qAge.validator = new ScaleValidator(6, 130)
     qAge.readonly = true
     qAge.visibleEvaluator = new PropertyEvaluator<boolean>('personal.birthday.value !== undefined', qAge, 'visible')
-    qAge.factEvaluator = (new FactEvaluator('now.getFullYear() - personal.birthday.value.getFullYear()', qAge.fact))
+    qAge.factEvaluator = (new FactEvaluator<number>('now.getFullYear() - personal.birthday.value.getFullYear()', qAge.fact))
     gPersonal.addChild(qAge)
 
-    const gSatisfaction = new Group('satisfaction', [new Translation('en', 'Satisfaction'), new Translation('de', 'Zufriedenheit')])
+    const gSatisfaction = new Matrix('satisfaction', [new Translation('en', 'Satisfaction'), new Translation('de', 'Zufriedenheit')])
     gSatisfaction.help = [new Translation('en', 'Your satisfaction with the service.'), new Translation('de', 'Zufriedenheit mit der Dienstleistung')]
     Catalog._default.addChild(gSatisfaction)
     const qAllCool = new LikertQuestion('all_cool', [new Translation('en', 'Anketa is cool'), new Translation('de', 'Anketa ist töfte')], LikertScale.agreement_5)

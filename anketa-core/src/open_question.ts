@@ -1,7 +1,7 @@
 import { Question, QuestionType } from './'
 import type { TextMessage } from './i18n'
 
-export class OpenQuestion extends Question {
+export class OpenQuestion extends Question<string> {
   constructor (id: string, title: TextMessage) {
     super(id, QuestionType.Open, title)
   }

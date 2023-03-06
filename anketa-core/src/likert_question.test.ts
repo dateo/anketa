@@ -4,7 +4,7 @@ describe('testing LikertQuestion class ', () => {
   test('constructor', () => {
     GlobalMessages.setTranslations('question.one.title', [new Translation('en', 'Question One'), new Translation('de', 'Frage eins')])
     const question = new LikertQuestion('question', 'question.one.title', LikertScale.agreement_5)
-    expect(question.questionType).toBe(QuestionType.Numeric)
+    expect(question.questionType).toBe(QuestionType.Likert)
     expect(`${question.title}`).toBe('Question One')
     let ctx = new I18nContext('de-DE')
     expect(ctx.render(question.title)).toBe('Frage eins')

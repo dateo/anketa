@@ -3,14 +3,14 @@ import { I18nContext } from '../i18n'
 import { Evaluator, type EvaluatorValue } from './evaluator'
 import { type Serializable } from './serializable'
 
-export type FactValue = EvaluatorValue | string[] | Evaluator<EvaluatorValue> | undefined
+export type FactValue = EvaluatorValue | Evaluator<EvaluatorValue> | undefined
 
-export class Fact<T> implements Serializable {
-  raw: EvaluatorValue | T
+export class Fact<T extends EvaluatorValue> implements Serializable {
+  raw: FactValue
   timestamp: number
 
   constructor (val?: T) {
-    if (val !== undefined && val !== '') {
+    if (val !== undefined && this.toString() !== '') {
       this.raw = val
       this.timestamp = Date.now()
     } else {
@@ -62,7 +62,7 @@ export class Fact<T> implements Serializable {
   }
 
   public toString (): string {
-    if (this.raw === undefined) {
+    if ((this.raw === undefined) || (this.raw === null)) {
       return ''
     }
     if (Array.isArray(this.raw)) {
@@ -72,7 +72,10 @@ export class Fact<T> implements Serializable {
       this.raw.toString()
     }
     // eslint-disable-next-line @typescript-eslint/no-base-to-string
-    return this.raw.toString()
+    if (Object.prototype.hasOwnProperty.call(this.raw, 'toString')) {
+      return this.raw.toString()
+    }
+    return 'N/A'
   }
 
   public getDateValue (i18nContext: I18nContext): Date {

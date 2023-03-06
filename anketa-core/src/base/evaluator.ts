@@ -7,10 +7,10 @@ import { VMScript } from 'vm2'
 import type jsep from 'jsep'
 import { parse } from 'expression-eval'
 
-export type EvaluatorValue = boolean | string | number | Date | undefined
+export type EvaluatorValue = boolean | string | string[] | number | Date | undefined
 
-export type getter<T extends EvaluatorValue> = () => T
-export type setter<T extends EvaluatorValue> = (newVal: T) => void
+export type getter<T extends EvaluatorValue> = () => T | undefined
+export type setter = (newVal: EvaluatorValue) => void
 
 export class Evaluator<T extends EvaluatorValue> implements Serializable {
   // https://github.com/EricSmekens/jsep
@@ -21,9 +21,9 @@ export class Evaluator<T extends EvaluatorValue> implements Serializable {
   _previousResult?: T
   script!: VMScript | jsep.Expression
   readonly getter: getter<T>
-  readonly setter: setter<T>
+  readonly setter: setter
 
-  constructor (formula: string, getter: getter<T>, setter: setter<T>) {
+  constructor (formula: string, getter: getter<T>, setter: setter) {
     formula = formula.trim()
     if (formula === '') {
       throw new Error('formula must not be empty')
@@ -144,10 +144,10 @@ export class Evaluator<T extends EvaluatorValue> implements Serializable {
 
 export class PropertyEvaluator<T extends EvaluatorValue> extends Evaluator<T> {
   constructor (formula: string, object: any, propertyName: string) {
-    const getter = (): T => {
+    const getter = (): T | undefined => {
       return Object.prototype.hasOwnProperty.call(object, propertyName) as T
     }
-    const setter = (newVal: T): void => {
+    const setter = (newVal: EvaluatorValue): void => {
       object[propertyName] = newVal
     }
     super(formula, getter, setter)
@@ -155,14 +155,14 @@ export class PropertyEvaluator<T extends EvaluatorValue> extends Evaluator<T> {
 }
 
 export class FactEvaluator<T extends EvaluatorValue> extends Evaluator<T> {
-  constructor (formula: string, fact: Fact) {
+  constructor (formula: string, fact: Fact<T>) {
     const getter = (): T => {
       if (this.isEvaluatorValue(fact.raw)) {
         return this.asEvaluatorValue(fact.raw) as T
       }
       throw new Error('Evaluator holds incompatible type')
     }
-    const setter = (newVal: T): void => {
+    const setter = (newVal: EvaluatorValue): void => {
       if (this.isEvaluatorValue(newVal)) {
         fact.raw = this.asEvaluatorValue(newVal)
       } else {

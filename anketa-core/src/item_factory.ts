@@ -1,6 +1,6 @@
-import { Catalog, OpenQuestion, SuggestionsQuestion, type Question, type Item, QuestionType, Group, ItemType, NumericQuestion, OptionsQuestion, ScaleQuestion, DateQuestion, Row, Page, LikertQuestion } from './'
+import { Catalog, OpenQuestion, SuggestionsQuestion, type Question, type Item, QuestionType, Group, ItemType, NumericQuestion, OptionsQuestion, ScaleQuestion, DateQuestion, Row, Page, LikertQuestion, type EvaluatorValue, Matrix } from './'
 
-export function questionFromAny (src: any): Question {
+export function questionFromAny (src: any): Question<EvaluatorValue> {
   if (!Object.prototype.hasOwnProperty.call(src, 'questionType')) {
     throw new Error('no questionType specified')
   }
@@ -66,6 +66,10 @@ export function itemFromAny (src: any): Item {
     case ItemType.Catalog: {
       const cat = new Catalog('t_m_p', 'import')
       return cat.read(src)
+    }
+    case ItemType.Matrix: {
+      const grp = new Matrix('t_m_p', 'import')
+      return grp.read(src)
     }
     case ItemType.Group: {
       const grp = new Group('t_m_p', 'import')

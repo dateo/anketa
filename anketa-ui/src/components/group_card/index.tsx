@@ -1,5 +1,5 @@
 import React, { useContext } from 'react'
-import { EuiDescribedFormGroup, EuiFlexItem, EuiTitle } from '@elastic/eui'
+import { EuiDescribedFormGroup, EuiFormFieldset, EuiTitle } from '@elastic/eui'
 import { AnketaContext } from '../context_provider'
 import { type Group } from 'anketa-core'
 
@@ -23,9 +23,9 @@ export const GroupCard = ({ group }: GroupCardProps): JSX.Element => {
     )
   }
   return (
-  <EuiFlexItem key={group.id} grow={true}>
+  <EuiFormFieldset key={group.id}>
     {ctx.childrenForItem(group)}
-  </EuiFlexItem>
+  </EuiFormFieldset>
   )
 }
 

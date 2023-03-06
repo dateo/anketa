@@ -1,4 +1,4 @@
-import { type Fact, type ExecutionContext, GlobalMessages, Translation, ValidatorType } from '..'
+import { type Fact, type ExecutionContext, GlobalMessages, Translation, ValidatorType, type EvaluatorValue } from '..'
 import { NumericValidator, type ValidationContext, ValidationError } from '.'
 
 export class ScaleValidator extends NumericValidator {
@@ -22,7 +22,7 @@ export class ScaleValidator extends NumericValidator {
     GlobalMessages.setTranslations(ScaleValidator.range_errors_out_of_scale, [new Translation('en', 'Value not on scale'), new Translation('de', 'Eingabewert nicht auf der Skala')])
   }
 
-  public validate (ctx: ExecutionContext, fact: Fact): ValidationContext {
+  public validate (ctx: ExecutionContext, fact: Fact<EvaluatorValue>): ValidationContext {
     const result = super.validate(ctx, fact)
     let nVal: number
     if (this.decimals > 0) {

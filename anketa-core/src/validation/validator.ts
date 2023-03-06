@@ -1,4 +1,4 @@
-import { type Serializable, ValidatorType, type ExecutionContext, type Fact } from '../'
+import { type Serializable, ValidatorType, type ExecutionContext, type Fact, type EvaluatorValue } from '../'
 import { type ValidationContext } from './'
 
 export type validatorFunction<T> = (val: T) => boolean
@@ -32,7 +32,7 @@ export abstract class Validator implements Serializable {
     }
   }
 
-  public validate (ctx: ExecutionContext, fact: Fact): ValidationContext {
+  public validate (ctx: ExecutionContext, fact: Fact<EvaluatorValue>): ValidationContext {
     throw new Error('not implemented')
   }
 

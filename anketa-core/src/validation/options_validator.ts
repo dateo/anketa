@@ -1,4 +1,4 @@
-import { GlobalMessages, Translation, ValidatorType, type ExecutionContext, type TextMessage, type Options, type Fact } from '..'
+import { GlobalMessages, Translation, ValidatorType, type ExecutionContext, type TextMessage, type Options, type Fact, type EvaluatorValue } from '..'
 import { ValidationContext, ValidationError, Validator } from '.'
 
 export class OptionsValidator extends Validator {
@@ -30,7 +30,7 @@ export class OptionsValidator extends Validator {
     this.multiple_choice = false
   }
 
-  public validate (ctx: ExecutionContext, fact: Fact): ValidationContext {
+  public validate (ctx: ExecutionContext, fact: Fact<EvaluatorValue>): ValidationContext {
     const result = new ValidationContext(fact)
     const val = fact.getStrValue(ctx.i18nContext)
     const options = ctx.getOptions(this._options)
