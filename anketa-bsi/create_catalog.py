@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+from pathlib import Path
+import yaml
+import re
+import docx
+from simplify_docx import simplify
+
+sectionMatch = re.compile(r'\b(([A-Z]{3})\.(([0-9]+\.)*[0-9]+))\s*([^\r\n]*)$')
+
+def newMessage(text):
+  return [{
+    'language': 'de',
+    'message': text
+  }]
+
+def appendMessage(current, text):
+  if not 'description' in current:
+    current['description'] = newMessage(text)
+  else:
+    current['description'][0]['message'] = current['description'][0]['message'] + text
+
+documents = []
+
+def readDocument(srcFile):
+  print("Rading", srcFile)
+  # coerce to JSON using the standard options
+  simplified = simplify(docx.Document(srcFile), {"ignore-empty-paragraphs": True, "friendly-names": True})
+  sourceElements  =simplified['VALUE'][0]['VALUE']
+
+  document = None
+  chapter = {}
+  sections = []
+
+  subChapters = []
+  paragraphs = []
+  current = None
+  lastWasBullet = False
+
+  for element in sourceElements:
+
+    if element["TYPE"] == "table":
+      tableData = []
+      for row in element["VALUE"]:
+        if row["TYPE"] != "table-row":
+          continue
+        rowData = []
+        for cell in row["VALUE"]:
+          if cell["TYPE"] != "table-cell":
+            continue
+          for para in cell["VALUE"]:
+            if para["TYPE"] == "paragraph":
+              for txt in para["VALUE"]:
+                if txt["TYPE"] == "text":
+                  rowData.append(txt["VALUE"])
+                  break
+        tableData.append(rowData)
+
+      if len(tableData) > 1:
+        tblDef = ""
+        for heading in tableData[0]:
+          tblDef += '| ' + heading
+        tblDef += ' |\n'
+        for heading in tableData[0]:
+          tblDef += '|------'
+        tblDef += '|\n'
+        for i in range(len(tableData) - 1):
+          rowDef = ""
+          for dataPoint in tableData[i+1]:
+            rowDef += ' | ' + dataPoint
+          rowDef += ' |'
+          tblDef += rowDef.strip() + '\n'
+
+        appendMessage(current, '\n' +  tblDef + '\n<br/>\n\n')
+
+    if element["TYPE"] == "paragraph":
+      paraElem = element["VALUE"]
+      if hasattr(paraElem, "__len__"):
+        cpy = paraElem
+        for p in cpy:
+          paraElem = p
+          if paraElem["TYPE"] == "text":
+            break
+#      if paraElem["TYPE"] != "text":
+#        print(paraElem["TYPE"])
+
+      text = paraElem["VALUE"]
+      styleName = "Normal"
+      if "style" in element is not None and "name" in element["style"] is not None:
+        styleName = element["style"]["name"]
+
+    if document is None:
+      titleMatch = sectionMatch.match(text)
+      document = {
+        'id': titleMatch.group(1),
+        'type':  'Section',
+        'sectionType': 'Volume',
+        'title': newMessage(text),
+        'children': sections,
+      }
+      current = document
+
+    elif styleName == 'heading 1':
+      subChapters = []
+      chapter = {
+        'id': text,
+        'type':  'Section',
+        'sectionType': 'Chapter',
+        'title': newMessage(text),
+        'children' :  subChapters,
+      }
+      current = chapter
+      sections.append(chapter)
+
+    elif styleName == 'heading 2':
+      paragraphs = []
+      subChapter = {
+        'id': text,
+        'type':  'Section',
+        'sectionType': 'SubChapter',
+        'title': newMessage(text),
+        'children' :  paragraphs,
+      }
+      if current is not None and "children" in current and len(current["children"])==0:
+        del current["children"]
+      current = subChapter
+      subChapters.append(subChapter)
+    elif styleName == 'heading 3':
+      paragraph = {
+        'id': text,
+        'type':  'Section',
+        'sectionType': 'Paragraph',
+        'title': newMessage(text),
+      }
+      if current is not None and "children" in current and len(current["children"])==0:
+        del current["children"]
+      current = paragraph
+      paragraphs.append(paragraph)
+    elif styleName == 'Normal':
+      if "style" in element is not None and "numPr" in element["style"] is not None:
+        appendMessage(current, " * " + text.strip() + '\n')
+        lastWasBullet = True
+      else:
+        if lastWasBullet:
+          text = '\n' + text.strip()
+          lastWasBullet = False
+        else:
+          text = text.strip()
+
+        appendMessage(current,text + '\n\n')
+    else:
+      print(text)
+      print('-----------------')
+
+  documents.append(document)
+
+
+files = Path("Edition_2023_Word").glob('???.?.*.docx')
+for file in files:
+  readDocument(file)
+
+# readDocument('Edition_2023_Word/APP.1.1 Office-Produkte.docx')
+
+catalog = {
+  'id': 'bsi2023',
+  'type': 'Catalog',
+  'title': newMessage('BSI Katalog 2023 Edition'),
+  'children': documents
+}
+
+def str_presenter(dumper, data):
+  data = data.strip()
+  if len(data.splitlines()) > 1:  # check for multiline string
+    return dumper.represent_scalar('tag:yaml.org,2002:str', data, style='|')
+  return dumper.represent_scalar('tag:yaml.org,2002:str', data)
+
+yaml.add_representer(str, str_presenter)
+yaml.default_flow_style = False
+
+with open('bsi2023.yml', 'w') as f:
+  f.write(yaml.dump(catalog, sort_keys=False, allow_unicode=True, width=100000, line_break='\n'))
+
+with open('../anketa-ui/src/bsi2023.ts', 'w') as f:
+  f.write('import { Catalog, Translation } from \'anketa-core\'\n')
+  f.write('import { load as ymlLoad } from \'js-yaml\'\n\n')
+  f.write('export class Bsi2023Catalog extends Catalog {\n')
+  f.write('  private static _instance: Bsi2023Catalog\n\n')
+
+  f.write('  constructor () {\n')
+  f.write('    super(\'bsi2023\', new Translation(\'de\', \'BSI Katalog 2023 Edition\'))\n')
+  f.write('  }\n\n')
+
+  f.write('  public static get instance (): Bsi2023Catalog {\n')
+  f.write('    if (Bsi2023Catalog._instance !== undefined) {\n')
+  f.write('      return Bsi2023Catalog._instance\n')
+  f.write('    }\n')
+  f.write('    /* eslint-disable no-useless-escape */\n')
+  f.write('    const src = `' + yaml.dump(catalog, sort_keys=False, allow_unicode=True, width=100000, line_break='\n') +  '`\n')
+  f.write('    Bsi2023Catalog._instance = new Bsi2023Catalog()\n')
+  f.write('    Bsi2023Catalog._instance.read(ymlLoad(src))\n')
+  f.write('    return Bsi2023Catalog._instance\n')
+  f.write('  }\n')
+  f.write('}\n')
+
+
