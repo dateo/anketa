@@ -1,5 +1,0 @@
-base:
-  personal:
-    age:
-      type: One
-      title: base.personal.age.title

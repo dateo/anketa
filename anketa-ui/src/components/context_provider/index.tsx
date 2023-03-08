@@ -1,11 +1,12 @@
 import React, { type ReactNode, createContext, useState, useEffect } from 'react'
 import { EuiContext, EuiForm } from '@elastic/eui'
-import { ExecutionContext, I18nContext, Catalog, ItemType, type Hierarchical, Question } from 'anketa-core'
+import { ExecutionContext, I18nContext, Catalog, ItemType, type Hierarchical, Question, type Section, type Row, type Matrix, type Group } from 'anketa-core'
 import { Item } from 'anketa-core'
 import { GroupCard } from '../group_card'
 import { RowCard } from '../row_card'
 import { QuestionCard } from '../question_card'
 import { MatrixCard } from '../matrix_card'
+import { SectionCard } from '../section_card'
 
 export const EvaluationContext = createContext({
   evaluationId: 0,
@@ -55,13 +56,16 @@ export class AnketaEuiContext extends ExecutionContext {
     item.children.forEach((child: Hierarchical) => {
       if (child instanceof Item) {
         if (child.type === ItemType.Row) {
-          result.push(<RowCard key={child.path} row={child}></RowCard>)
+          result.push(<RowCard key={child.path} row={child as Row}></RowCard>)
         }
         if (child.type === ItemType.Matrix) {
-          result.push(<MatrixCard key={child.path} matrix={child}></MatrixCard>)
+          result.push(<MatrixCard key={child.path} matrix={child as Matrix} stripes={true}></MatrixCard>)
         }
         if (child.type === ItemType.Group) {
-          result.push(<GroupCard key={child.path} group={child}></GroupCard>)
+          result.push(<GroupCard key={child.path} group={child as Group}></GroupCard>)
+        }
+        if (child.type === ItemType.Section) {
+          result.push(<SectionCard key={child.path} section={child as Section}></SectionCard>)
         }
         if (child instanceof Question) {
           if (child.type === ItemType.Question) {

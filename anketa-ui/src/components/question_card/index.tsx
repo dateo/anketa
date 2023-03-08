@@ -198,7 +198,7 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
   return (
     <EuiFlexItem key={question.path}
       grow={false}
-      style={{ display: displayMode, minWidth: '200px' }}>
+      style={{ display: displayMode, minWidth: '200px', width: '100%' }}>
       <EuiFormRow
         label={ctx.i18nContext.render(question.title)}
         helpText={ctx.i18nContext.render(question.description)}

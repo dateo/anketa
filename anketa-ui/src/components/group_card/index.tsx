@@ -9,6 +9,10 @@ export interface GroupCardProps {
 
 export const GroupCard = ({ group }: GroupCardProps): JSX.Element => {
   const ctx = useContext(AnketaContext)
+
+  if (!group.visible) {
+    return <div></div>
+  }
   if (group.description) {
     return (
       <EuiDescribedFormGroup

@@ -1,0 +1,17 @@
+import { itemFromAny } from 'anketa-core'
+import { dump as ymlDump } from 'js-yaml'
+import { Bsi2023Catalog } from './bsi2023'
+
+describe('BSI Catalog Tset ', () => {
+  test('complex serialization', () => {
+    const catalog = Bsi2023Catalog.instance
+    const ser = catalog.save()
+    const read = itemFromAny(ser)
+    const ser2 = read.save()
+    // should be same as source
+    expect(ser).toMatchObject(ser2)
+
+    // default catalog
+    console.log(ymlDump(Bsi2023Catalog.instance.save()))
+  })
+})

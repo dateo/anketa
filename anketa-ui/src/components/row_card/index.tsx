@@ -10,6 +10,9 @@ export interface RowCardProps {
 
 export const RowCard = ({ row }: RowCardProps): JSX.Element => {
   const ctx = useContext(AnketaContext)
+  if (!row.visible) {
+    return <div></div>
+  }
   return (
     <EuiFlexGroup wrap={true} key={row.id}>
       {ctx.childrenForItem(row)}

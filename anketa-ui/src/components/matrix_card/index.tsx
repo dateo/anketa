@@ -1,15 +1,19 @@
 import React, { useContext } from 'react'
-import { EuiDescribedFormGroup, EuiFormFieldset, EuiTitle } from '@elastic/eui'
+import { EuiDescribedFormGroup, EuiFormFieldset, EuiFormRow, EuiTitle } from '@elastic/eui'
 import { AnketaContext } from '../context_provider'
 import { type LikertQuestion, type TextMessage, type Matrix, type Hierarchical } from 'anketa-core'
 
 export interface MatrixCardProps {
   matrix: Matrix
+  stripes: boolean
 }
 
-export const MatrixCard = ({ matrix }: MatrixCardProps): JSX.Element => {
+export const MatrixCard = ({ matrix, stripes }: MatrixCardProps): JSX.Element => {
   const ctx = useContext(AnketaContext)
 
+  if (!matrix.visible) {
+    return <div></div>
+  }
   if (matrix.children.size === 0) {
     console.warn('Emtpty matrix', matrix.id)
     return (<div>empty matrix</div>)
@@ -18,28 +22,45 @@ export const MatrixCard = ({ matrix }: MatrixCardProps): JSX.Element => {
   function getTable (): JSX.Element {
     const header = new Array<JSX.Element>()
     const items = new Array<JSX.Element>()
+    let lineNo = 1
     matrix.children.forEach((item: Hierarchical) => {
       const line = new Array<JSX.Element>()
       const q = item as LikertQuestion
       const opts = q.getOptions(ctx)
+      const cellWidth = `${75 / opts.size}%`
+      let bgColor = '#ffffff'
+      if (stripes && (lineNo % 2 === 0)) {
+        bgColor = '#F5F7FA'
+      }
+
       if (header.length === 0) {
-        header.push(<th>&nbsp;</th>)
+        header.push(<th key={`${item.path}.l${lineNo}`} style={{ backgroundColor: bgColor, borderBottom: 'solid 1px #F5F7FA' }}>&nbsp;</th>)
         opts.forEach((value: TextMessage, key: string) => {
-          header.push(<th style={{ textAlign: 'center', verticalAlign: 'middle' }} id={item.path + '.' + key}>{ctx.i18nContext.render(value)}</th>)
+          header.push(<th style={{ borderBottom: 'solid 1px #F5F7FA', padding: '8px', width: cellWidth, textAlign: 'center', verticalAlign: 'top', backgroundColor: bgColor }} key={item.path + '.k' + key}>&nbsp;{ctx.i18nContext.render(value)}&nbsp;</th>)
         })
       }
 
-      line.push((<td align="left" style={{ textAlign: 'center', verticalAlign: 'middle' }} id={item.path}><span>{ctx.i18nContext.render(q.title)}</span></td>))
+      line.push((<td align="left" style={{ minWidth: '110px', marginRight: '60px', textAlign: 'left', verticalAlign: 'middle', backgroundColor: bgColor }} key={item.path}><span>{ctx.i18nContext.render(q.title)}</span></td>))
       opts.forEach((value: TextMessage, key: string) => {
-        line.push(<td align="center" style={{ textAlign: 'center', verticalAlign: 'middle' }} id={item.path + '.' + key}><input type="radio" name={item.path} id={item.path + '.' + key} key={item.path + '.' + key} onChange={() => {}}></input></td>)
+        line.push(<td align="center" style={{ width: cellWidth, textAlign: 'center', verticalAlign: 'middle', backgroundColor: bgColor }} key={item.path + '.' + key}><input type="radio" name={item.path} id={item.path + '.' + key} key={item.path + '.' + key} onChange={() => {}}></input></td>)
       })
-      items.push(<tr>{line}</tr>)
+      lineNo++
+      items.push(<tr key={`${item.path}.l${lineNo}`}>{line}</tr>)
     })
 
+    const errors = undefined
+    const invalid = false
     return (
-      <table style={{ border: '4px', borderColor: 'black', borderSpacing: 2, background: 'silver' }}>
+      <EuiFormRow
+        label={ctx.i18nContext.render(matrix.title)}
+        helpText={ctx.i18nContext.render(matrix.description)}
+        isInvalid={invalid}
+        error={errors}>
+      <EuiFormFieldset key={matrix.id}>
+
+      <table style={{ margin: 6, padding: 6 }}>
         <thead>
-          <tr>
+          <tr style={{ backgroundColor: '#FAFBFD' }}>
             {header}
           </tr>
         </thead>
@@ -47,6 +68,8 @@ export const MatrixCard = ({ matrix }: MatrixCardProps): JSX.Element => {
           {items}
         </tbody>
       </table>
+      </EuiFormFieldset>
+      </EuiFormRow>
     )
   }
 
@@ -63,9 +86,5 @@ export const MatrixCard = ({ matrix }: MatrixCardProps): JSX.Element => {
       </EuiDescribedFormGroup>
     )
   }
-  return (
-  <EuiFormFieldset key={matrix.id}>
-    {getTable()}
-  </EuiFormFieldset>
-  )
+  return getTable()
 }

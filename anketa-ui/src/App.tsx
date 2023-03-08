@@ -11,9 +11,8 @@ import {
 } from '@elastic/eui'
 
 import { AnketaContextProvider, CatalogCard } from './components'
-import { Catalog } from 'anketa-core'
-
 import { APP_NAME } from './common/constant'
+import { Bsi2023Catalog } from './bsi2023'
 
 function App (): JSX.Element {
   const [language, setLanguage] = useState('en-us')
@@ -42,7 +41,7 @@ function App (): JSX.Element {
           </EuiPageHeaderSection>
         </EuiPageHeader>
 
-          <AnketaContextProvider locale={language} catalog={Catalog.default}>
+          <AnketaContextProvider locale={language} catalog={Bsi2023Catalog.instance}>
             <CatalogCard>
             </CatalogCard>
           </AnketaContextProvider>
