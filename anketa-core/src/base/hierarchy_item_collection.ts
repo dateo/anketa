@@ -1,6 +1,6 @@
 import { type Item, itemFromAny, type Serializable, type Hierarchical, HierarchyObject } from '..'
 
-export const PATH_SEPARATOR = '.'
+export const PATH_SEPARATOR = '/'
 
 export function isHierarchyObjectCollection (t: any): t is HierarchyObjectCollection<Hierarchical> {
   return (t as HierarchyObjectCollection<Hierarchical>).isHierarchyCollection
@@ -138,7 +138,7 @@ export class HierarchyObjectCollection<T extends Hierarchical > implements Map<s
 
   set (key: string, value: T): this {
     if (key.includes(PATH_SEPARATOR)) {
-      throw new Error('set can not be used with pathes')
+      throw new Error('set can not be used with pathes ("' + key + '")')
     }
     this.items.set(key, value)
     return this

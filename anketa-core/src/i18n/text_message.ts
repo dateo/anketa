@@ -41,7 +41,7 @@ export function readTextMessage (o: any, path: string): TextMessage {
   if (Array.isArray(o)) {
     const t = new Array<Translation>()
     o.forEach((trans: Translation) => {
-      t.push(trans)
+      t.push(new Translation(trans.language, trans.message))
     })
     return t
   }

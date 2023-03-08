@@ -5,6 +5,7 @@ export enum ItemType {
   Row,
   Matrix,
   Question,
+  Section
 }
 
 // see: https://surveysparrow.com/blog/types-of-survey-questions/
@@ -45,6 +46,14 @@ export enum OptionsValidatorType {
   Numeric,
   YesNo,
   TrueFalse,
+}
+
+export enum SectionType {
+  Generic,
+  Volume,
+  Chapter,
+  SubChapter,
+  Paragraph,
 }
 
 // https://www.marquette.edu/student-affairs/assessment-likert-scales.php

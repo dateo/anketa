@@ -11,9 +11,9 @@ export class NumericValidator extends Validator {
     super(type !== undefined ? type : ValidatorType.Numeric)
   }
 
-  static readonly numeric_errors_to_low = 'default.validators.numeric.errors.to_short'
-  static readonly numeric_errors_to_high = 'default.validators.numeric.errors.to_long'
-  static readonly numeric_errors_nan = 'default.validators.numeric.errors.nan'
+  static readonly numeric_errors_to_low = 'default/validators/numeric/errors/to_short'
+  static readonly numeric_errors_to_high = 'default/validators/numeric/errors/to_long'
+  static readonly numeric_errors_nan = 'default/validators/numeric/errors/nan'
   static {
     GlobalMessages.setTranslations(NumericValidator.numeric_errors_to_low, [new Translation('en', 'Value is to low'), new Translation('de', 'Eingabewert ist gering')])
     GlobalMessages.setTranslations(NumericValidator.numeric_errors_to_high, [new Translation('en', 'Value is to high'), new Translation('de', 'Eingabewert zu hoch')])

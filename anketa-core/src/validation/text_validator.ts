@@ -14,10 +14,10 @@ export class TextValidator extends Validator {
   max_length: number = 512
   multi_line: boolean = false
 
-  static readonly text_errors_to_short = 'default.validators.text.errors.to_short'
-  static readonly text_errors_to_long = 'default.validators.text.errors.to_long'
-  static readonly text_errors_pattern = 'default.validators.text.errors.pattern'
-  static readonly text_errors_multiline = 'default.validators.text.errors.multiline'
+  static readonly text_errors_to_short = 'default/validators/text/errors/to_short'
+  static readonly text_errors_to_long = 'default/validators/text/errors/to_long'
+  static readonly text_errors_pattern = 'default/validators/text/errors/pattern'
+  static readonly text_errors_multiline = 'default/validators/text/errors/multiline'
   static {
     GlobalMessages.setTranslations(TextValidator.text_errors_to_short, [new Translation('en', 'Value is to short'), new Translation('de', 'Eingabe zu kurz')])
     GlobalMessages.setTranslations(TextValidator.text_errors_to_long, [new Translation('en', 'Value is to long'), new Translation('de', 'Eingabe zu lang')])

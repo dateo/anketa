@@ -4,7 +4,6 @@ module.exports = {
     es2021: true
   },
   extends: [
-    'plugin:react/recommended',
     'standard-with-typescript'
   ],
   overrides: [
@@ -12,11 +11,11 @@ module.exports = {
   parserOptions: {
     ecmaVersion: 'latest',
     sourceType: 'module',
-    project: ["tsconfig.json"]
+    project: ['tsconfig.json']
   },
   plugins: [
   ],
   rules: {
-    "@typescript-eslint/strict-boolean-expressions": "off"
+    '@typescript-eslint/strict-boolean-expressions': 'off'
   }
 }

@@ -2,8 +2,8 @@ import { QuestionType, GlobalMessages, Translation, I18nContext, LikertQuestion,
 
 describe('testing LikertQuestion class ', () => {
   test('constructor', () => {
-    GlobalMessages.setTranslations('question.one.title', [new Translation('en', 'Question One'), new Translation('de', 'Frage eins')])
-    const question = new LikertQuestion('question', 'question.one.title', LikertScale.agreement_5)
+    GlobalMessages.setTranslations('question/one/title', [new Translation('en', 'Question One'), new Translation('de', 'Frage eins')])
+    const question = new LikertQuestion('question', 'question/one/title', LikertScale.agreement_5)
     expect(question.questionType).toBe(QuestionType.Likert)
     expect(`${question.title}`).toBe('Question One')
     let ctx = new I18nContext('de-DE')
@@ -13,7 +13,7 @@ describe('testing LikertQuestion class ', () => {
   })
 
   test('serialize LikertQuestion', () => {
-    const question = new LikertQuestion('question', 'question.one.title', LikertScale.agreement_5)
+    const question = new LikertQuestion('question', 'question/one/title', LikertScale.agreement_5)
     // roundtrip serialization
     const ser = question.save()
     const read = questionFromAny(ser)

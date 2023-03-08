@@ -10,6 +10,9 @@
 		{
 			"name": "anketa-ui",
 			"path": "../../anketa-ui"
+		},
+		{
+			"path": "../../anketa-bsi"
 		}
 	],
 	"settings": {

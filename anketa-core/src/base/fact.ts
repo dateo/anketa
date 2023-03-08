@@ -10,7 +10,7 @@ export class Fact<T extends EvaluatorValue> implements Serializable {
   timestamp: number
 
   constructor (val?: T) {
-    if (val !== undefined && this.toString() !== '') {
+    if (val !== undefined && val.toString() !== '') {
       this.raw = val
       this.timestamp = Date.now()
     } else {
@@ -70,6 +70,15 @@ export class Fact<T extends EvaluatorValue> implements Serializable {
     }
     if (this.raw instanceof Evaluator) {
       this.raw.toString()
+    }
+    if (typeof this.raw === 'string') {
+      return this.raw
+    }
+    if (typeof this.raw === 'number') {
+      return this.raw.toString()
+    }
+    if (this.raw instanceof Date) {
+      return this.raw.toISOString()
     }
     // eslint-disable-next-line @typescript-eslint/no-base-to-string
     if (Object.prototype.hasOwnProperty.call(this.raw, 'toString')) {

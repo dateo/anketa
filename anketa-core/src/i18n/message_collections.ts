@@ -6,7 +6,7 @@ import { type OptionMap } from './options_map'
 
 export class MessageCollection implements Serializable {
   items: Map<string, Message>
-  static readonly lib_name = 'default.library'
+  static readonly lib_name = 'default/library'
 
   constructor () {
     this.items = new Map<string, Message>()
@@ -19,7 +19,7 @@ export class MessageCollection implements Serializable {
       const messages = this.messagesWithPrefix(options)
       messages.forEach((m, k) => {
         if (m !== undefined) {
-          const path = k.split('.')
+          const path = k.split(PATH_SEPARATOR)
           result.set(path[path.length - 1], m)
         }
       })
@@ -86,7 +86,7 @@ export class MessageCollection implements Serializable {
 
   readObject (path: string, o: any): void {
     if (path !== '') {
-      path = path + '.'
+      path = path + PATH_SEPARATOR
     }
     let done = false
     for (const key in o) {

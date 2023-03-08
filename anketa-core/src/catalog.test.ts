@@ -13,8 +13,8 @@ describe('testing Catalog ', () => {
   })
 
   test('complex serialization', () => {
-    GlobalMessages.setTranslations('catalog.test.title', [new Translation('en', 'Test Catalog'), new Translation('de', 'Testkatalog')])
-    GlobalMessages.setTranslations('catalog.test.personal.title', [new Translation('en', 'Personal Data'), new Translation('de', 'Persönliche Daten')])
+    GlobalMessages.setTranslations('catalog/test/title', [new Translation('en', 'Test Catalog'), new Translation('de', 'Testkatalog')])
+    GlobalMessages.setTranslations('catalog/test/personal/title', [new Translation('en', 'Personal Data'), new Translation('de', 'Persönliche Daten')])
     const catalog = Catalog.default
     const ser = catalog.save()
     const read = itemFromAny(ser)

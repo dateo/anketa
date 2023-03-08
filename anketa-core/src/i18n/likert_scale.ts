@@ -2,14 +2,14 @@ import { MessageCollection, type TextMessage } from '.'
 import { Translation, type Translations } from './message'
 
 export class LikertScale extends Map<string, TextMessage> {
-  static readonly agreement_5 = 'default.options.agreement_5'
+  static readonly agreement_5 = 'default/options/agreement_5'
 
   static addScaleOption (baseId: string, translations: Translations): void {
     let id = 0
-    while (MessageCollection.Global.has(baseId + `.${id}`)) {
+    while (MessageCollection.Global.has(baseId + `/${id}`)) {
       id++
     }
-    MessageCollection.Global.setTranslations(baseId + `.${id}`, translations)
+    MessageCollection.Global.setTranslations(baseId + `/${id}`, translations)
   }
 
   static {

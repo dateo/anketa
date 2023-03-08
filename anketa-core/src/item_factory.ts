@@ -1,4 +1,5 @@
 import { Catalog, OpenQuestion, SuggestionsQuestion, type Question, type Item, QuestionType, Group, ItemType, NumericQuestion, OptionsQuestion, ScaleQuestion, DateQuestion, Row, Page, LikertQuestion, type EvaluatorValue, Matrix } from './'
+import { Section } from './group'
 
 export function questionFromAny (src: any): Question<EvaluatorValue> {
   if (!Object.prototype.hasOwnProperty.call(src, 'questionType')) {
@@ -71,6 +72,10 @@ export function itemFromAny (src: any): Item {
       const grp = new Matrix('t_m_p', 'import')
       return grp.read(src)
     }
+    case ItemType.Section: {
+      const grp = new Section('t_m_p', 'import')
+      return grp.read(src)
+    }
     case ItemType.Group: {
       const grp = new Group('t_m_p', 'import')
       return grp.read(src)
@@ -83,7 +88,6 @@ export function itemFromAny (src: any): Item {
       const grp = new Page('t_m_p', 'import')
       return grp.read(src)
     }
-
     case ItemType.Question: {
       return questionFromAny(src)
     }

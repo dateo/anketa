@@ -2,9 +2,10 @@ import { OpenQuestion, QuestionType, GlobalMessages, Translation, I18nContext, q
 
 describe('testing OpenQuestion class ', () => {
   test('constructor', () => {
-    GlobalMessages.setTranslations('question.one.title', [new Translation('en', 'Question One'), new Translation('de', 'Frage eins')])
-    const question = new OpenQuestion('question', 'question.one.title')
+    GlobalMessages.setTranslations('question/one/title', [new Translation('en', 'Question One'), new Translation('de', 'Frage eins')])
+    const question = new OpenQuestion('question', 'question/one/title')
     expect(question.questionType).toBe(QuestionType.Open)
+    // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
     expect(`${question.title}`).toBe('Question One')
     let ctx = new I18nContext('de-DE')
     expect(ctx.render(question.title)).toBe('Frage eins')
@@ -13,7 +14,7 @@ describe('testing OpenQuestion class ', () => {
   })
 
   test('serialize NumericQuestion', () => {
-    const question = new OpenQuestion('question', 'question.one.title')
+    const question = new OpenQuestion('question', 'question/one/title')
     // roundtrip serialization
     const ser = question.save()
     const read = questionFromAny(ser)

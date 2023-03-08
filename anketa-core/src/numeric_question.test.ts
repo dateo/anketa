@@ -2,8 +2,8 @@ import { QuestionType, GlobalMessages, Translation, I18nContext, NumericQuestion
 
 describe('testing NumericQuestion class ', () => {
   test('constructor', () => {
-    GlobalMessages.setTranslations('question.one.title', [new Translation('en', 'Question One'), new Translation('de', 'Frage eins')])
-    const question = new NumericQuestion('question', 'question.one.title')
+    GlobalMessages.setTranslations('question/one/title', [new Translation('en', 'Question One'), new Translation('de', 'Frage eins')])
+    const question = new NumericQuestion('question', 'question/one/title')
     expect(question.questionType).toBe(QuestionType.Numeric)
     expect(`${question.title}`).toBe('Question One')
     let ctx = new I18nContext('de-DE')
@@ -13,7 +13,7 @@ describe('testing NumericQuestion class ', () => {
   })
 
   test('serialize NumericQuestion', () => {
-    const question = new NumericQuestion('question', 'question.one.title')
+    const question = new NumericQuestion('question', 'question/one/title')
     // roundtrip serialization
     const ser = question.save()
     const read = questionFromAny(ser)

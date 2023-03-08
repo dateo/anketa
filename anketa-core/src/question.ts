@@ -59,7 +59,7 @@ export abstract class Question<T extends EvaluatorValue> extends Item {
       this.help = readTextMessage(o.help, this.path)
     }
     if (Object.prototype.hasOwnProperty.call(o, 'placeholder') && (o.placeholder !== undefined)) {
-      this.help = readTextMessage(o.placeholder, this.path)
+      this.placeholder = readTextMessage(o.placeholder, this.path)
     }
     if (Object.prototype.hasOwnProperty.call(o, 'description') && (o.description !== undefined)) {
       this.description = readTextMessage(o.description, this.path)
@@ -150,7 +150,7 @@ export abstract class Question<T extends EvaluatorValue> extends Item {
     if (this.readonlyEvaluator) {
       result.readonly = this.readonlyEvaluator.save()
     } else {
-      if (!this.readonly) {
+      if (this.readonly) {
         result.readonly = this.readonly
       }
     }

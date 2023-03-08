@@ -1,4 +1,5 @@
-import { type Serializable, HierarchyObject, ItemType, type TextMessage, validText, saveTextMessage, readTextMessage, GlobalMessages, I18nContext } from './'
+import { type Serializable, HierarchyObject, ItemType, type TextMessage, validText, saveTextMessage, readTextMessage, GlobalMessages } from './'
+import { PATH_SEPARATOR } from './base/hierarchy_item_collection'
 
 export abstract class Item extends HierarchyObject<Item> implements Serializable {
   _type: ItemType
@@ -8,7 +9,8 @@ export abstract class Item extends HierarchyObject<Item> implements Serializable
   constructor (id: string, type: ItemType, title: TextMessage) {
     super(id)
     if (!validText(title)) {
-      throw new Error(`invalid title path '${I18nContext.Global.render(title)}'`)
+      // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
+      throw new Error(`invalid title path '${title}'`)
     }
     this._type = type
     this._title = title
@@ -16,14 +18,14 @@ export abstract class Item extends HierarchyObject<Item> implements Serializable
   }
 
   public item<T extends Item> (key: string): T | undefined {
-    let parts = key.split('.')
+    let parts = key.split(PATH_SEPARATOR)
     if ((parts.length > 0) && this.children.has(parts[0])) {
       const child = this.children.get(parts[0]) as T
       if (parts.length === 1) {
         return child
       }
       parts = parts.slice(1)
-      return child.item(parts.join('.'))
+      return child.item(parts.join(PATH_SEPARATOR))
     }
     return undefined
   }

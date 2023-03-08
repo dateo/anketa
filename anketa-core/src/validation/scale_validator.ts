@@ -17,7 +17,7 @@ export class ScaleValidator extends NumericValidator {
     }
   }
 
-  static readonly range_errors_out_of_scale = 'default.validators.scale.errors.out_of_scale'
+  static readonly range_errors_out_of_scale = 'default/validators/scale/errors/out_of_scale'
   static {
     GlobalMessages.setTranslations(ScaleValidator.range_errors_out_of_scale, [new Translation('en', 'Value not on scale'), new Translation('de', 'Eingabewert nicht auf der Skala')])
   }

@@ -10,9 +10,9 @@ export class DateValidator extends Validator {
     super(type !== undefined ? type : ValidatorType.Date)
   }
 
-  static readonly numeric_errors_to_low = 'default.validators.numeric.errors.to_short'
-  static readonly numeric_errors_to_high = 'default.validators.numeric.errors.to_long'
-  static readonly numeric_errors_nan = 'default.validators.numeric.errors.nan'
+  static readonly numeric_errors_to_low = 'default/validators/numeric/errors/to_short'
+  static readonly numeric_errors_to_high = 'default/validators/numeric/errors/to_long'
+  static readonly numeric_errors_nan = 'default/validators/numeric/errors/nan'
   static {
     GlobalMessages.setTranslations(DateValidator.numeric_errors_to_low, [new Translation('en', 'Value is to low'), new Translation('de', 'Eingabewert ist gering')])
     GlobalMessages.setTranslations(DateValidator.numeric_errors_to_high, [new Translation('en', 'Value is to high'), new Translation('de', 'Eingabewert zu hoch')])

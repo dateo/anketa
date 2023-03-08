@@ -1,5 +1,5 @@
 import { Fact, I18nContext } from '..'
-import { FactValue, NumberFact } from './fact'
+import { NumberFact } from './fact'
 
 describe('testing Fact', () => {
   test('constructor', () => {
@@ -21,7 +21,7 @@ describe('testing Fact', () => {
     expect(fact.raw).toBe(undefined)
     expect(fact.toString()).toBe('')
 
-    let factArray = new Fact<string[]>(['1', '2'])
+    const factArray = new Fact<string[]>(['1', '2'])
     expect(factArray.toString()).toBe('1, 2')
   })
 })
