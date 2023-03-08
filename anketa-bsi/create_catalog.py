@@ -14,6 +14,7 @@ def newMessage(text):
   }]
 
 def appendMessage(current, text):
+  text = text.replace('"', 'ˮ')
   if not 'description' in current:
     current['description'] = newMessage(text)
   else:
@@ -102,7 +103,7 @@ def readDocument(srcFile):
     elif styleName == 'heading 1':
       subChapters = []
       chapter = {
-        'id': text,
+        'id': str(len(sections)),
         'type':  'Section',
         'sectionType': 'Chapter',
         'title': newMessage(text),
@@ -114,25 +115,23 @@ def readDocument(srcFile):
     elif styleName == 'heading 2':
       paragraphs = []
       subChapter = {
-        'id': text,
+        'id': str(len(sections)),
         'type':  'Section',
         'sectionType': 'SubChapter',
         'title': newMessage(text),
         'children' :  paragraphs,
       }
-      if current is not None and "children" in current and len(current["children"])==0:
-        del current["children"]
       current = subChapter
       subChapters.append(subChapter)
     elif styleName == 'heading 3':
       paragraph = {
-        'id': text,
+        'id': str(len(sections)),
         'type':  'Section',
         'sectionType': 'Paragraph',
         'title': newMessage(text),
       }
-      if current is not None and "children" in current and len(current["children"])==0:
-        del current["children"]
+      if titleMatch:
+        paragraph["id"] = titleMatch.group(1)
       current = paragraph
       paragraphs.append(paragraph)
     elif styleName == 'Normal':
@@ -154,6 +153,14 @@ def readDocument(srcFile):
   documents.append(document)
 
 
+def removeEmptyChildren(current):
+  if current is not None and "children" in current:
+    if len(current["children"])==0:
+      del current["children"]
+    else:
+      for child in current["children"]:
+        removeEmptyChildren(child)
+
 files = Path("Edition_2023_Word").glob('???.?.*.docx')
 for file in files:
   readDocument(file)
@@ -167,9 +174,13 @@ catalog = {
   'children': documents
 }
 
+
+removeEmptyChildren(catalog)
+
+
 def str_presenter(dumper, data):
   data = data.strip()
-  if len(data.splitlines()) > 1:  # check for multiline string
+  if '\m' in data or len(data.splitlines()) > 1:  # check for multiline string
     return dumper.represent_scalar('tag:yaml.org,2002:str', data, style='|')
   return dumper.represent_scalar('tag:yaml.org,2002:str', data)
 
@@ -178,6 +189,8 @@ yaml.default_flow_style = False
 
 with open('bsi2023.yml', 'w') as f:
   f.write(yaml.dump(catalog, sort_keys=False, allow_unicode=True, width=100000, line_break='\n'))
+
+
 
 with open('../anketa-ui/src/bsi2023.ts', 'w') as f:
   f.write('import { Catalog, Translation } from \'anketa-core\'\n')
