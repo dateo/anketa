@@ -13,7 +13,10 @@ export const CatalogCard = (props: any): JSX.Element => {
         <EuiTitle>
           <h3>{ctx.i18nContext.render(ctx.catalog.title)}</h3>
         </EuiTitle>
+      <span className="markDownContainer">
         {ctx.childrenForItem(ctx.catalog)}
+      </span>
       </EuiPanel>
+
   )
 }

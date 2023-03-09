@@ -103,7 +103,7 @@ def readDocument(srcFile):
     elif styleName == 'heading 1':
       subChapters = []
       chapter = {
-        'id': str(len(sections)),
+        'id': str(len(sections)+1),
         'type':  'Section',
         'sectionType': 'Chapter',
         'title': newMessage(text),
@@ -115,7 +115,7 @@ def readDocument(srcFile):
     elif styleName == 'heading 2':
       paragraphs = []
       subChapter = {
-        'id': str(len(sections)),
+        'id': str(len(subChapters)+1),
         'type':  'Section',
         'sectionType': 'SubChapter',
         'title': newMessage(text),
@@ -125,13 +125,13 @@ def readDocument(srcFile):
       subChapters.append(subChapter)
     elif styleName == 'heading 3':
       paragraph = {
-        'id': str(len(sections)),
+        'id': str(len(paragraphs)+1),
         'type':  'Section',
         'sectionType': 'Paragraph',
         'title': newMessage(text),
       }
       if titleMatch:
-        paragraph["id"] = titleMatch.group(1)
+        paragraph["id"] = titleMatch.group(1) + "-" + str(len(paragraphs)+1)
       current = paragraph
       paragraphs.append(paragraph)
     elif styleName == 'Normal':
@@ -161,7 +161,7 @@ def removeEmptyChildren(current):
       for child in current["children"]:
         removeEmptyChildren(child)
 
-files = Path("Edition_2023_Word").glob('???.?.*.docx')
+files = sorted(Path("Edition_2023_Word").glob('???.?.*.docx'))
 for file in files:
   readDocument(file)
 
@@ -189,7 +189,6 @@ yaml.default_flow_style = False
 
 with open('bsi2023.yml', 'w') as f:
   f.write(yaml.dump(catalog, sort_keys=False, allow_unicode=True, width=100000, line_break='\n'))
-
 
 
 with open('../anketa-ui/src/bsi2023.ts', 'w') as f:
