@@ -1,10 +1,10 @@
 import React, { useContext } from 'react'
-import { EuiPanel, EuiTitle } from '@elastic/eui'
-import { AnketaContext } from '../context_provider'
+import { EuiForm, EuiPanel, EuiTitle } from '@elastic/eui'
+import { AnketaContext, EvaluationContext } from '../context_provider'
 
 export const CatalogCard = (props: any): JSX.Element => {
   const ctx = useContext(AnketaContext)
-
+  const evalCtx = useContext(EvaluationContext)
   return (
     <EuiPanel
       hasBorder={true}
@@ -13,10 +13,9 @@ export const CatalogCard = (props: any): JSX.Element => {
         <EuiTitle>
           <h3>{ctx.i18nContext.render(ctx.catalog.title)}</h3>
         </EuiTitle>
-      <span className="markDownContainer">
-        {ctx.childrenForItem(ctx.catalog)}
-      </span>
+        <EuiForm component="form" className="markDownContainer">
+          {ctx.childrenForItem(ctx.catalog, evalCtx.focusItem)}
+        </EuiForm>
       </EuiPanel>
-
   )
 }

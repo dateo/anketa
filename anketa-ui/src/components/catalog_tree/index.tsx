@@ -1,11 +1,12 @@
 import React, { useContext } from 'react'
 import { EuiTreeView } from '@elastic/eui'
 import { type Node } from '@elastic/eui/src/components/tree_view/tree_view'
-import { AnketaContext } from '../context_provider'
-import { type Hierarchical, Item, ItemType } from 'anketa-core'
+import { AnketaContext, EvaluationContext } from '../context_provider'
+import { type Hierarchical, Item, ItemType, type Section } from 'anketa-core'
 
 export const CatalogTree = (props: any): JSX.Element => {
   const ctx = useContext(AnketaContext)
+  const evalCtx = useContext(EvaluationContext)
 
   const childrenForItem = (item: Item): Node[] => {
     const result = new Array<Node>()
@@ -15,11 +16,25 @@ export const CatalogTree = (props: any): JSX.Element => {
           // .push(<GroupCard key={child.path} group={child as Group}></GroupCard>)
         }
         if (child.type === ItemType.Section) {
-          result.push({
-            id: child._id,
-            label: ctx.i18nContext.render(child.title)
-            // children: childrenForItem(item)
-          })
+          const section = child as Section
+          if (!section.visible) {
+            return
+          }
+          const node: Node = {
+            id: 'tree-' + section.path,
+            label: ctx.i18nContext.render(section.title),
+            isExpanded: section.expanded,
+            callback: (): string => {
+              evalCtx.setFocus(child.path)
+              window.location.href = '#' + child.path
+              return child.path
+            }
+          }
+          const children = childrenForItem(section)
+          if (children.length > 0) {
+            node.children = children
+          }
+          result.push(node)
         }
       }
     })
@@ -28,9 +43,11 @@ export const CatalogTree = (props: any): JSX.Element => {
 
   return (
     <EuiTreeView
-      showExpansionArrows={true}
-      expandByDefault={true}
+      display={'compressed'}
+      showExpansionArrows
+      expandByDefault={false}
       aria-label={ctx.i18nContext.render(ctx.catalog.title)}
-      items={childrenForItem(ctx.catalog)}/>
+      items={childrenForItem(ctx.catalog)}
+      />
   )
 }

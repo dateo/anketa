@@ -7,7 +7,7 @@ import {
   EuiPageHeader,
   EuiPageHeaderSection,
   EuiTitle,
-  EuiFlexGroup, EuiFlexItem, EuiButton, EuiI18n, EuiResizableContainer
+  EuiFlexGroup, EuiFlexItem, EuiButton, EuiI18n, EuiPageSideBar
 } from '@elastic/eui'
 
 import { AnketaContextProvider, CatalogCard } from './components'
@@ -20,7 +20,14 @@ function App (): JSX.Element {
   const [language, setLanguage] = useState('en-us')
   return (
     <EuiPage>
-      < EuiPageBody component="div" >
+      <AnketaContextProvider locale={language} catalog={Bsi2023Catalog.instance}>
+
+      <EuiPageSideBar paddingSize="l" sticky style={{ minWidth: '30em', width: '35em' }}>
+        <CatalogTree>
+        </CatalogTree>
+      </EuiPageSideBar>
+
+      < EuiPageBody component="div" className="oui-fullHeight">
         <EuiPageHeader>
           <EuiPageHeaderSection>
             <EuiTitle size="l" >
@@ -42,24 +49,10 @@ function App (): JSX.Element {
             </EuiFlexGroup>
           </EuiPageHeaderSection>
         </EuiPageHeader>
-
-          <AnketaContextProvider locale={language} catalog={Bsi2023Catalog.instance}>
-            <EuiResizableContainer>
-            {(EuiResizablePanel, EuiResizableButton) => (
-              <>
-                <EuiResizablePanel initialSize={50} minSize="200px">
-                  <CatalogTree>
-                  </CatalogTree>
-                </EuiResizablePanel>
-                <EuiResizablePanel initialSize={50} minSize="200px">
-                  <CatalogCard>
-                  </CatalogCard>
-                </EuiResizablePanel>
-              </>
-            )}
-            </EuiResizableContainer>
-          </AnketaContextProvider>
-      </EuiPageBody>
+            <CatalogCard>
+            </CatalogCard>
+        </EuiPageBody>
+      </AnketaContextProvider>
     </EuiPage>
   )
 }

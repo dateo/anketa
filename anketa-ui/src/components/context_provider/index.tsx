@@ -1,5 +1,5 @@
 import React, { type ReactNode, createContext, useState, useEffect } from 'react'
-import { EuiContext, EuiForm } from '@elastic/eui'
+import { EuiContext } from '@elastic/eui'
 import { ExecutionContext, I18nContext, Catalog, ItemType, type Hierarchical, Question, type Section, type Row, type Matrix, type Group } from 'anketa-core'
 import { Item } from 'anketa-core'
 import { GroupCard } from '../group_card'
@@ -10,7 +10,9 @@ import { SectionCard } from '../section_card'
 
 export const EvaluationContext = createContext({
   evaluationId: 0,
-  nextEvaluationId: (): any => {}
+  nextEvaluationId: (): any => {},
+  focusItem: '',
+  setFocus: (itemPath: string): any => {}
 })
 
 export interface AnketaContextProviderProps {
@@ -51,7 +53,7 @@ export class AnketaEuiContext extends ExecutionContext {
     )
   }
 
-  public childrenForItem (item: Item): JSX.Element[] {
+  public childrenForItem (item: Item, rootPath?: string): JSX.Element[] {
     const result = new Array<JSX.Element>()
     item.children.forEach((child: Hierarchical) => {
       if (child instanceof Item) {
@@ -65,6 +67,10 @@ export class AnketaEuiContext extends ExecutionContext {
           result.push(<GroupCard key={child.path} group={child as Group}></GroupCard>)
         }
         if (child.type === ItemType.Section) {
+          const inPath = !rootPath || child.inPath(rootPath ?? 'x')
+          if (rootPath && (rootPath !== '') && (!inPath)) {
+            return
+          }
           result.push(<SectionCard key={child.path} section={child as Section}></SectionCard>)
         }
         if (child instanceof Question) {
@@ -88,31 +94,47 @@ export const AnketaContextProvider = ({ catalog, locale, children }: AnketaConte
     }))
   }
 
+  const setFocus = (itemPath: string): any => {
+    setFocusItem((prevPath: any): any => {
+      console.log('Focus', itemPath)
+      return {
+        focusItem: itemPath,
+        setFocus
+      }
+    })
+  }
+
   const [ctx, setCtx] = useState<AnketaEuiContext | undefined>()
   const [evaluationId, setEvaluationId] = useState({ evaluationId: 0, nextEvaluationId })
+  const [focusItem, setFocusItem] = useState({ focusItem: ctx ? ctx.catalog.path : '', setFocus })
 
   useEffect(() => {
     if (!ctx) {
       setCtx(new AnketaEuiContext(catalog, locale))
     } else {
+      // console.trace('NEW CONTEXT', focusItem)
       if (locale.toLowerCase() !== ctx.i18nContext.locale.baseName.toLowerCase()) {
         const newCtx = new AnketaEuiContext(catalog, locale)
         newCtx.catalog = ctx.catalog
         setCtx(newCtx)
       }
     }
-  }, [ctx, catalog, locale])
+  }, [ctx, catalog, locale, focusItem])
 
   if (!ctx) {
     return (<div/>)
   }
   return (
-      <EvaluationContext.Provider value={evaluationId}>
+      <EvaluationContext.Provider value={
+        {
+          evaluationId: evaluationId.evaluationId,
+          nextEvaluationId: evaluationId.nextEvaluationId,
+          focusItem: focusItem.focusItem,
+          setFocus: focusItem.setFocus
+        }}>
         <AnketaContext.Provider value={ctx}>
           <EuiContext i18n={ctx.i18n}>
-            <EuiForm component="form">
-              {children}
-            </EuiForm>
+            {children}
           </EuiContext>
         </AnketaContext.Provider>
       </EvaluationContext.Provider>

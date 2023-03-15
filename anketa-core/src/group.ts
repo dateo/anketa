@@ -56,6 +56,8 @@ export class Row extends Group {
 
 export class Section extends Group {
   sectionType!: SectionType
+  expandedEvaluator?: Evaluator<boolean>
+  expanded: boolean = true
 
   constructor (id: string, title: TextMessage, sectionType?: SectionType) {
     super(id, title, ItemType.Section || SectionType.Generic)
@@ -71,6 +73,16 @@ export class Section extends Group {
     } else {
       this.sectionType = SectionType.Generic
     }
+    if (Object.prototype.hasOwnProperty.call(o, 'expanded') && (o.expanded !== undefined)) {
+      if (typeof o.expanded === 'boolean') {
+        this.expanded = o.expanded
+      } else {
+        if (this.expandedEvaluator === undefined) {
+          this.expandedEvaluator = new PropertyEvaluator<boolean>('true', this, 'expanded')
+        }
+        this.expandedEvaluator = this.expandedEvaluator.read(o.expanded)
+      }
+    }
     return this
   }
 
@@ -78,6 +90,16 @@ export class Section extends Group {
     const result = super.save()
     if (this.sectionType !== SectionType.Generic) {
       result.sectionType = SectionType[this.sectionType]
+    }
+    if (this.description !== undefined) {
+      result.description = saveTextMessage(this.description)
+    }
+    if (this.expandedEvaluator) {
+      result.expanded = this.expandedEvaluator.save()
+    } else {
+      if (!this.expanded) {
+        result.expanded = this.expanded
+      }
     }
     return result
   }

@@ -32,14 +32,3 @@ export const GroupCard = ({ group }: GroupCardProps): JSX.Element => {
   </EuiFormFieldset>
   )
 }
-
-/**
-    <EuiPanel key={group.path} >
-      <EuiForm key={group.path} component="form">
-        <EuiFlexGroup style={{ maxWidth: '100%' }}>
-          {ctx.childrenForItem(group)}
-        </EuiFlexGroup>
-      </EuiForm>
-
-    </EuiPanel>
-*/

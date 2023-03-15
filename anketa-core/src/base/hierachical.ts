@@ -6,6 +6,7 @@ export interface Hierarchical extends Identifiable, Serializable {
   path: string
   parent: Hierarchical | undefined
   children: HierarchyObjectCollection<Hierarchical>
+  inPath: (path: string) => boolean
 }
 
 export function isHierarchyObject (t: Hierarchical): t is HierarchyObject<Hierarchical> {
@@ -64,6 +65,10 @@ export class HierarchyObject<T extends Hierarchical> extends PathSegment impleme
       id = child.id
     }
     return this.children.has(id)
+  }
+
+  public inPath (path: string): boolean {
+    return ((this.path === path) || (path.startsWith(this.path + PATH_SEPARATOR)))
   }
 
   public removeChild (child: T | string): void {

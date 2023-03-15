@@ -28,7 +28,7 @@ export const SectionCard = ({ section }: SectionCardProps): JSX.Element => {
   return (
     <div>
       <EuiText>
-        {title}
+        <a href={'#tree-' + section.path} id={section.path}>{title}</a>
         <OuiMarkdownFormat>
           {ctx.i18nContext.render(section.description)}
         </OuiMarkdownFormat>

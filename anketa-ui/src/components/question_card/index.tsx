@@ -32,7 +32,7 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
   }, [ctx.i18nContext, validationContext.diagnostics])
 
   function setValue (val: EvaluatorValue): void {
-    console.debug(question.id, 'setValue', val)
+    console.trace(question.id, 'setValue', val)
     question.setFactValue(val)
     setValidationContext(question.validate(ctx))
     setInvalid(validationContext.diagnostics.hasProblems)
