@@ -7,12 +7,14 @@ import {
   EuiPageHeader,
   EuiPageHeaderSection,
   EuiTitle,
-  EuiFlexGroup, EuiFlexItem, EuiButton, EuiI18n
+  EuiFlexGroup, EuiFlexItem, EuiButton, EuiI18n, EuiResizableContainer
 } from '@elastic/eui'
 
 import { AnketaContextProvider, CatalogCard } from './components'
 import { APP_NAME } from './common/constant'
 import { Bsi2023Catalog } from './bsi2023'
+import { CatalogTree } from './components/catalog_tree'
+// import { EuiResizablePanel } from '@elastic/eui/src/components/resizable_container/resizable_panel'
 
 function App (): JSX.Element {
   const [language, setLanguage] = useState('en-us')
@@ -42,8 +44,20 @@ function App (): JSX.Element {
         </EuiPageHeader>
 
           <AnketaContextProvider locale={language} catalog={Bsi2023Catalog.instance}>
-            <CatalogCard>
-            </CatalogCard>
+            <EuiResizableContainer>
+            {(EuiResizablePanel, EuiResizableButton) => (
+              <>
+                <EuiResizablePanel initialSize={50} minSize="200px">
+                  <CatalogTree>
+                  </CatalogTree>
+                </EuiResizablePanel>
+                <EuiResizablePanel initialSize={50} minSize="200px">
+                  <CatalogCard>
+                  </CatalogCard>
+                </EuiResizablePanel>
+              </>
+            )}
+            </EuiResizableContainer>
           </AnketaContextProvider>
       </EuiPageBody>
     </EuiPage>
