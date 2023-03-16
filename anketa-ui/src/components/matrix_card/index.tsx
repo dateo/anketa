@@ -1,6 +1,6 @@
 import React, { useContext } from 'react'
 import { EuiDescribedFormGroup, EuiFormFieldset, EuiFormRow, EuiTitle } from '@elastic/eui'
-import { AnketaContext } from '../context_provider'
+import { AnketaContext, EvaluationContext } from '../context_provider'
 import { type LikertQuestion, type TextMessage, type Matrix, type Hierarchical } from 'anketa-core'
 
 export interface MatrixCardProps {
@@ -10,6 +10,7 @@ export interface MatrixCardProps {
 
 export const MatrixCard = ({ matrix, stripes }: MatrixCardProps): JSX.Element => {
   const ctx = useContext(AnketaContext)
+  const evalCtx = useContext(EvaluationContext)
 
   if (!matrix.visible) {
     return <div></div>
@@ -17,6 +18,12 @@ export const MatrixCard = ({ matrix, stripes }: MatrixCardProps): JSX.Element =>
   if (matrix.children.size === 0) {
     console.warn('Emtpty matrix', matrix.id)
     return (<div>empty matrix</div>)
+  }
+
+  function setValue (question: LikertQuestion, val: string): void {
+    question.setFactValue(parseInt(val))
+    ctx.reevaluate()
+    evalCtx.nextEvaluationId()
   }
 
   function getTable (): JSX.Element {
@@ -42,7 +49,13 @@ export const MatrixCard = ({ matrix, stripes }: MatrixCardProps): JSX.Element =>
 
       line.push((<td align="left" style={{ minWidth: '110px', marginRight: '60px', textAlign: 'left', verticalAlign: 'middle', backgroundColor: bgColor }} key={item.path}><span>{ctx.i18nContext.render(q.title)}</span></td>))
       opts.forEach((value: TextMessage, key: string) => {
-        line.push(<td align="center" style={{ width: cellWidth, textAlign: 'center', verticalAlign: 'middle', backgroundColor: bgColor }} key={item.path + '.' + key}><input type="radio" name={item.path} id={item.path + '.' + key} key={item.path + '.' + key} onChange={() => {}}></input></td>)
+        const selected = (q.fact.toString() === key)
+        line.push(<td onClick={ () => {
+          const button = document.getElementById(item.path + '.' + key)
+          if (button instanceof HTMLElement) {
+            button.click()
+          }
+        }} align="center" style={{ width: cellWidth, textAlign: 'center', verticalAlign: 'middle', backgroundColor: bgColor }} key={item.path + '.' + key}><input type="radio" checked={selected} name={item.path} id={item.path + '.' + key} key={item.path + '.' + key} onChange={(e) => { setValue(q, key) }}></input></td>)
       })
       lineNo++
       items.push(<tr key={`${item.path}.l${lineNo}`}>{line}</tr>)

@@ -99,7 +99,7 @@ export abstract class Question<T extends EvaluatorValue> extends Item {
     }
 
     if (Object.prototype.hasOwnProperty.call(o, 'fact') && (o.fact !== undefined)) {
-      if ((o.fact.length > 1) && (o.fact[0] === '`') && (o.fact[o.fact.length - 1] === '`')) {
+      if ((o.fact.length > 1) && (o.fact[0] === '{') && (o.fact[o.fact.length - 1] === '}')) {
         const ev = new FactEvaluator<T>('true', this.fact)
         ev.read(o.fact)
         this.factEvaluator = ev

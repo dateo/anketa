@@ -106,7 +106,7 @@ export const AnketaContextProvider = ({ catalog, locale, children }: AnketaConte
 
   const [ctx, setCtx] = useState<AnketaEuiContext | undefined>()
   const [evaluationId, setEvaluationId] = useState({ evaluationId: 0, nextEvaluationId })
-  const [focusItem, setFocusItem] = useState({ focusItem: ctx ? ctx.catalog.path : '', setFocus })
+  const [focusItem, setFocusItem] = useState({ focusItem: ctx ? ctx.catalog.path : 'bsi2023/index', setFocus })
 
   useEffect(() => {
     if (!ctx) {

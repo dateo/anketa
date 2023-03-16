@@ -6,8 +6,10 @@ import os
 import docx
 from simplify_docx import simplify
 
-sectionMatch = re.compile(r'\b(([A-Z]{3})\.(([0-9]+\.)*[0-9]+))\s*([^\r\n]*)$')
-emphasisMatch = re.compile(r'\b((DARF|SOLLTEN?|M[UÜ]SS|NICHT)[A-ZÄÖÜß]*)\b')
+sectionMatch = re.compile(r'\b(([A-Z]{3,})\.(([0-9]+\.)*[0-9]+))\s*([^\r\n]*)$')
+emphasisMatch = re.compile(r'\b((DARF|SOLLTEN?|M[UÜ]SS|NICHT|NUR|KEIN)[A-ZÄÖÜß]*)\b')
+reRequirement = re.compile(r'([A-Z]{3,}(\.[A\d]+)+)\s(.+?)\s(\([BSH]\))(\s\[([^\]]+)\])?')
+
 chapters = []
 
 def newMessage(text):
@@ -16,6 +18,22 @@ def newMessage(text):
         'message': text
     }]
 
+def newChapter(id, title):
+  return {
+      'id': toId(id),
+      'type':  'Section',
+      'sectionType': 'Chapter',
+      'title': newMessage(id + ': '+title),
+      'children': [{
+        'id': 'anforderungen',
+        'type':  'Matrix',
+        'title': newMessage('Anforderungen'),
+        'children': []
+      }]
+  }
+
+def toId(id):
+    return id.replace('.', '_')
 
 def emphasize(match_obj):
     if match_obj.group() is not None:
@@ -36,10 +54,88 @@ def appendMessage(current, text):
 
 
 documents = []
+allRoles = []
+currentRoles = []
+
+index = {
+    # https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/BSI_Standards/standard_200_1.pdf?__blob=publicationFile&v=2
+    # https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/BSI_Standards/standard_200_2.pdf?__blob=publicationFile&v=2
+    # https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/Zertifizierung-und-Anerkennung/Zertifizierung-von-Managementsystemen/ISO-27001-Basis-IT-Grundschutz/ErteilteZertifikate/iso27001zertifikate_node.html
+    'id': 'index',
+    'type':  'Section',
+    'sectionType': 'Volume',
+    'title': newMessage('Index'),
+    'children': [
+      {
+      'id': 'prozesse',
+      'type':  'Section',
+      'sectionType': 'Chapter',
+      'title': newMessage('Prozesse'),
+      'children': [
+          newChapter('ISMS', 'Sicherheitsmanagement'),
+          newChapter('ORP', 'Organisation und Personal'),
+          newChapter('CON', 'Konzeption und Vorgehensweise'),
+          newChapter('OPS', 'Betrieb'),
+          newChapter('DER', 'Detektion und Reaktion')
+        ]
+      },
+      {
+      'id': 'systeme',
+      'type':  'Section',
+      'sectionType': 'Chapter',
+      'title': newMessage('Systeme'),
+      'children': [
+          newChapter('APP','Anwendungen'),
+          newChapter('SYS','IT-Systeme'),
+          newChapter('IND','Industrielle IT'),
+          newChapter('NET','Netze und Kommunikation'),
+          newChapter('INF','Infrastruktur'),
+        ]
+      }
+    ]
+}
+
+def newSubChapter(id, title, requirementLevel):
+  section = id.split('.')[0]
+
+  subChapter = {
+      'id': toId(id),
+      'type':  'Question',
+      'questionType': 'Likert',
+      'title': newMessage(title),
+      'options': 'default/options/protection_level',
+      'fact': requirementLevel
+  }
+
+  for child in index['children']:
+    for subChild in child['children']:
+      if subChild['id'] == toId(section):
+          subChild['children'][0]['children'].append(subChapter)
+          break
+
+documents.append(index)
+
+def getRoles(roleList):
+    result = []
+    for role in roleList:
+      if role == "Rollen":
+          role = role
+      if role == "Informationssicherheitsbeauftragte":
+          role = "Informationssicherheitsbeauftragte (ISB)"
+      if not role in allRoles:
+        allRoles.append(role)
+        allRoles.sort()
+      if not role in currentRoles:
+        currentRoles.append(role)
+        currentRoles.sort()
+
+      result.append(role)
+
+    return result
 
 
 def readDocument(srcFile):
-    print("Rading", srcFile)
+    print("Reading", srcFile)
     # coerce to JSON using the standard options
     simplified = simplify(docx.Document(srcFile), {
                           "ignore-empty-paragraphs": True, "friendly-names": True})
@@ -87,8 +183,16 @@ def readDocument(srcFile):
                         rowDef += ' | ' + dataPoint
                     rowDef += ' |'
                     tblDef += rowDef.strip() + '\n'
-
                 appendMessage(current, '\n' + tblDef + '\n<br/>\n\n')
+                if len(tableData) > 1 and len(tableData[0]) > 1 and tableData[0][1] == "Rollen":
+                    responsibleRoles = getRoles(tableData[1][1].replace(", ", ",").split(","))
+                    participatingRoles = getRoles(tableData[2][1].replace(", ", ",").split(","))
+
+                    current['attributes'] = {
+                        'responsibleRole': responsibleRoles,
+                        'participatingRoles': participatingRoles
+                    }
+
 
         if element["TYPE"] == "paragraph":
             paraElem = element["VALUE"]
@@ -109,19 +213,21 @@ def readDocument(srcFile):
         if document is None:
             titleMatch = sectionMatch.match(text)
             document = {
-                'id': titleMatch.group(1),
+                'id': toId(titleMatch.group(1)),
                 'type':  'Section',
                 'sectionType': 'Volume',
                 'title': newMessage(text),
                 'children': sections,
-                'expanded': False
+                'expanded': False,
+                'visible': '{index.'+ toId(titleMatch.group(1)).replace('/', '.') + '.value > 0}'
             }
+            newSubChapter(titleMatch.group(1), text, 1)
             current = document
 
         elif styleName == 'heading 1':
             subChapters = []
             chapter = {
-                'id': str(len(sections)+1),
+                'id': toId(str(len(sections)+1)),
                 'type':  'Section',
                 'sectionType': 'Chapter',
                 'title': newMessage(text),
@@ -135,23 +241,53 @@ def readDocument(srcFile):
         elif styleName == 'heading 2':
             paragraphs = []
             subChapter = {
-                'id': str(len(subChapters)+1),
+                'id': toId(str(len(subChapters)+1)),
                 'type':  'Section',
                 'sectionType': 'SubChapter',
                 'title': newMessage(text),
                 'children': paragraphs
             }
             if text.find('Anforderungen') > -1:
+                if document['id'].startswith('ISMS_') or document['id'].startswith('ORP_') or document['id'].startswith('CON_') or document['id'].startswith('OPS_') or document['id'].startswith('DER_'):
+                    chapter = 'prozesse.'
+                else:
+                    chapter = 'systeme.'
+                if text.find('Basis-Anforderungen') > -1:
+                  subChapter['visible'] = '{index.'+ chapter + document['id'].split('_')[0] + '.anforderungen.' + document['id'] + '.value > 0}'
+                if text.find('Standard-Anforderungen') > -1:
+                  subChapter['visible'] = '{index.'+ chapter + document['id'].split('_')[0] + '.anforderungen.' + document['id'] + '.value > 1}'
+                if text.find('erhöht-Anforderungen') > -1:
+                  subChapter['visible'] = '{index.'+ chapter + document['id'].split('_')[0] + '.anforderungen.' + document['id'] + '.value > 2}'
+
                 subChapter['expanded']: True
             current = subChapter
             subChapters.append(subChapter)
         elif styleName == 'heading 3':
+            requirementMatch = reRequirement.match(text)
+            reqId = requirementMatch.group(1)
+            aPos = reqId.index('A',4)
+            if reqId[aPos-1] != '.':
+              fixeId = reqId[0:aPos] + '.' + reqId[aPos]
+              text = text.replace(reqId, fixeId)
+              reqId = fixeId
+
+            text =  reqId+ " - " + requirementMatch.group(3)
+
             paragraph = {
-                'id': str(len(paragraphs)+1),
+                'id': toId(str(len(paragraphs)+1)),
                 'type':  'Section',
                 'sectionType': 'Paragraph',
-                'title': newMessage(text)
+                'title': newMessage(text),
+                'attributes': {
+                  'id': toId(reqId),
+                  'type': requirementMatch.group(4)[1],
+                }
             }
+            if requirementMatch.group(4) != None:
+              grps = requirementMatch.group(4).strip()
+              grps = grps[1:len(grps)-1]
+              paragraph['attributes']['roles'] = grps.split(",")
+
             if text.find('ENTFALLEN') != -1:
                 paragraph['visible'] = False
 
@@ -176,6 +312,11 @@ def readDocument(srcFile):
             print(text)
             print('-----------------')
 
+    if len(currentRoles) > 0 :
+      document['attributes'] = {
+        'roles': currentRoles.copy()
+      }
+      currentRoles.clear()
     documents.append(document)
 
 
@@ -187,12 +328,19 @@ def removeEmptyChildren(current):
             for child in current["children"]:
                 removeEmptyChildren(child)
 
+reNumber = re.compile(r'[A-Z]+\.(\d{1,2}).*')
+def getSortKey(x):
+  name = x.name
+  match =  reNumber.match(name)
+  return  int(match.group(1))
 
-files = sorted(Path("Edition_2023_Word").glob('???.*.docx'))
-for file in files:
-    chapters.append(os.path.splitext(os.path.basename(file))[0])
-for file in files:
-    readDocument(file)
+sections = ["ISMS", "ORP", "CCON", "OPS", "DER", "APP", "SYS", "IND", "NET", "INF"]
+for section in sections:
+  files = sorted(Path("Edition_2023_Word").glob(section + '.*.docx'), key=getSortKey)
+  for file in files:
+      chapters.append(os.path.splitext(os.path.basename(file))[0])
+  for file in files:
+      readDocument(file)
 
 # readDocument('Edition_2023_Word/APP.1.1 Office-Produkte.docx')
 
@@ -200,12 +348,12 @@ catalog = {
     'id': 'bsi2023',
     'type': 'Catalog',
     'title': newMessage('BSI Katalog 2023 Edition'),
+    "attributes": {
+      "roles": allRoles
+    },
     'children': documents
 }
-
-
 removeEmptyChildren(catalog)
-
 
 def str_presenter(dumper, data):
     data = data.strip()

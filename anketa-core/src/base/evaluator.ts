@@ -6,6 +6,7 @@ import * as ESTraverse from 'estraverse'
 import { VMScript } from 'vm2'
 import type jsep from 'jsep'
 import { parse } from 'expression-eval'
+import { PATH_SEPARATOR } from './hierarchy_item_collection'
 
 export type EvaluatorValue = boolean | string | string[] | number | Date | undefined
 
@@ -80,13 +81,13 @@ export class Evaluator<T extends EvaluatorValue> implements Serializable {
           if (node.type === 'MemberExpression' && parent?.type === 'CallExpression') {
             curIdentifier.pop()
             if (curIdentifier.length > 0) {
-              this.dependencies.push(curIdentifier.join('.'))
+              this.dependencies.push(curIdentifier.join(PATH_SEPARATOR))
             }
             curIdentifier = []
           }
           if (parent?.type !== 'MemberExpression') {
             if (curIdentifier.length > 0) {
-              this.dependencies.push(curIdentifier.join('.'))
+              this.dependencies.push(curIdentifier.join(PATH_SEPARATOR))
             }
             curIdentifier = []
           }
@@ -115,7 +116,7 @@ export class Evaluator<T extends EvaluatorValue> implements Serializable {
   public read (o: any): this {
     // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
     o = `${o}`
-    if ((o.length > 1) && (o[0] === '`') && (o[o.length - 1] === '`')) {
+    if ((o.length > 1) && (o[0] === '{') && (o[o.length - 1] === '}')) {
       o = o.substring(1, o.length - 1)
     }
     this.formula = o.trim()
@@ -123,7 +124,7 @@ export class Evaluator<T extends EvaluatorValue> implements Serializable {
   }
 
   public save (): any {
-    return '`' + this.formula + '`'
+    return '{' + this.formula + '}'
   }
 
   public toString (): string {

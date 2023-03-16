@@ -84,6 +84,8 @@ export class OptionMap extends Map<string, TextMessage> {
   static readonly pronoun_name = 'default/options/pronoun/name'
   static readonly pronoun_ze = 'default/options/pronoun/ze'
 
+  static readonly protection_level = 'default/options/protection_level'
+
   static readonly auto_languages = ['en', 'de', 'fr', 'es', 'pt']
 
   static readonly country_codes = ['AD',
