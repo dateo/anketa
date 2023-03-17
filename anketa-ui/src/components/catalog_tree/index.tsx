@@ -17,7 +17,7 @@ export const CatalogTree = (props: any): JSX.Element => {
         }
         if (child.type === ItemType.Section) {
           const section = child as Section
-          if (!section.visible) {
+          if (!section.visible || (section.navVisible !== undefined && !section.navVisible)) {
             return
           }
           const node: Node = {

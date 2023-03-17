@@ -1,5 +1,6 @@
 import { Catalog, itemFromAny, Translation, GlobalMessages } from './'
 import { dump as ymlDump } from 'js-yaml'
+import { PATH_SEPARATOR } from './base/hierarchy_item_collection'
 
 describe('testing Catalog ', () => {
   test('serialization', () => {
@@ -13,8 +14,8 @@ describe('testing Catalog ', () => {
   })
 
   test('complex serialization', () => {
-    GlobalMessages.setTranslations('catalog/test/title', [new Translation('en', 'Test Catalog'), new Translation('de', 'Testkatalog')])
-    GlobalMessages.setTranslations('catalog/test/personal/title', [new Translation('en', 'Personal Data'), new Translation('de', 'Persönliche Daten')])
+    GlobalMessages.setTranslations('catalog' + PATH_SEPARATOR + 'test' + PATH_SEPARATOR + 'title', [new Translation('en', 'Test Catalog'), new Translation('de', 'Testkatalog')])
+    GlobalMessages.setTranslations('catalog' + PATH_SEPARATOR + 'test' + PATH_SEPARATOR + 'personal' + PATH_SEPARATOR + 'title', [new Translation('en', 'Personal Data'), new Translation('de', 'Persönliche Daten')])
     const catalog = Catalog.default
     const ser = catalog.save()
     const read = itemFromAny(ser)

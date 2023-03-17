@@ -58,6 +58,8 @@ export class Section extends Group {
   sectionType!: SectionType
   expandedEvaluator?: Evaluator<boolean>
   expanded: boolean = true
+  navVisibleEvaluator?: Evaluator<boolean>
+  navVisible: boolean | undefined = undefined
 
   constructor (id: string, title: TextMessage, sectionType?: SectionType) {
     super(id, title, ItemType.Section || SectionType.Generic)
@@ -83,6 +85,16 @@ export class Section extends Group {
         this.expandedEvaluator = this.expandedEvaluator.read(o.expanded)
       }
     }
+    if (Object.prototype.hasOwnProperty.call(o, 'navVisible') && (o.navVisible !== undefined)) {
+      if (typeof o.navVisible === 'boolean') {
+        this.navVisible = o.navVisible
+      } else {
+        if (this.navVisibleEvaluator === undefined) {
+          this.navVisibleEvaluator = new PropertyEvaluator<boolean>('true', this, 'navVisible')
+        }
+        this.navVisibleEvaluator = this.navVisibleEvaluator.read(o.navVisible)
+      }
+    }
     return this
   }
 
@@ -99,6 +111,13 @@ export class Section extends Group {
     } else {
       if (!this.expanded) {
         result.expanded = this.expanded
+      }
+    }
+    if (this.navVisibleEvaluator) {
+      result.navVisible = this.navVisibleEvaluator.save()
+    } else {
+      if (this.navVisible !== undefined) {
+        result.navVisible = this.navVisible
       }
     }
     return result

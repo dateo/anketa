@@ -333,7 +333,7 @@ export class OptionMap extends Map<string, TextMessage> {
     'ZW']
 
   static {
-    MessageCollection.Global.setTranslations(OptionMap.empty + '/undefined', [new Translation('en', 'Undefined'), new Translation('de', 'Undefiniert')])
+    MessageCollection.Global.setTranslations(OptionMap.empty + PATH_SEPARATOR + 'undefined', [new Translation('en', 'Undefined'), new Translation('de', 'Undefiniert')])
 
     MessageCollection.Global.setTranslations(OptionMap.sex_female, [new Translation('en', 'Female'), new Translation('de', 'Weiblich')])
     MessageCollection.Global.setTranslations(OptionMap.sex_male, [new Translation('en', 'Male'), new Translation('de', 'Männlich')])

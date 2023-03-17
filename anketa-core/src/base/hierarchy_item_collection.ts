@@ -1,6 +1,6 @@
 import { type Item, itemFromAny, type Serializable, type Hierarchical, HierarchyObject } from '..'
 
-export const PATH_SEPARATOR = '/'
+export const PATH_SEPARATOR = '.'
 
 export function isHierarchyObjectCollection (t: any): t is HierarchyObjectCollection<Hierarchical> {
   return (t as HierarchyObjectCollection<Hierarchical>).isHierarchyCollection
