@@ -54,7 +54,7 @@ export function questionFromAny (src: any): Question<EvaluatorValue> {
 
 export function itemFromAny (src: any): Item {
   if (!Object.prototype.hasOwnProperty.call(src, 'type')) {
-    console.log(src)
+    console.warn(src)
     throw new Error('Item has no type')
   }
   let typ: ItemType

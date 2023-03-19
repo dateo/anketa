@@ -52,8 +52,8 @@ describe('testing HierarchyObjectCollection class ', () => {
     const ser = col.save()
     col.read(ser)
 
-    expect(col.get('root/item3')).toBeInstanceOf(OpenQuestion)
-    expect(item1.path).toBe('root/group/item1')
+    expect(col.get('root.item3')).toBeInstanceOf(OpenQuestion)
+    expect(item1.path).toBe('root.group.item1')
 
     expect(() => { HierarchyObjectCollection.load(undefined) }).toThrow()
     expect(HierarchyObjectCollection.load('{  }')).toBeInstanceOf(HierarchyObjectCollection)

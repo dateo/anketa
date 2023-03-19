@@ -80,6 +80,8 @@ export class ExecutionContext {
   }
 
   public evaluate (): void {
+    console.log('BEGIN EVALUATE')
+    const start = new Date().getTime()
     const resolved = {} as any
     function getOpenResolves (dependencies: string[]): string[] {
       const result = [] as string[]
@@ -102,11 +104,11 @@ export class ExecutionContext {
           toResolveEvaluators[id + '.value'] = item.factEvaluator
           resolved[id + '.value'] = undefined
           resolved[id + '.old'] = item.fact.raw
-          console.debug('EVAL', id, item.factEvaluator.formula)
+          // debug('EVAL', id, item.factEvaluator.formula)
         } else {
           resolved[id + '.value'] = item.fact.raw
           resolved[id + '.old'] = item.fact.raw
-          console.debug('FACT', id + '.value', item.fact)
+          // console.debug('FACT', id + '.value', item.fact)
         }
       }
       for (const [key, value] of Object.entries(item)) {
@@ -122,7 +124,7 @@ export class ExecutionContext {
             evalId = '$' + id + '.' + key
           }
           toResolveEvaluators[evalId] = value
-          console.debug('EVAL', evalId, value)
+          // console.debug('EVAL', evalId, value)
         }
       }
       // iterate attributes...
@@ -153,7 +155,7 @@ export class ExecutionContext {
             result = undefined
           }
           resolved[k] = result
-          console.log('RESULT', k, result)
+          // console.trace('RESULT', k, result)
           if (toResolveEvaluators[k] instanceof Evaluator) {
             toResolveEvaluators[k].setter(resolved[k])
           }
@@ -164,13 +166,13 @@ export class ExecutionContext {
       }
     } while ((toResolveEvaluators.length > 0) && (nResolved > 0))
 
-    console.log('toResolve', toResolveEvaluators)
-    console.log('resolved', resolved)
+    // console.trace('toResolve', toResolveEvaluators, resolved)
     this.evaluationId++
     items.forEach((item: Hierarchical) => {
       if (item instanceof Question) {
         item.evaluationId = this.evaluationId
       }
     })
+    console.log('DONE EVALUATE', new Date().getTime() - start)
   }
 }

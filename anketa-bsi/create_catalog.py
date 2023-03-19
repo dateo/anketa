@@ -96,6 +96,22 @@ index = {
     ]
 }
 
+def newControl():
+  return {
+      'id': 'assessment',
+      'type':  'Group',
+      'title': newMessage("Assessment"),
+      'children': [{
+        'id': 'compliance',
+        'type':  'Question',
+        'questionType': 'Likert',
+        'title': newMessage("Erfüllungsgrad"),
+        'options': 'default.options.degree_of_fulfillment_6',
+        'fact': {
+          'value': 0
+        }}]
+  }
+
 def newSubChapter(id, title, requirementLevel):
   section = id.split('.')[0]
 
@@ -261,12 +277,14 @@ def readDocument(srcFile):
                 else:
                     chapter = 'systeme.'
                 if text.find('Basis-Anforderungen') > -1:
+                  subChapter['id'] = 'basis'
                   subChapter['navVisible'] = '{index.'+ chapter + document['id'].split('_')[0] + '.anforderungen.' + document['id'] + '.value > 0}'
                 if text.find('Standard-Anforderungen') > -1:
+                  subChapter['id'] = 'standard'
                   subChapter['navVisible'] = '{index.'+ chapter + document['id'].split('_')[0] + '.anforderungen.' + document['id'] + '.value > 1}'
                 if text.find('erhöht') > -1:
+                  subChapter['id'] = 'erhoeht'
                   subChapter['navVisible'] = '{index.'+ chapter + document['id'].split('_')[0] + '.anforderungen.' + document['id'] + '.value > 2}'
-
                 subChapter['expanded']: True
             current = subChapter
             subChapters.append(subChapter)
@@ -287,7 +305,7 @@ def readDocument(srcFile):
                 'sectionType': 'Paragraph',
                 'title': newMessage(text),
                 'attributes': {
-                  'id': toId(reqId),
+                  'id': reqId,
                   'type': requirementMatch.group(4)[1],
                 }
             }
@@ -298,8 +316,15 @@ def readDocument(srcFile):
 
             if text.find('ENTFALLEN') != -1:
                 paragraph['visible'] = False
+            else:
+              paragraph['children'] = [newControl()]
 
-            if titleMatch:
+
+            idx = text.index('A')
+            if idx > 0:
+                paragraph['id'] = text[idx:].split(' ')[0]
+            else:
+              if titleMatch:
                 paragraph['id'] = toId(titleMatch.group(
                     1) + '-' + str(len(paragraphs)+1))
             current = paragraph
