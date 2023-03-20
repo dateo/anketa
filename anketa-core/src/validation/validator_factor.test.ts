@@ -16,9 +16,9 @@ describe('testing ValidatorFactory ', () => {
   test('serialize TextValidator', () => {
     const validator = new TextValidator()
     validator.pattern = '.*'
-    validator.max_length = 10
-    validator.min_length = 2
-    validator.multi_line = true
+    validator.maxLength = 10
+    validator.minLength = 2
+    validator.multiLine = true
     // roundtrip serialization
     const ser = validator.save()
     const read = validatorFromAny(ser)

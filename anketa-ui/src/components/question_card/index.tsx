@@ -1,7 +1,7 @@
 import React, { type ChangeEvent, useContext, useState, useEffect, useCallback } from 'react'
-import { EuiSelect, type EuiSelectOption, EuiFlexItem, EuiFormRow, EuiFieldText, EuiFieldNumber, EuiComboBox, EuiRadioGroup, type EuiRadioGroupOption, type EuiComboBoxOptionOption } from '@elastic/eui'
+import { EuiSelect, type EuiSelectOption, EuiFlexItem, EuiFormRow, EuiFieldText, EuiFieldNumber, EuiComboBox, EuiRadioGroup, type EuiRadioGroupOption, type EuiComboBoxOptionOption, EuiRadio, EuiFormFieldset } from '@elastic/eui'
 import { AnketaContext, EvaluationContext } from '../context_provider'
-import { OpenQuestion, OptionsQuestion, DateQuestion, NumericQuestion, SuggestionsQuestion, Severity, type TextMessage, type Question, ValidationContext, Fact, OptionsValidator, type NumericValidator, type EvaluatorValue } from 'anketa-core'
+import { OpenQuestion, OptionsQuestion, DateQuestion, NumericQuestion, SuggestionsQuestion, Severity, type TextMessage, type Question, ValidationContext, Fact, OptionsValidator, type NumericValidator, type EvaluatorValue, type TextValidator, ValidatorType } from 'anketa-core'
 import { SuggestionsQuestionEditor } from './suggestions_question_editor'
 import { DateQuestionEditor } from './date_question_editor'
 
@@ -36,18 +36,31 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
     question.setFactValue(val)
     setValidationContext(question.validate(ctx))
     setInvalid(validationContext.diagnostics.hasProblems)
-    ctx.reevaluate()
+    if (!validationContext.diagnostics.hasProblems) {
+      ctx.reevaluate()
+    }
     updateErrors()
     evalCtx.nextEvaluationId()
   }
 
   function getOpenQuestionEditor (question: OpenQuestion): JSX.Element {
+    let lines = 1
+    if (question.validator && question.validator.type === ValidatorType.Text) {
+      const validator = question.getValidator<TextValidator>()
+      if (validator) {
+        lines = validator.maxLength / 80
+        if (lines > 6) {
+          lines = 6
+        }
+      }
+    }
     return (
       <EuiFieldText
         name={question.path}
         placeholder={ctx.i18nContext.render(question.placeholder)}
         isInvalid={invalid}
         readOnly={question.readonly}
+        multiple={true}
         onChange={(e: ChangeEvent<HTMLInputElement>) => { setValue(e.target.value) }}/>
     )
   }
@@ -76,13 +89,60 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
 
   function getOptionsQuestionEditor (question: OptionsQuestion): JSX.Element {
     const count = question.getOptions(ctx).size
-    if (count < 7) {
+    if (count < 4) {
       return getOptionsQuestionRadio(question)
+    } else if (count < 8) {
+      return getTable(question)
     }
     if (count > 250) {
       return getOptionsQuestionCombo(question)
     }
     return getOptionsQuestionSelect(question)
+  }
+
+  function getTable (q: OptionsQuestion): JSX.Element {
+    const header = new Array<JSX.Element>()
+    const items = new Array<JSX.Element>()
+    let lineNo = 1
+    const line = new Array<JSX.Element>()
+    const opts = q.getOptions(ctx)
+    const cellWidth = `${75 / opts.size}%`
+    const bgColor = '#ffffff'
+
+    if (header.length === 0) {
+      header.push(<th key={`${q.path}.l${lineNo}`} style={{ backgroundColor: bgColor, borderBottom: 'solid 1px #F5F7FA' }}>&nbsp;</th>)
+      opts.forEach((value: TextMessage, key: string) => {
+        header.push(<th style={{ borderBottom: 'solid 1px #F5F7FA', padding: '8px', width: cellWidth, textAlign: 'center', verticalAlign: 'top', backgroundColor: bgColor }} key={q.path + '.k' + key}>&nbsp;{ctx.i18nContext.render(value)}&nbsp;</th>)
+      })
+    }
+
+    line.push((<td align="left" style={{ minWidth: '110px', marginRight: '60px', textAlign: 'left', verticalAlign: 'middle', backgroundColor: bgColor }} key={q.path}><span>{ctx.i18nContext.render(q.title)}</span></td>))
+    opts.forEach((value: TextMessage, key: string) => {
+      const selected = (q.fact.toString() === key)
+      line.push(<td onClick={ () => {
+        const button = document.getElementById(q.path + '.' + key)
+        if (button instanceof HTMLElement) {
+          button.click()
+        }
+      }} align="center" style={{ width: cellWidth, textAlign: 'center', verticalAlign: 'middle', backgroundColor: bgColor }} key={q.path + '.' + key}><input type="radio" checked={selected} name={q.path} id={q.path + '.' + key} key={q.path + '.' + key} onChange={(e) => { setValue(key) }}></input></td>)
+    })
+    lineNo++
+    items.push(<tr key={`${q.path}.l${lineNo}`}>{line}</tr>)
+
+    return (
+      <EuiFormFieldset key={question.id}>
+      <table style={{ margin: 6, padding: 6 }}>
+        <thead>
+          <tr style={{ backgroundColor: '#FAFBFD' }}>
+            {header}
+          </tr>
+        </thead>
+        <tbody>
+          {items}
+        </tbody>
+      </table>
+      </EuiFormFieldset>
+    )
   }
 
   function getOptionsQuestionRadio (question: OptionsQuestion): JSX.Element {
@@ -95,15 +155,26 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
       opts.push(option)
     })
     const selectedId = question.fact.raw ? question.path + '.' + question.fact.raw?.toString() : undefined
-    return (
-      <EuiRadioGroup
-        key={question.path}
-        options={opts}
-        idSelected={selectedId}
-        onChange={(id) => { setValue(id.substring(question.path.length + 1)) }}
-        >
-      </EuiRadioGroup>
-    )
+    if (opts.length < 4) {
+      return (
+        <EuiRadioGroup
+          key={question.path}
+          options={opts}
+          idSelected={selectedId}
+          onChange={(id) => { setValue(id.substring(question.path.length + 1)) }}
+          >
+        </EuiRadioGroup>
+      )
+    } else {
+      const items = new Array<JSX.Element>()
+      opts.forEach((opt) => {
+        const key = opt.id
+        items.push((<EuiRadio label={opt.label} checked={ selectedId === question.path + '.' + key } name={question.path} id={question.path + '.' + key} key={question.path + '.' + key} onChange={(e) => { setValue(key) }}></EuiRadio>))
+      })
+      return (<span>
+        {items}
+      </span>)
+    }
   }
 
   function getOptionsQuestionSelect (question: OptionsQuestion): JSX.Element {

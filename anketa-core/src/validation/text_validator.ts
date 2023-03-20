@@ -10,9 +10,9 @@ const namePattern = /^(\p{L}+[ .,-]*\p{L}*)+$/u
 export class TextValidator extends Validator {
   private _subType: TextValidatorType = TextValidatorType.Generic
   private _pattern: RegExp | undefined
-  min_length: number = 1
-  max_length: number = 512
-  multi_line: boolean = false
+  minLength: number = 1
+  maxLength: number = 512
+  multiLine: boolean = false
 
   static readonly text_errors_to_short = 'default/validators/text/errors/to_short'
   static readonly text_errors_to_long = 'default/validators/text/errors/to_long'
@@ -35,11 +35,11 @@ export class TextValidator extends Validator {
   public validate (ctx: ExecutionContext, fact: Fact<EvaluatorValue>): ValidationContext {
     const result = new ValidationContext(fact)
     const val = fact.getStrValue(ctx.i18nContext)
-    if (val.length < this.min_length) {
+    if (val.length < this.minLength) {
       result.diagnostics.push(new ValidationError(TextValidator.text_errors_to_short, undefined, this))
     }
 
-    if (val.length > this.max_length) {
+    if (val.length > this.maxLength) {
       result.diagnostics.push(new ValidationError(TextValidator.text_errors_to_long, undefined, this))
     }
 
@@ -47,7 +47,7 @@ export class TextValidator extends Validator {
       result.diagnostics.push(new ValidationError(TextValidator.text_errors_pattern, undefined, this))
     }
 
-    if (!this.multi_line && hasLineBreaks.test(val)) {
+    if (!this.multiLine && hasLineBreaks.test(val)) {
       result.diagnostics.push(new ValidationError(TextValidator.text_errors_multiline, undefined, this))
     }
 
@@ -56,20 +56,20 @@ export class TextValidator extends Validator {
 
   public read (o: any): this {
     super.read(o)
-    if (Object.prototype.hasOwnProperty.call(o, 'min_length')) {
-      this.min_length = o.min_length
+    if (Object.prototype.hasOwnProperty.call(o, 'minLength')) {
+      this.minLength = o.minLength
     }
-    if (Object.prototype.hasOwnProperty.call(o, 'max_length')) {
-      this.max_length = o.max_length
+    if (Object.prototype.hasOwnProperty.call(o, 'maxLength')) {
+      this.maxLength = o.maxLength
     }
     if (Object.prototype.hasOwnProperty.call(o, 'pattern')) {
       this.pattern = o.pattern
     }
-    if (Object.prototype.hasOwnProperty.call(o, 'multi_line')) {
-      this.multi_line = o.multi_line
+    if (Object.prototype.hasOwnProperty.call(o, 'multiLine')) {
+      this.multiLine = o.multiLine
     }
 
-    if (Object.prototype.hasOwnProperty.call(o, 'subType')) {
+    if (Object.prototype.hasOwnProperty.call(o, 'sub_type')) {
       if (typeof (o.subType) === 'string') {
         this.subType = (TextValidatorType[o.subType] as any) as TextValidatorType
       } else {
@@ -90,14 +90,14 @@ export class TextValidator extends Validator {
       if (this._pattern != null) {
         result.pattern = this._pattern.source
       }
-      if (this.min_length !== Number.MIN_SAFE_INTEGER) {
-        result.min_length = this.min_length
+      if (this.minLength !== Number.MIN_SAFE_INTEGER) {
+        result.minLength = this.minLength
       }
-      if (this.max_length !== Number.MAX_SAFE_INTEGER) {
-        result.max_length = this.max_length
+      if (this.maxLength !== Number.MAX_SAFE_INTEGER) {
+        result.maxLength = this.maxLength
       }
-      if (this.multi_line) {
-        result.multi_line = this.multi_line
+      if (this.multiLine) {
+        result.multiLine = this.multiLine
       }
     }
     return result
@@ -112,16 +112,16 @@ export class TextValidator extends Validator {
     switch (subType) {
       case TextValidatorType.EMail: {
         this._pattern = emailPattern
-        this.min_length = 4
-        this.max_length = 320
-        this.multi_line = false
+        this.minLength = 4
+        this.maxLength = 320
+        this.multiLine = false
         break
       }
       case TextValidatorType.Name: {
         this._pattern = namePattern
-        this.min_length = 2
-        this.max_length = 100
-        this.multi_line = false
+        this.minLength = 2
+        this.maxLength = 100
+        this.multiLine = false
         this.pattern = /^[A-Za-z\xC0-\xFF][A-Za-z\xC0-\xFF'-]+([ A-Za-z\xC0-\xFF][A-Za-z\xC0-\xFF'-]+)*$/
         break
       }

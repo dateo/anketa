@@ -15,19 +15,19 @@ describe('testing TextValidator class', () => {
     validator.pattern = '^test$'
     expect(validator.validate(ctx, new Fact('fail')).valid).toBe(false)
     expect(validator.validate(ctx, new Fact('test')).valid).toBe(true)
-    validator.max_length = 2
+    validator.maxLength = 2
     expect(validator.validate(ctx, new Fact('test')).valid).toBe(false)
     validator.pattern = '.*'
-    validator.max_length = 10
-    validator.min_length = 2
+    validator.maxLength = 10
+    validator.minLength = 2
     expect(validator.validate(ctx, new Fact(1)).valid).toBe(false)
     expect(validator.validate(ctx, new Fact(1234567890123)).valid).toBe(false)
 
     validator.pattern = undefined
-    validator.min_length = 1
-    validator.max_length = 100
+    validator.minLength = 1
+    validator.maxLength = 100
     expect(validator.validate(ctx, new Fact('line1\nline2')).valid).toBe(false)
-    validator.multi_line = true
+    validator.multiLine = true
     expect(validator.validate(ctx, new Fact('line1\nline2')).valid).toBe(true)
   })
 
@@ -59,9 +59,9 @@ describe('testing TextValidator class', () => {
   test('serialization', () => {
     const validator = new TextValidator()
     validator.pattern = '^test$'
-    validator.multi_line = true
-    validator.min_length = 10
-    validator.max_length = 30
+    validator.multiLine = true
+    validator.minLength = 10
+    validator.maxLength = 30
     const obj = validator.save()
     const read = new TextValidator()
     read.read(obj)

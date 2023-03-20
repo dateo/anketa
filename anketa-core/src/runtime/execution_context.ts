@@ -54,9 +54,6 @@ export class ExecutionContext {
 
     // For each object path (property key) in the object
     for (const objectPath in obj) {
-      if (objectPath.startsWith('$')) {
-        continue
-      }
       // Split path into component parts
       const parts = objectPath.split('.')
 
@@ -133,27 +130,34 @@ export class ExecutionContext {
     let nResolved = 0
     do {
       nResolved = 0
+      const deepened = this.deepen(resolved)
       for (const k in toResolveEvaluators) {
         const evaluator = toResolveEvaluators[k] as Evaluator<EvaluatorValue>
         const openResolves = getOpenResolves(evaluator.dependencies)
 
         if ((!openResolves) || (openResolves.length === 0)) {
           let result
-          const deepened = this.deepen(resolved)
           try {
+            /** 
             if (typeof process === 'object') {
               for (const k in deepened) {
                 (this.vm as VM2).setGlobal(k, deepened[k])
               }
               result = (this.vm as VM2).run(evaluator.script as VMScript)
             } else {
-            // result = (this.vm as VM).eval(evaluator.formula, deepened)
+               */
               result = run(evaluator.script as jsep.Expression, deepened)
-            }
+            // }
           } catch (e) {
             console.warn('eval', e)
             result = undefined
           }
+          const path = k.split('.')
+          let target = deepened
+          for(let i=0;i < path.length ; i++) {
+            target = target[path[i]]
+          }
+          target = result
           resolved[k] = result
           // console.trace('RESULT', k, result)
           if (toResolveEvaluators[k] instanceof Evaluator) {

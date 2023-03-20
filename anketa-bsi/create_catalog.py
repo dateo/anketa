@@ -101,7 +101,19 @@ def newControl():
       'id': 'assessment',
       'type':  'Group',
       'title': newMessage("Assessment"),
-      'children': [{
+      'children': [  {
+        'id': 'responsible',
+        'type':  'Question',
+        'questionType': 'Open',
+        'title': newMessage("Verantwortlicher"),
+        'fact': {
+          'value': 0
+        },
+        'validator': {
+            'type': 'Text',
+            'subType': 'Name'
+        }},
+        {
         'id': 'compliance',
         'type':  'Question',
         'questionType': 'Likert',
@@ -109,7 +121,17 @@ def newControl():
         'options': 'default.options.degree_of_fulfillment_6',
         'fact': {
           'value': 0
-        }}]
+        }},
+        {
+        'id': 'comment',
+        'type':  'Question',
+        'questionType': 'Open',
+        'title': newMessage("Bemerkung"),
+        'validator': {
+            'type': 'Text',
+            'multiLine': True
+        }}
+      ]
   }
 
 def newSubChapter(id, title, requirementLevel):
