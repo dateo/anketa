@@ -9,6 +9,9 @@
 node_modules
 /node_modules
 /**/node_modules
+__pycache__
+/__pycache__
+/**/__pycache__
 !/src/dev/npm/integration_tests/__fixtures__/fixture1/node_modules
 !/src/dev/notice/__fixtures__/node_modules
 trash
