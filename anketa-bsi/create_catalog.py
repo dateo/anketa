@@ -128,8 +128,7 @@ def newControl():
         'questionType': 'Open',
         'title': newMessage("Bemerkung"),
         'validator': {
-            'type': 'Text',
-            'multiLine': True
+            'type': 'Markdown'
         }}
       ]
   }

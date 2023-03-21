@@ -1,5 +1,5 @@
 import React, { type ChangeEvent, useContext, useState, useEffect, useCallback } from 'react'
-import { EuiSelect, type EuiSelectOption, EuiFlexItem, EuiFormRow, EuiFieldText, EuiFieldNumber, EuiComboBox, EuiRadioGroup, type EuiRadioGroupOption, type EuiComboBoxOptionOption, EuiRadio, EuiFormFieldset, EuiTextArea } from '@elastic/eui'
+import { EuiSelect, type EuiSelectOption, EuiFlexItem, EuiFormRow, EuiFieldText, EuiFieldNumber, EuiComboBox, EuiRadioGroup, type EuiRadioGroupOption, type EuiComboBoxOptionOption, EuiRadio, EuiFormFieldset, EuiTextArea, EuiMarkdownEditor } from '@elastic/eui'
 import { AnketaContext, EvaluationContext } from '../context_provider'
 import { OpenQuestion, OptionsQuestion, DateQuestion, NumericQuestion, SuggestionsQuestion, Severity, type TextMessage, type Question, ValidationContext, Fact, OptionsValidator, type NumericValidator, type EvaluatorValue, type TextValidator, ValidatorType } from 'anketa-core'
 import { SuggestionsQuestionEditor } from './suggestions_question_editor'
@@ -44,8 +44,20 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
   }
 
   function getOpenQuestionEditor (question: OpenQuestion): JSX.Element {
-    let lines = 1
+    if (question.validator && question.validator.type === ValidatorType.Markdown) {
+      return (
+        <EuiMarkdownEditor
+            aria-label={ctx.i18nContext.render(question.description)}
+            editorId={question.path}
+            placeholder={ctx.i18nContext.render(question.placeholder)}
+            initialViewMode='viewing'
+            value={question.fact.toString()}
+            onChange={(value: string) => { setValue(value, false) }}/>
+      )
+    }
+
     if (question.validator && question.validator.type === ValidatorType.Text) {
+      let lines = 1
       const validator = question.getValidator<TextValidator>()
       if (validator?.multiLine) {
         lines = validator.maxLength / 80
@@ -59,6 +71,7 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
             placeholder={ctx.i18nContext.render(question.placeholder)}
             isInvalid={invalid}
             readOnly={question.readonly}
+            value={question.fact.toString()}
             onBlur={(e: ChangeEvent<HTMLTextAreaElement>) => { setValue(e.target.value, false) }}/>
         )
       }
@@ -69,6 +82,7 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
         placeholder={ctx.i18nContext.render(question.placeholder)}
         isInvalid={invalid}
         readOnly={question.readonly}
+        value={question.fact.toString()}
         onChange={(e: ChangeEvent<HTMLInputElement>) => { setValue(e.target.value, false) }}
         onBlur={(e: ChangeEvent<HTMLInputElement>) => { setValue(e.target.value, true) }}/>
     )

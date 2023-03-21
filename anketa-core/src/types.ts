@@ -33,13 +33,13 @@ export enum ValidatorType {
   Date,
   Time,
   DateTime,
+  Markdown,
 }
 
 export enum TextValidatorType {
   Generic,
   EMail,
   Name,
-  MarkDown,
 }
 
 export enum OptionsValidatorType {

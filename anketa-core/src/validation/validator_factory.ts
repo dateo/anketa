@@ -1,5 +1,5 @@
 import { ValidatorType } from '../types'
-import { type Validator, TextValidator, NumericValidator, ScaleValidator, OptionsValidator, DateValidator } from './'
+import { type Validator, TextValidator, NumericValidator, ScaleValidator, OptionsValidator, DateValidator, MarkdownValidator } from './'
 
 export function validatorFromAny (src: any): Validator {
   if (!Object.prototype.hasOwnProperty.call(src, 'type')) {
@@ -35,6 +35,11 @@ export function validatorFromAny (src: any): Validator {
     }
     case ValidatorType.Date as ValidatorType: {
       const q = new DateValidator()
+      q.read(src)
+      return q
+    }
+    case ValidatorType.Markdown as ValidatorType: {
+      const q = new MarkdownValidator()
       q.read(src)
       return q
     }

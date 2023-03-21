@@ -32,7 +32,7 @@
   "include": [
     "src",
     "tests"
-  ],
+, "babel.config.js"  ],
   "exclude": [
     "*.test.ts*"
   ]

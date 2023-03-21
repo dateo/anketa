@@ -7,11 +7,15 @@ const hasLineBreaks = /[',\n'\r]+/s
 const emailPattern = /[a-z0-9!#$%&'*+/=?^_‘{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_‘{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?/i
 const namePattern = /^(\p{L}+[ .,-]*\p{L}*)+$/u
 
+const DEFAULT_MAX_TEXT_LENGTH = 512
+const DEFAULT_MAX_EMAIL_LENGTH = 320
+const DEFAULT_MAX_NAME_LENGTH = 30
+
 export class TextValidator extends Validator {
   private _subType: TextValidatorType = TextValidatorType.Generic
   private _pattern: RegExp | undefined
   minLength: number = 0
-  maxLength: number = 512
+  maxLength: number = DEFAULT_MAX_TEXT_LENGTH
   multiLine: boolean = false
 
   static readonly text_errors_to_short = 'default/validators/text/errors/to_short'
@@ -56,6 +60,17 @@ export class TextValidator extends Validator {
 
   public read (o: any): this {
     super.read(o)
+
+    if (Object.prototype.hasOwnProperty.call(o, 'subType')) {
+      if (typeof (o.subType) === 'string') {
+        this.subType = (TextValidatorType[o.subType] as any) as TextValidatorType
+      } else {
+        this.subType = o.subType as TextValidatorType
+      }
+    } else {
+      this._subType = TextValidatorType.Generic
+    }
+
     if (Object.prototype.hasOwnProperty.call(o, 'minLength')) {
       this.minLength = o.minLength
     }
@@ -68,17 +83,6 @@ export class TextValidator extends Validator {
     if (Object.prototype.hasOwnProperty.call(o, 'multiLine')) {
       this.multiLine = o.multiLine
     }
-
-    if (Object.prototype.hasOwnProperty.call(o, 'sub_type')) {
-      if (typeof (o.subType) === 'string') {
-        this.subType = (TextValidatorType[o.subType] as any) as TextValidatorType
-      } else {
-        this.subType = o.subType as TextValidatorType
-      }
-    } else {
-      this._subType = TextValidatorType.Generic
-    }
-
     return this
   }
 
@@ -90,10 +94,10 @@ export class TextValidator extends Validator {
       if (this._pattern != null) {
         result.pattern = this._pattern.source
       }
-      if (this.minLength !== Number.MIN_SAFE_INTEGER) {
+      if (this.minLength !== 0) {
         result.minLength = this.minLength
       }
-      if (this.maxLength !== Number.MAX_SAFE_INTEGER) {
+      if (this.maxLength !== DEFAULT_MAX_TEXT_LENGTH) {
         result.maxLength = this.maxLength
       }
       if (this.multiLine) {
@@ -113,14 +117,14 @@ export class TextValidator extends Validator {
       case TextValidatorType.EMail: {
         this._pattern = emailPattern
         this.minLength = 4
-        this.maxLength = 320
+        this.maxLength = DEFAULT_MAX_EMAIL_LENGTH
         this.multiLine = false
         break
       }
       case TextValidatorType.Name: {
         this._pattern = namePattern
         this.minLength = 2
-        this.maxLength = 100
+        this.maxLength = DEFAULT_MAX_NAME_LENGTH
         this.multiLine = false
         this.pattern = /^[A-Za-z\xC0-\xFF][A-Za-z\xC0-\xFF'-]+([ A-Za-z\xC0-\xFF][A-Za-z\xC0-\xFF'-]+)*$/
         break

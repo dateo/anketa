@@ -23,5 +23,5 @@ export { LikertQuestion } from './likert_question'
 export { ScaleQuestion } from './scale_question'
 export { itemFromAny, questionFromAny } from './item_factory'
 
-export { ValidationError, Validator, ValidationContext, TextValidator, OptionsValidator, NumericValidator, DateValidator, ScaleValidator, Diagnostics, Diagnostic, Severity } from './validation'
 export type { DiagnosticInfo } from './validation'
+export { ValidationError, ValidationInfo, ValidationWarning, Validator, ValidationContext, TextValidator, MarkdownValidator, OptionsValidator, NumericValidator, DateValidator, ScaleValidator, Diagnostics, Diagnostic, Severity } from './validation'

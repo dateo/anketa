@@ -1,4 +1,4 @@
-import { TextValidator, NumericValidator, ScaleValidator } from '../'
+import { TextValidator, NumericValidator, ScaleValidator, MarkdownValidator } from '../'
 import { validatorFromAny } from './validator_factory'
 
 describe('testing ValidatorFactory ', () => {
@@ -29,9 +29,20 @@ describe('testing ValidatorFactory ', () => {
   test('serialize ScaleValidator', () => {
     const validator = new ScaleValidator()
     validator.max = 10
-    validator.max = 2
+    validator.min = 2
     validator.step = 0.5
     validator.decimals = 2
+    // roundtrip serialization
+    const ser = validator.save()
+    const read = validatorFromAny(ser)
+    // should be same as source
+    expect(read).toMatchObject(validator)
+  })
+
+  test('serialize MarkdownValidator', () => {
+    const validator = new MarkdownValidator()
+    validator.maxLength = 10
+    validator.minLength = 2
     // roundtrip serialization
     const ser = validator.save()
     const read = validatorFromAny(ser)
