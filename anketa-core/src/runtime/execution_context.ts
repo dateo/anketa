@@ -77,8 +77,6 @@ export class ExecutionContext {
   }
 
   public evaluate (): void {
-    console.log('BEGIN EVALUATE')
-    const start = new Date().getTime()
     const resolved = {} as any
     function getOpenResolves (dependencies: string[]): string[] {
       const result = [] as string[]
@@ -138,23 +136,21 @@ export class ExecutionContext {
         if ((!openResolves) || (openResolves.length === 0)) {
           let result
           try {
-            /** 
             if (typeof process === 'object') {
               for (const k in deepened) {
                 (this.vm as VM2).setGlobal(k, deepened[k])
               }
               result = (this.vm as VM2).run(evaluator.script as VMScript)
             } else {
-               */
               result = run(evaluator.script as jsep.Expression, deepened)
-            // }
+            }
           } catch (e) {
             console.warn('eval', e)
             result = undefined
           }
           const path = k.split('.')
           let target = deepened
-          for(let i=0;i < path.length ; i++) {
+          for (let i = 0; i < path.length; i++) {
             target = target[path[i]]
           }
           target = result
@@ -177,6 +173,5 @@ export class ExecutionContext {
         item.evaluationId = this.evaluationId
       }
     })
-    console.log('DONE EVALUATE', new Date().getTime() - start)
   }
 }

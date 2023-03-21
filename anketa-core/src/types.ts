@@ -39,6 +39,7 @@ export enum TextValidatorType {
   Generic,
   EMail,
   Name,
+  MarkDown,
 }
 
 export enum OptionsValidatorType {

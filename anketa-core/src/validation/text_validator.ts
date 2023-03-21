@@ -10,7 +10,7 @@ const namePattern = /^(\p{L}+[ .,-]*\p{L}*)+$/u
 export class TextValidator extends Validator {
   private _subType: TextValidatorType = TextValidatorType.Generic
   private _pattern: RegExp | undefined
-  minLength: number = 1
+  minLength: number = 0
   maxLength: number = 512
   multiLine: boolean = false
 

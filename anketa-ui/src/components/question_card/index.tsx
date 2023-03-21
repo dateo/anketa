@@ -1,5 +1,5 @@
 import React, { type ChangeEvent, useContext, useState, useEffect, useCallback } from 'react'
-import { EuiSelect, type EuiSelectOption, EuiFlexItem, EuiFormRow, EuiFieldText, EuiFieldNumber, EuiComboBox, EuiRadioGroup, type EuiRadioGroupOption, type EuiComboBoxOptionOption, EuiRadio, EuiFormFieldset } from '@elastic/eui'
+import { EuiSelect, type EuiSelectOption, EuiFlexItem, EuiFormRow, EuiFieldText, EuiFieldNumber, EuiComboBox, EuiRadioGroup, type EuiRadioGroupOption, type EuiComboBoxOptionOption, EuiRadio, EuiFormFieldset, EuiTextArea } from '@elastic/eui'
 import { AnketaContext, EvaluationContext } from '../context_provider'
 import { OpenQuestion, OptionsQuestion, DateQuestion, NumericQuestion, SuggestionsQuestion, Severity, type TextMessage, type Question, ValidationContext, Fact, OptionsValidator, type NumericValidator, type EvaluatorValue, type TextValidator, ValidatorType } from 'anketa-core'
 import { SuggestionsQuestionEditor } from './suggestions_question_editor'
@@ -31,12 +31,12 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
     }
   }, [ctx.i18nContext, validationContext.diagnostics])
 
-  function setValue (val: EvaluatorValue): void {
+  function setValue (val: EvaluatorValue, revaluate?: boolean): void {
     // console.trace(question.id, 'setValue', val)
     question.setFactValue(val)
     setValidationContext(question.validate(ctx))
     setInvalid(validationContext.diagnostics.hasProblems)
-    if (!validationContext.diagnostics.hasProblems) {
+    if (revaluate !== false && !validationContext.diagnostics.hasProblems) {
       ctx.reevaluate()
     }
     updateErrors()
@@ -47,11 +47,20 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
     let lines = 1
     if (question.validator && question.validator.type === ValidatorType.Text) {
       const validator = question.getValidator<TextValidator>()
-      if (validator) {
+      if (validator?.multiLine) {
         lines = validator.maxLength / 80
         if (lines > 6) {
           lines = 6
         }
+
+        return (
+          <EuiTextArea
+            name={question.path}
+            placeholder={ctx.i18nContext.render(question.placeholder)}
+            isInvalid={invalid}
+            readOnly={question.readonly}
+            onBlur={(e: ChangeEvent<HTMLTextAreaElement>) => { setValue(e.target.value, false) }}/>
+        )
       }
     }
     return (
@@ -60,8 +69,8 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
         placeholder={ctx.i18nContext.render(question.placeholder)}
         isInvalid={invalid}
         readOnly={question.readonly}
-        multiple={true}
-        onChange={(e: ChangeEvent<HTMLInputElement>) => { setValue(e.target.value) }}/>
+        onChange={(e: ChangeEvent<HTMLInputElement>) => { setValue(e.target.value, false) }}
+        onBlur={(e: ChangeEvent<HTMLInputElement>) => { setValue(e.target.value, true) }}/>
     )
   }
 
@@ -269,7 +278,7 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
   return (
     <EuiFlexItem key={question.path}
       grow={false}
-      style={{ display: displayMode, minWidth: '200px', width: '100%' }}>
+      style={{ display: displayMode, minWidth: '200px', width: '100%', paddingBottom: '1em' }}>
       <EuiFormRow
         label={ctx.i18nContext.render(question.title)}
         helpText={ctx.i18nContext.render(question.description)}
