@@ -29,7 +29,7 @@ export const MatrixCard = ({ matrix, stripes }: MatrixCardProps): JSX.Element =>
   function getTable (): JSX.Element {
     const header = new Array<JSX.Element>()
     const items = new Array<JSX.Element>()
-    let lineNo = 1
+    let lineNo: number = 1
     matrix.children.forEach((item: Hierarchical) => {
       const line = new Array<JSX.Element>()
       const q = item as LikertQuestion

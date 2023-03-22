@@ -1,9 +1,12 @@
 import React, { type ChangeEvent, useContext, useState, useEffect, useCallback } from 'react'
-import { EuiSelect, type EuiSelectOption, EuiFlexItem, EuiFormRow, EuiFieldText, EuiFieldNumber, EuiComboBox, EuiRadioGroup, type EuiRadioGroupOption, type EuiComboBoxOptionOption, EuiRadio, EuiFormFieldset, EuiTextArea, EuiMarkdownEditor } from '@elastic/eui'
+import { EuiSelect, type EuiSelectOption, EuiFlexItem, EuiFormRow, EuiFieldText, EuiFieldNumber, EuiComboBox, EuiRadioGroup, type EuiRadioGroupOption, type EuiComboBoxOptionOption, EuiRadio, EuiFormFieldset, EuiTextArea, EuiMarkdownEditor, getDefaultEuiMarkdownParsingPlugins } from '@elastic/eui'
 import { AnketaContext, EvaluationContext } from '../context_provider'
 import { OpenQuestion, OptionsQuestion, DateQuestion, NumericQuestion, SuggestionsQuestion, Severity, type TextMessage, type Question, ValidationContext, Fact, OptionsValidator, type NumericValidator, type EvaluatorValue, type TextValidator, ValidatorType } from 'anketa-core'
 import { SuggestionsQuestionEditor } from './suggestions_question_editor'
 import { DateQuestionEditor } from './date_question_editor'
+
+import remarkMermaidPlugin from './mermaid_plugin'
+import plantUmlRemarkPlugin from './plantuml_plugin'
 
 export interface QuestionCardProps {
   question: Question<EvaluatorValue>
@@ -45,9 +48,23 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
 
   function getOpenQuestionEditor (question: OpenQuestion): JSX.Element {
     if (question.validator && question.validator.type === ValidatorType.Markdown) {
+      const parsingList = getDefaultEuiMarkdownParsingPlugins()
+      parsingList.splice(2, 1)
+      /*
+      const emoticonPlugin = parsingList[2]
+      if (emoticonPlugin) {
+        (emoticonPlugin as any[])[1].emoticon = false
+      }
+      */
+      // parsingList.push(remarkMermaidPlugin)
+      parsingList.unshift([plantUmlRemarkPlugin, {}])
+      parsingList.unshift([remarkMermaidPlugin, { key: question.path.replaceAll('.', '_') }])
+
       return (
         <EuiMarkdownEditor
+            style={{ marginRight: '2em', width: '100%' }}
             aria-label={ctx.i18nContext.render(question.description)}
+            parsingPluginList={parsingList}
             editorId={question.path}
             placeholder={ctx.i18nContext.render(question.placeholder)}
             initialViewMode='viewing'
@@ -297,6 +314,7 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
         label={ctx.i18nContext.render(question.title)}
         helpText={ctx.i18nContext.render(question.description)}
         isInvalid={invalid}
+        fullWidth={true}
         error={errors}>
         {getEditor(question)}
       </EuiFormRow>
