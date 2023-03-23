@@ -17,7 +17,7 @@ import { CatalogTree } from './components/catalog_tree'
 // import { EuiResizablePanel } from '@elastic/eui/src/components/resizable_container/resizable_panel'
 
 function App (): JSX.Element {
-  const [language, setLanguage] = useState('en-us')
+  const [language, setLanguage] = useState('de-de')
   return (
     <EuiPage>
       <AnketaContextProvider locale={language} catalog={Bsi2023Catalog.instance}>

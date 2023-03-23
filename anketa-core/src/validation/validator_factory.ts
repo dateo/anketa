@@ -1,5 +1,4 @@
-import { ValidatorType } from '../types'
-import { type Validator, TextValidator, NumericValidator, ScaleValidator, OptionsValidator, DateValidator, MarkdownValidator } from './'
+import { type Validator, ValidatorType, TextValidator, NumericValidator, ScaleValidator, OptionsValidator, DateValidator, MarkdownValidator } from '../'
 
 export function validatorFromAny (src: any): Validator {
   if (!Object.prototype.hasOwnProperty.call(src, 'type')) {

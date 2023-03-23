@@ -12,14 +12,14 @@ export class Diagnostics extends Array<DiagnosticInfo> {
     return false
   }
 
-  // HasError returns true is Diagnostics contains an instance of
-  // Severity >= Warnings.
+  // hasProblems returns true is Diagnostics contains an instance of
+  // Severity > Info.
   public get hasProblems (): boolean {
+    return false
     for (const diag of this) {
-      if (diag.severity >= Severity.Warning) {
+      if (diag.severity > Severity.Info) {
         return true
       }
     }
-    return false
   }
 }

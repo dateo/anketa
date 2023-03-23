@@ -1,5 +1,5 @@
 /* eslint-disable */
-import { Catalog, DateQuestion, ExecutionContext, FactValue, Question } from '..'
+import { Catalog, DateQuestion, ExecutionContext } from '..'
 
 describe('testing Rendering ', () => {
   test('evaluation', () => {

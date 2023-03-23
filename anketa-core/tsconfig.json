@@ -1,10 +1,12 @@
 {
   "compilerOptions": {
-    "target": "ES6",
+    "module": "ESNext",
+    "target": "es5",
     "lib": [
       "dom",
       "dom.iterable",
-      "esnext"
+      "es5",
+      "ESNext"
     ],
     "allowJs": true,
     "declaration": true,
@@ -14,27 +16,25 @@
     "strict": true,
     "forceConsistentCasingInFileNames": true,
     "noFallthroughCasesInSwitch": true,
-    "module": "esnext",
     "moduleResolution": "node",
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": false,
     "jsx": "react-jsx",
     "sourceMap": true,
-    "outDir": "dist"
+    "rootDir": ".",
+    "outDir": "./",
+    "composite": true
   },
   "typedocOptions": {
     "entryPoints": [
-      "src/index.ts"
+      "index.ts"
     ],
     "out": "docs"
   },
-  "include": [
-    "src",
-    "tests"
-, "babel.config.js"  ],
-  "exclude": [
-    "*.test.ts*"
-  ]
-
+  "files" : [
+    "package.json"
+  ],
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "display": "Recommended"
 }

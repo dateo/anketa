@@ -19,9 +19,9 @@ export { OptionsQuestion } from './options_question'
 export { SuggestionsQuestion } from './suggestions_question'
 export { DateQuestion } from './date_question'
 export { LikertQuestion } from './likert_question'
+export { ListQuestion } from './list_question'
 
 export { ScaleQuestion } from './scale_question'
 export { itemFromAny, questionFromAny } from './item_factory'
 
-export type { DiagnosticInfo } from './validation'
-export { ValidationError, ValidationInfo, ValidationWarning, Validator, ValidationContext, TextValidator, MarkdownValidator, OptionsValidator, NumericValidator, DateValidator, ScaleValidator, Diagnostics, Diagnostic, Severity } from './validation'
+export { validatorFromAny, type DiagnosticInfo, Diagnostics, Diagnostic, Severity, ValidationError, ValidationInfo, ValidationWarning, Validator, ValidationContext, MarkdownValidator, TextValidator, OptionsValidator, NumericValidator, DateValidator, ScaleValidator } from './validation'

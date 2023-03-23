@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { Evaluator, PropertyEvaluator } from './evaluator'
 
+
 describe('testing Evaluator class ', () => {
   test('empty formula should be rejected', () => {
     expect(() => { const test = new Evaluator<any>('', () => { return undefined }, (newVal: any) => {}) }).toThrow()

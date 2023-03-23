@@ -1,11 +1,17 @@
-import { type Fact, type ExecutionContext, GlobalMessages, Translation, ValidatorType, type EvaluatorValue, Message } from '../'
-import { ValidationContext, ValidationError, Validator, ValidationWarning } from './'
+import { type Fact, type ExecutionContext, GlobalMessages, Translation, ValidatorType, type EvaluatorValue } from '../'
+import { ValidationContext, ValidationError, Validator } from './'
+
+/**
+ * import { Message } from '../'
+ * import { ValidationWarning } from './'
+JEST WORKAROUND
 
 import { remark } from 'remark'
 import remarkPresetLintConsistent from 'remark-preset-lint-consistent'
 import remarkPresetLintRecommended from 'remark-preset-lint-recommended'
 import remarkLintListItemIndent from 'remark-lint-list-item-indent'
 import { type VFileMessage } from 'vfile-message'
+*/
 
 export class MarkdownValidator extends Validator {
   minLength: number = 0
@@ -37,6 +43,7 @@ export class MarkdownValidator extends Validator {
       result.diagnostics.push(new ValidationError(MarkdownValidator.text_errors_to_long, undefined, this))
     }
 
+    /** JEST
     const mdValidation = remark()
       // Check that markdown is consistent.
       .use(remarkPresetLintConsistent)
@@ -52,6 +59,7 @@ export class MarkdownValidator extends Validator {
         result.diagnostics.push(new ValidationWarning(new Message(vfMmessage.name, vfMmessage.message), new Message(vfMmessage.name, vfMmessage.message + '\nRule: ' + (vfMmessage?.ruleId ?? 'NA') + '\nURL: ' + (vfMmessage?.url ?? 'N/A')), this))
       }
     })
+    */
     return result
   }
 

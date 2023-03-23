@@ -1,5 +1,6 @@
 import { Catalog, OpenQuestion, SuggestionsQuestion, type Question, type Item, QuestionType, Group, ItemType, NumericQuestion, OptionsQuestion, ScaleQuestion, DateQuestion, Row, Page, LikertQuestion, type EvaluatorValue, Matrix } from './'
 import { Section } from './group'
+import { ListQuestion } from './list_question'
 
 export function questionFromAny (src: any): Question<EvaluatorValue> {
   if (!Object.prototype.hasOwnProperty.call(src, 'questionType')) {
@@ -45,6 +46,11 @@ export function questionFromAny (src: any): Question<EvaluatorValue> {
     }
     case QuestionType.Likert as QuestionType: {
       const q = new LikertQuestion('t_m_p', 'tmp', '')
+      q.read(src)
+      return q
+    }
+    case QuestionType.List as QuestionType: {
+      const q = new ListQuestion('t_m_p', 'tmp')
       q.read(src)
       return q
     }

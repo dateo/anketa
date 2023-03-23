@@ -3,6 +3,7 @@ import { Fact, type FactValue } from '../base/fact'
 import { Diagnostics } from './diagnostics'
 import { type I18nContext } from '../i18n'
 import { type EvaluatorValue } from '../base'
+import { Severity } from './diagnostic'
 
 export class ValidationContext {
   diagnostics: Diagnostics
@@ -20,15 +21,30 @@ export class ValidationContext {
   }
 
   public get hasError (): boolean {
-    return this.diagnostics.hasError
+    for (const diag of this.diagnostics) {
+      if (diag.severity === Severity.Error) {
+        return true
+      }
+    }
+    return false
   }
 
   public get hasProblems (): boolean {
-    return this.diagnostics.hasProblems
+    for (const diag of this.diagnostics) {
+      if (diag.severity > Severity.Info) {
+        return true
+      }
+    }
+    return false
   }
 
   public get valid (): boolean {
-    return !this.diagnostics.hasProblems
+    for (const diag of this.diagnostics) {
+      if (diag.severity > Severity.Info) {
+        return false
+      }
+    }
+    return true
   }
 
   /**

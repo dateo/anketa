@@ -10,8 +10,8 @@ describe('testing Diagnostics', () => {
     expect(diagnostics.length).toBe(0)
     diagnostics.push(infoDiagnostic)
     expect(diagnostics.length).toBe(1)
-    expect(diagnostics.hasError).toBe(false)
     expect(diagnostics.hasProblems).toBe(false)
+    expect(diagnostics.hasError).toBe(false)
 
     const errorDiagnostic = new Diagnostic(Severity.Error, 'Info Summary', 'Detailed Info')
     expect(errorDiagnostic.severity).toBe(Severity.Error)

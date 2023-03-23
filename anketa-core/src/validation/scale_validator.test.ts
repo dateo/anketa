@@ -6,10 +6,13 @@ describe('testing ScaleValidator class', () => {
     const validator = new ScaleValidator()
 
     expect(validator.validate(ctx, new Fact(10)).valid).toBe(true)
+    validator.decimals = 0
+    expect(validator.validate(ctx, new Fact(0.5)).valid).toBe(false)
     validator.decimals = 2
     expect(validator.validate(ctx, new Fact(0.5)).valid).toBe(false)
     validator.step = 0.5
     expect(validator.validate(ctx, new Fact(1.5)).valid).toBe(true)
+    expect(validator.validate(ctx, new Fact(1.3)).valid).toBe(false)
     expect(validator.validate(ctx, new Fact(10)).valid).toBe(true)
     expect(validator.validate(ctx, new Fact(0.3)).valid).toBe(false)
   })

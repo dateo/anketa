@@ -62,7 +62,7 @@ export class Section extends Group {
   navVisible: boolean | undefined = undefined
 
   constructor (id: string, title: TextMessage, sectionType?: SectionType) {
-    super(id, title, ItemType.Section || SectionType.Generic)
+    super(id, title, ItemType.Section)
     if (sectionType) {
       this.sectionType = sectionType
     }

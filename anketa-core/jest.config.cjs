@@ -1,8 +1,16 @@
 module.exports = {
   preset: 'ts-jest',
   testEnvironment: 'node',
-  transform: { '^.+\\.tsx?$': 'ts-jest', '^.+\\.jsx?$': 'babel-jest' },
-  transformIgnorePatterns: ['<rootDir>/node_modules/(?!(remark))/'],
+  extensionsToTreatAsEsm: ['.ts'],
+  transform: { 
+    '^src/(.*?/)*.+\\.(j|t)sx?$': 'ts-jest',
+    '^node_modules/remark/.+\\.tsx?$': 'ts-jest',
+    '^node_modules/unified/.+\\.tsx?$': 'ts-jest'
+  },
+  transformIgnorePatterns: [
+    '^node_modules/(?!remark/.*)',
+    '^node_modules/(?!unified/.*)'
+  ],
   testRegex: 'src/.*\\.(test|spec)?\\.(js|ts|tsx)$',
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
   modulePathIgnorePatterns: ['dist/', 'node_modules'],
@@ -10,3 +18,4 @@ module.exports = {
   collectCoverage: true,
   verbose: true
 }
+

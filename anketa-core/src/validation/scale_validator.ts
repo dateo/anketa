@@ -1,5 +1,5 @@
 import { type Fact, type ExecutionContext, GlobalMessages, Translation, ValidatorType, type EvaluatorValue } from '..'
-import { NumericValidator, type ValidationContext, ValidationError } from '.'
+import { NumericValidator, type ValidationContext, ValidationError, ValidationWarning } from '.'
 
 export class ScaleValidator extends NumericValidator {
   step: number = 1
@@ -17,9 +17,14 @@ export class ScaleValidator extends NumericValidator {
     }
   }
 
-  static readonly range_errors_out_of_scale = 'default/validators/scale/errors/out_of_scale'
+  static readonly range_errors_out_of_scale = 'default.validators.scale.errors.out_of_scale'
   static {
     GlobalMessages.setTranslations(ScaleValidator.range_errors_out_of_scale, [new Translation('en', 'Value not on scale'), new Translation('de', 'Eingabewert nicht auf der Skala')])
+  }
+
+  static readonly warning_float_input = 'default.validators.scale.warnings.float_input'
+  static {
+    GlobalMessages.setTranslations(ScaleValidator.warning_float_input, [new Translation('en', 'Input not an integer'), new Translation('de', 'Eingabewert ist keine Integer')])
   }
 
   public validate (ctx: ExecutionContext, fact: Fact<EvaluatorValue>): ValidationContext {
@@ -28,6 +33,9 @@ export class ScaleValidator extends NumericValidator {
     if (this.decimals > 0) {
       nVal = fact.getFloatValue(ctx.i18nContext)
     } else {
+      if (Math.floor(fact.getFloatValue(ctx.i18nContext)) !== fact.getFloatValue(ctx.i18nContext)) {
+        result.diagnostics.push(new ValidationWarning(ScaleValidator.warning_float_input, undefined, this, undefined))
+      }
       nVal = fact.getIntValue(ctx.i18nContext)
     }
 

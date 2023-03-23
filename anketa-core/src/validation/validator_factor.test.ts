@@ -1,5 +1,4 @@
-import { TextValidator, NumericValidator, ScaleValidator, MarkdownValidator } from '../'
-import { validatorFromAny } from './validator_factory'
+import { validatorFromAny, TextValidator, NumericValidator, ScaleValidator, MarkdownValidator } from '../'
 
 describe('testing ValidatorFactory ', () => {
   test('serialize NumericValidator', () => {
