@@ -1,4 +1,4 @@
-export { PathSegment, validId, validPath, HierarchyObjectCollection, HierarchyObject, isHierarchyObject, Evaluator, type EvaluatorValue, Fact } from './base'
+export { PathSegment, validId, validPath, HierarchyObjectCollection, HierarchyObject, isHierarchyObject, Evaluator, type EvaluatorValue, Fact, ComplexValue, User, Link } from './base'
 export type { Hierarchical, Identifiable, Serializable, FactValue } from './base'
 
 export { ItemType, QuestionType, ValidatorType, OptionsValidatorType, TextValidatorType } from './types'
@@ -20,6 +20,7 @@ export { SuggestionsQuestion } from './suggestions_question'
 export { DateQuestion } from './date_question'
 export { LikertQuestion } from './likert_question'
 export { ListQuestion } from './list_question'
+export { ComplexQuestion } from './complex_question'
 
 export { ScaleQuestion } from './scale_question'
 export { itemFromAny, questionFromAny } from './item_factory'

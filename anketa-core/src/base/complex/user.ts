@@ -8,7 +8,6 @@ export class User extends ComplexValue {
 
   constructor (init?: any) {
     super('User', init)
-    console.log('NEW USER')
   }
 
   public get fullname (): string {

@@ -7,3 +7,5 @@ export { HierarchyObjectCollection } from './hierarchy_item_collection'
 export { Fact } from './fact'
 export type { FactValue } from './fact'
 export { Evaluator, type EvaluatorValue } from './evaluator'
+
+export { ComplexValue, User, Link } from './complex'

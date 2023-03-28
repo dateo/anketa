@@ -1,4 +1,4 @@
-import { Catalog, OpenQuestion, SuggestionsQuestion, type Question, type Item, QuestionType, Group, ItemType, NumericQuestion, OptionsQuestion, ScaleQuestion, DateQuestion, Row, Page, LikertQuestion, type EvaluatorValue, Matrix } from './'
+import { Catalog, OpenQuestion, SuggestionsQuestion, type Question, type Item, QuestionType, Group, ItemType, NumericQuestion, OptionsQuestion, ScaleQuestion, DateQuestion, Row, Page, LikertQuestion, type EvaluatorValue, Matrix, ComplexQuestion } from './'
 import { Section } from './group'
 import { ListQuestion } from './list_question'
 
@@ -51,6 +51,11 @@ export function questionFromAny (src: any): Question<EvaluatorValue> {
     }
     case QuestionType.List as QuestionType: {
       const q = new ListQuestion('t_m_p', 'tmp')
+      q.read(src)
+      return q
+    }
+    case QuestionType.Complex as QuestionType: {
+      const q = new ComplexQuestion('t_m_p', 'tmp', 'ComplexValue')
       q.read(src)
       return q
     }

@@ -1,4 +1,4 @@
-import { Item, ItemType, Group, SuggestionsQuestion, OpenQuestion, LikertQuestion, Translation, OptionMap, ScaleValidator, type TextMessage, TextValidator, TextValidatorType, OptionsQuestion, NumericQuestion, DateQuestion, Row, LikertScale, Matrix } from './'
+import { Item, ItemType, Group, SuggestionsQuestion, OpenQuestion, LikertQuestion, Translation, OptionMap, ScaleValidator, type TextMessage, TextValidator, TextValidatorType, OptionsQuestion, NumericQuestion, DateQuestion, Row, LikertScale, Matrix, ComplexQuestion } from './'
 import { FactEvaluator, PropertyEvaluator } from './base/evaluator'
 
 export class Catalog extends Item {
@@ -73,6 +73,15 @@ export class Catalog extends Item {
 
     const qLikeAnswer = new LikertQuestion('like_ansers', [new Translation('en', 'I like answering questions'), new Translation('de', 'Ich beantworte gerne Fragen')], LikertScale.agreement_5)
     gSatisfaction.addChild(qLikeAnswer)
+
+    const gComplex = new Group('complex', [new Translation('en', 'Complex Data'), new Translation('de', 'Komplexe Daten')])
+    // gPersonal.description = [new Translation('en', 'Demographic data'), new Translation('de', 'Demographische Daten')]
+    Catalog._default.addChild(gComplex)
+
+    const qLink = new ComplexQuestion('more_info', [new Translation('en', 'extenal link'), new Translation('de', 'Externer Link')], 'Link')
+    gComplex.addChild(qLink)
+    const qUser = new ComplexQuestion('user', [new Translation('en', 'user'), new Translation('de', 'Benutzer')], 'User')
+    gComplex.addChild(qUser)
 
     return Catalog._default
   }

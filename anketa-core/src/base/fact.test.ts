@@ -1,5 +1,5 @@
 import moment from 'moment'
-import { Fact, I18nContext } from '..'
+import { ComplexValue, Fact, I18nContext } from '..'
 import { NumberFact } from './fact'
 
 describe('testing Fact', () => {
@@ -51,7 +51,7 @@ describe('testing Fact', () => {
     }
 
     {
-      let fact = new Fact(moment())
+      let fact = new Fact(moment().date())
       const obj = fact.save()
       const read = new Fact()
       read.read(obj)
@@ -70,23 +70,10 @@ describe('testing Fact', () => {
 
   test('complex serialization', () => {
     {
-      let fact = new Fact({
-        _type: 'SomeObject',
+      let fact = new Fact(new ComplexValue('SomeObject', {
         value: 123,
         name: 'name'
-      })
-      const obj = fact.save()
-      const read = new Fact()
-      read.read(obj)
-      expect(read).toEqual(fact)
-    }
-
-    {
-      let fact = new Fact( {
-        _type: 'SomeObject',
-        value: 123,
-        name: 'name'
-      })
+      }))
       const obj = fact.save()
       const read = new Fact()
       read.read(obj)

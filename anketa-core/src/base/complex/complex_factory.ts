@@ -1,15 +1,16 @@
-import { type ComplexValue } from './complex_value'
+import { ComplexValue } from './complex_value'
 
 export type InitFunction = new (init?: any) => ComplexValue
 
 class Factory {
   registeredClasses = new Map<string, InitFunction>()
-  typeMap = {} as any
 
   public registerClass (Constr: InitFunction): void {
-    const x = new Constr()
-    console.log(x)
     this.registeredClasses.set(Constr.name, Constr)
+  }
+
+  public isClassRegistered (name: string): boolean {
+    return this.registeredClasses.has(name)
   }
 
   public new<T extends ComplexValue>(name: string, init?: any): T {
@@ -26,3 +27,4 @@ class Factory {
 }
 
 export const ComplexFactory = new Factory()
+ComplexFactory.registerClass(ComplexValue)

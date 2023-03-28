@@ -24,6 +24,7 @@ export enum QuestionType {
   Time,
   DateTime,
   List,
+  Complex,
 }
 
 export enum ValidatorType {

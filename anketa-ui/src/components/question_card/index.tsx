@@ -1,12 +1,13 @@
 import React, { type ChangeEvent, useContext, useState, useEffect, useCallback } from 'react'
 import { EuiSelect, type EuiSelectOption, EuiFlexItem, EuiFormRow, EuiFieldText, EuiFieldNumber, EuiComboBox, EuiRadioGroup, type EuiRadioGroupOption, type EuiComboBoxOptionOption, EuiRadio, EuiFormFieldset, EuiTextArea, EuiMarkdownEditor, getDefaultEuiMarkdownParsingPlugins } from '@elastic/eui'
 import { AnketaContext, EvaluationContext } from '../context_provider'
-import { OpenQuestion, OptionsQuestion, DateQuestion, NumericQuestion, SuggestionsQuestion, Severity, type TextMessage, type Question, ValidationContext, Fact, OptionsValidator, type NumericValidator, type EvaluatorValue, type TextValidator, ValidatorType } from 'anketa-core'
+import { OpenQuestion, OptionsQuestion, DateQuestion, NumericQuestion, SuggestionsQuestion, Severity, type TextMessage, type Question, ValidationContext, Fact, OptionsValidator, type NumericValidator, type EvaluatorValue, type TextValidator, ValidatorType, ComplexQuestion } from 'anketa-core'
 import { SuggestionsQuestionEditor } from './suggestions_question_editor'
 import { DateQuestionEditor } from './date_question_editor'
 
 import remarkMermaidPlugin from './mermaid_plugin'
 import plantUmlRemarkPlugin from './plantuml_plugin'
+import { ComplexQuestionEditor } from './complex_question_editor'
 
 export interface QuestionCardProps {
   question: Question<EvaluatorValue>
@@ -292,6 +293,9 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
     }
     if (question instanceof NumericQuestion) {
       return getNumericQuestionEditor(question)
+    }
+    if (question instanceof ComplexQuestion) {
+      return (<ComplexQuestionEditor question={question} setValue={setValue} invalid={invalid}></ComplexQuestionEditor>)
     }
     return (
       <pre>Unsupported Question Type</pre>

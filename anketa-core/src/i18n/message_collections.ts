@@ -6,11 +6,17 @@ import { type OptionMap } from './options_map'
 
 export class MessageCollection implements Serializable {
   items: Map<string, Message>
-  static readonly lib_name = 'default/library'
+  static readonly lib_name = 'default.library'
+  static readonly edit = 'default.edit'
+  static readonly cancel = 'default.cancel'
+  static readonly save = 'default.save'
 
   constructor () {
     this.items = new Map<string, Message>()
     this.setTranslations(MessageCollection.lib_name, [new Translation('en', 'anketa'), new Translation('de', 'anketa')])
+    this.setTranslations(MessageCollection.edit, [new Translation('en', 'edit'), new Translation('de', 'bearbeiten')])
+    this.setTranslations(MessageCollection.cancel, [new Translation('en', 'cancel'), new Translation('de', 'Abbrechen')])
+    this.setTranslations(MessageCollection.save, [new Translation('en', 'save'), new Translation('de', 'Speichern')])
   }
 
   getOptions (options: Options): OptionMap {
