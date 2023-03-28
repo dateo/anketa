@@ -26,19 +26,23 @@ export class Fact<T extends EvaluatorValue> implements Serializable {
   }
 
   public read (o: any): this {
+    if (o === null || o === undefined) {
+      return this
+    }
     if (Object.prototype.hasOwnProperty.call(o, 'value')) {
       if (typeof o.value === 'string') {
-        const asDate = moment(o.fact)
-        if (asDate.isValid()) {
-          this.raw = asDate.toDate()
-          this.timestamp = Date.now()
-        } else {
-          this.raw = o.fact
-          this.timestamp = Date.now()
+        try {
+          const asDate = moment(o.value, true)
+          if (asDate.isValid()) {
+            this.raw = asDate.toDate()
+          } else {
+            this.raw = o.value
+          }
+        } catch {
+          this.raw = o.value
         }
       } else {
         this.raw = o.value
-        this.timestamp = Date.now()
       }
     }
     if (Object.prototype.hasOwnProperty.call(o, 'timestamp') && (o.timestamp !== undefined)) {

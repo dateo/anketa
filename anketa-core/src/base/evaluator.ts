@@ -7,8 +7,10 @@ import { VMScript } from 'vm2'
 import type jsep from 'jsep'
 import { parse } from 'expression-eval'
 import { PATH_SEPARATOR } from './hierarchy_item_collection'
+import { type ComplexValue } from './complex'
 
-export type EvaluatorValue = boolean | string | string[] | number | Date | undefined
+export type EvaluatorBaseValue = boolean | string | number | Date | ComplexValue
+export type EvaluatorValue = EvaluatorBaseValue | EvaluatorBaseValue[] | undefined
 
 export type getter<T extends EvaluatorValue> = () => T | undefined
 export type setter = (newVal: EvaluatorValue) => void
