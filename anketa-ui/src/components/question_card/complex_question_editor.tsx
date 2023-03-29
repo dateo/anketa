@@ -1,7 +1,7 @@
 import React, { useContext, useState } from 'react'
 import { AnketaContext } from '../context_provider'
-import { MessageCollection, type ComplexQuestion, type EvaluatorValue } from 'anketa-core'
-import { EuiButton, EuiButtonEmpty, EuiButtonIcon, EuiCode, EuiModal, EuiModalBody, EuiModalFooter, EuiModalHeader, EuiModalHeaderTitle } from '@elastic/eui'
+import { MessageCollection, type ComplexQuestion, type EvaluatorValue, type Link } from 'anketa-core'
+import { EuiButton, EuiButtonEmpty, EuiButtonIcon, EuiCode, EuiForm, EuiModal, EuiModalBody, EuiModalFooter, EuiModalHeader, EuiModalHeaderTitle } from '@elastic/eui'
 
 export interface ComplexQuestionEditorProps {
   question: ComplexQuestion
@@ -19,15 +19,20 @@ export const ComplexQuestionEditor = ({ question, setValue, invalid }: ComplexQu
   const showModal = (): void => { setIsModalVisible(true) }
 
   const getModalEditor = (): JSX.Element => {
+    const editor = ctx.childrenForItem(question)
+    console.log(editor)
     return (
       <EuiModal onClose={closeModal} initialFocus="[name=popswitch]">
         <EuiModalHeader>
           <EuiModalHeaderTitle>
-            <h1>Modal title</h1>
+            <h1>{ ctx.i18nContext.render(question.title) }</h1>
           </EuiModalHeaderTitle>
         </EuiModalHeader>
-
-        <EuiModalBody>OLA</EuiModalBody>
+          <EuiModalBody>
+            <EuiForm>
+              {editor}
+            </EuiForm>
+        </EuiModalBody>
 
         <EuiModalFooter>
           <EuiButtonEmpty onClick={closeModal}>{ ctx.i18nContext.render(ctx.messages.get(MessageCollection.cancel)) }</EuiButtonEmpty>
@@ -41,9 +46,15 @@ export const ComplexQuestionEditor = ({ question, setValue, invalid }: ComplexQu
   }
 
   if (question.complexType === 'Link') {
-    control = (
-      <span>ola</span>
-    )
+    if (question.fact.raw) {
+      control = (
+        <span><a href={(question.fact.raw as Link).url}>{(question.fact.raw as Link).description}</a></span>
+      )
+    } else {
+      control = (
+          <span>{(ctx.i18nContext.render(question.placeholder))}</span>
+      )
+    }
   } else {
     control = (
       <EuiCode language="json" style={{ width: '80%', background: 'white' }} title={question.complexType}>

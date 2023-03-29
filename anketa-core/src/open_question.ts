@@ -1,4 +1,5 @@
-import { Question, QuestionType } from './'
+import { QuestionType } from './types'
+import { Question } from './question'
 import type { TextMessage } from './i18n'
 
 export class OpenQuestion extends Question<string> {

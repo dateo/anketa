@@ -1,5 +1,10 @@
-import { GlobalMessages, Translation, ValidatorType, type ExecutionContext, type Fact, type EvaluatorValue } from '../'
-import { ValidationContext, ValidationError, Validator } from './'
+import { type EvaluatorValue, type Fact } from '../base'
+import { GlobalMessages, Translation } from '../i18n'
+import { type ExecutionContext } from '../runtime'
+import { ValidatorType } from '../types'
+import { ValidationContext } from './context'
+import { ValidationError } from './errors'
+import { Validator } from './validator'
 
 export class NumericValidator extends Validator {
   min: number = Number.MIN_SAFE_INTEGER

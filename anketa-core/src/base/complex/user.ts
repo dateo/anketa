@@ -1,13 +1,20 @@
+import { Translation } from '../../i18n'
 import { ComplexFactory } from './complex_factory'
 import { ComplexValue } from './complex_value'
+import { Catalog } from '../../catalog'
 
 export class User extends ComplexValue {
-  id!: string
+  userid!: string
   firstname?: string
   lastname?: string
 
   constructor (init?: any) {
     super('User', init)
+  }
+
+  static getForm (): Catalog {
+    const c = new Catalog('User', [new Translation('en', 'User'), new Translation('de', 'Benutzer')])
+    return c
   }
 
   public get fullname (): string {
@@ -24,4 +31,4 @@ export class User extends ComplexValue {
   }
 }
 
-ComplexFactory.registerClass(User as new (init?: any) => User)
+ComplexFactory.registerClass({ Constructor: User as new (init?: any) => User, form: User.getForm() })

@@ -1,6 +1,4 @@
-import { type ComplexValue, Question, QuestionType } from '.'
-import { ComplexFactory } from './base/complex'
-import type { TextMessage } from './i18n'
+import { type ComplexValue, Question, QuestionType, ComplexFactory, type TextMessage } from '.'
 
 export class ComplexQuestion extends Question<ComplexValue> {
   complexType: string

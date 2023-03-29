@@ -1,12 +1,18 @@
-import { ComplexValue } from './complex_value'
+import { type Item } from '../../item'
+import { type ComplexValue } from './complex_value'
 
 export type InitFunction = new (init?: any) => ComplexValue
 
-class Factory {
-  registeredClasses = new Map<string, InitFunction>()
+export interface ComplexTypeRegistrationInfo {
+  Constructor: InitFunction
+  form: Item
+}
 
-  public registerClass (Constr: InitFunction): void {
-    this.registeredClasses.set(Constr.name, Constr)
+class Factory {
+  registeredClasses = new Map<string, ComplexTypeRegistrationInfo>()
+
+  public registerClass (info: ComplexTypeRegistrationInfo): void {
+    this.registeredClasses.set(info.Constructor.name, info)
   }
 
   public isClassRegistered (name: string): boolean {
@@ -17,14 +23,13 @@ class Factory {
     if (!this.registeredClasses.has(name)) {
       throw new Error('Unknown Class ' + name)
     }
-    const ValueConstructor = this.registeredClasses.get(name) as new (init?: any) => T
-    if (!ValueConstructor) {
+    const registrationInfo = this.registeredClasses.get(name) as ComplexTypeRegistrationInfo
+    if (!registrationInfo) {
       throw new Error('Unknown Class ' + name)
     }
-    const result = new ValueConstructor(init)
+    const result = new registrationInfo.Constructor(init) as T
     return result
   }
 }
 
 export const ComplexFactory = new Factory()
-ComplexFactory.registerClass(ComplexValue)

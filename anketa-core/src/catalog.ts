@@ -1,5 +1,21 @@
-import { Item, ItemType, Group, SuggestionsQuestion, OpenQuestion, LikertQuestion, Translation, OptionMap, ScaleValidator, type TextMessage, TextValidator, TextValidatorType, OptionsQuestion, NumericQuestion, DateQuestion, Row, LikertScale, Matrix, ComplexQuestion } from './'
+import { Translation } from './i18n/message'
 import { FactEvaluator, PropertyEvaluator } from './base/evaluator'
+import { Item } from './item'
+import { ItemType, TextValidatorType } from './types'
+import { type TextMessage } from './i18n/text_message'
+import { Group, Matrix, Row } from './group'
+import { OpenQuestion } from './open_question'
+import { ScaleValidator } from './validation/scale_validator'
+import { TextValidator } from './validation/text_validator'
+import { OptionsQuestion } from './options_question'
+import { SuggestionsQuestion } from './suggestions_question'
+import { ComplexQuestion } from './complex_question'
+import { DateQuestion } from './date_question'
+import { LikertQuestion } from './likert_question'
+import { NumericQuestion } from './numeric_question'
+import { OptionMap } from './i18n/options_map'
+import { LikertScale } from './i18n/likert_scale'
+import { itemFromAny } from './item_factory'
 
 export class Catalog extends Item {
   private static _default: Catalog
@@ -83,7 +99,36 @@ export class Catalog extends Item {
     const qUser = new ComplexQuestion('user', [new Translation('en', 'user'), new Translation('de', 'Benutzer')], 'User')
     gComplex.addChild(qUser)
 
+    const gTyped = new Group('typed', [new Translation('en', 'Typed Data'), new Translation('de', 'Typisierte Daten')])
+    Catalog._default.addChild(gTyped)
+    const qUri = new OpenQuestion('uri', [new Translation('en', 'URI'), new Translation('de', 'URI')])
+    qUri.validator = new TextValidator(TextValidatorType.Uri)
+    qUri.placeholder = [new Translation('en', 'URI'), new Translation('de', 'URI')]
+    qUri.description = [new Translation('en', 'URI'), new Translation('de', 'URI')]
+    qUri.help = [new Translation('en', 'Please provide a valid URI'), new Translation('de', 'Bitte eine URI angeben')]
+    gTyped.addChild(qUri)
+    const qWebUrl = new OpenQuestion('webUrl', [new Translation('en', 'Web URL'), new Translation('de', 'Web URL')])
+    qWebUrl.validator = new TextValidator(TextValidatorType.WebUrl)
+    qWebUrl.placeholder = [new Translation('en', 'URL'), new Translation('de', 'URL')]
+    qWebUrl.description = [new Translation('en', 'Web URL'), new Translation('de', 'Web URL')]
+    qWebUrl.help = [new Translation('en', 'Link to a web resource'), new Translation('de', 'Link auf eine Resource im Web')]
+    gTyped.addChild(qWebUrl)
+    const qDescription = new OpenQuestion('description', [new Translation('en', 'description'), new Translation('de', 'Beschreibung')])
+    qDescription.validator = new TextValidator(TextValidatorType.Uri)
+    qDescription.placeholder = [new Translation('en', 'description'), new Translation('de', 'Beschreibung')]
+    qDescription.description = [new Translation('en', 'description'), new Translation('de', 'Beschreibung')]
+    gTyped.addChild(qDescription)
+
     return Catalog._default
+  }
+
+  public cloneItem (path: string): Item {
+    const item = this.item(path)
+    if (!item) {
+      throw new Error('Item "' + path + '" not found')
+    }
+    const ser = item.save()
+    return itemFromAny(ser)
   }
 
   public clone (): Catalog {

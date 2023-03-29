@@ -1,4 +1,6 @@
 import { type Serializable } from './serializable'
+import { PATH_SEPARATOR } from './hierarchy_item_collection'
+import { type ComplexValue } from './complex/complex_value'
 import { type Fact } from './fact'
 import { parseScript } from 'esprima'
 import type * as ESTree from 'estree'
@@ -6,8 +8,6 @@ import * as ESTraverse from 'estraverse'
 import { VMScript } from 'vm2'
 import type jsep from 'jsep'
 import { parse } from 'expression-eval'
-import { PATH_SEPARATOR } from './hierarchy_item_collection'
-import { type ComplexValue } from './complex'
 
 export type EvaluatorBaseValue = boolean | string | number | Date | ComplexValue
 export type EvaluatorValue = EvaluatorBaseValue | EvaluatorBaseValue[] | undefined

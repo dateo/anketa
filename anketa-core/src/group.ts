@@ -1,6 +1,9 @@
-import { readTextMessage, saveTextMessage, Item, ItemType, type TextMessage, type Question, QuestionType, type EvaluatorValue, type Evaluator } from './'
 import { PropertyEvaluator } from './base/evaluator'
-import { SectionType } from './types'
+import { type EvaluatorValue, type Evaluator } from './base/evaluator'
+import { readTextMessage, saveTextMessage, type TextMessage } from './i18n/text_message'
+import { type Question } from './question'
+import { Item } from './item'
+import { SectionType, ItemType, QuestionType } from './types'
 
 export class Group extends Item {
   /** longer description additonally to the title */

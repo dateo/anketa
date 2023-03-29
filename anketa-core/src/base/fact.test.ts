@@ -1,5 +1,5 @@
 import moment from 'moment'
-import { ComplexValue, Fact, I18nContext } from '..'
+import { ComplexValue, Fact, I18nContext, Translation } from '..'
 import { NumberFact } from './fact'
 
 describe('testing Fact', () => {

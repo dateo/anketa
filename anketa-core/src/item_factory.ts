@@ -55,7 +55,7 @@ export function questionFromAny (src: any): Question<EvaluatorValue> {
       return q
     }
     case QuestionType.Complex as QuestionType: {
-      const q = new ComplexQuestion('t_m_p', 'tmp', 'ComplexValue')
+      const q = new ComplexQuestion('t_m_p', 'tmp', 'Generic')
       q.read(src)
       return q
     }

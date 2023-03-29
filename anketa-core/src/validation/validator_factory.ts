@@ -1,4 +1,11 @@
-import { type Validator, ValidatorType, TextValidator, NumericValidator, ScaleValidator, OptionsValidator, DateValidator, MarkdownValidator } from '../'
+import { ValidatorType } from '../types'
+import { DateValidator } from './date_validator'
+import { MarkdownValidator } from './markdown_validator'
+import { NumericValidator } from './numeric_validator'
+import { OptionsValidator } from './options_validator'
+import { ScaleValidator } from './scale_validator'
+import { TextValidator } from './text_validator'
+import { type Validator } from './validator'
 
 export function validatorFromAny (src: any): Validator {
   if (!Object.prototype.hasOwnProperty.call(src, 'type')) {

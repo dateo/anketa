@@ -1,6 +1,6 @@
 import Mustache from 'mustache'
-
-import { type Serializable, I18nContext, type Identifiable } from '../'
+import { type Identifiable, type Serializable } from '../base'
+import { I18nContext } from './context'
 
 export const DEFAULT_LANGUAGE = 'en'
 

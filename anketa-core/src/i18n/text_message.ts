@@ -1,4 +1,4 @@
-import { validPath } from '../'
+import { validPath } from '../base'
 import { Message, Translation, type Translations } from './message'
 
 export type TextMessage = Translation | Translations | Message | string

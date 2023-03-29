@@ -1,5 +1,7 @@
-import { type Serializable, ValidatorType, type ExecutionContext, type Fact, type EvaluatorValue } from '../'
-import { type ValidationContext } from './'
+import { type Serializable, type EvaluatorValue, type Fact } from '../base'
+import { type ExecutionContext } from '../runtime'
+import { ValidatorType } from '../types'
+import { type ValidationContext } from './context'
 
 export type validatorFunction<T> = (val: T) => boolean
 

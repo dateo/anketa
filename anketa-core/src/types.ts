@@ -5,7 +5,8 @@ export enum ItemType {
   Row,
   Matrix,
   Question,
-  Section
+  Section,
+  ComplexValueDescription
 }
 
 // see: https://surveysparrow.com/blog/types-of-survey-questions/
@@ -42,6 +43,8 @@ export enum TextValidatorType {
   Generic,
   EMail,
   Name,
+  Uri,
+  WebUrl,
 }
 
 export enum OptionsValidatorType {

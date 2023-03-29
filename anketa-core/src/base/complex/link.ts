@@ -1,5 +1,7 @@
+import { Translation } from '../../i18n'
 import { ComplexFactory } from './complex_factory'
 import { ComplexValue } from './complex_value'
+import { Catalog } from '../../catalog'
 
 export class Link extends ComplexValue {
   url!: string
@@ -11,6 +13,13 @@ export class Link extends ComplexValue {
   constructor (init?: any) {
     super('Link', init)
   }
+
+  static getForm (): Catalog {
+    const c = new Catalog('Link', [new Translation('en', 'User'), new Translation('de', 'Benutzer')])
+    c.addChild(Catalog.default.cloneItem('typed.uri'))
+    c.addChild(Catalog.default.cloneItem('typed.description'))
+    return c
+  }
 }
 
-ComplexFactory.registerClass(Link as new (init?: any) => Link)
+ComplexFactory.registerClass({ Constructor: Link as new (init?: any) => Link, form: Link.getForm() })

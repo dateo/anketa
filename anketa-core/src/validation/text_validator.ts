@@ -1,11 +1,17 @@
-import { type Fact, type ExecutionContext, GlobalMessages, Translation, ValidatorType, type EvaluatorValue } from '../'
-import { TextValidatorType } from '../types'
-import { ValidationContext, ValidationError, Validator } from './'
+import { type EvaluatorValue, type Fact } from '../base'
+import { GlobalMessages, Translation } from '../i18n'
+import { type ExecutionContext } from '../runtime'
+import { TextValidatorType, ValidatorType } from '../types'
+import { ValidationContext } from './context'
+import { ValidationError } from './errors'
+import { Validator } from './validator'
 
 const hasLineBreaks = /[',\n'\r]+/s
 
 const emailPattern = /[a-z0-9!#$%&'*+/=?^_‘{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_‘{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?/i
 const namePattern = /^(\p{L}+[ .,-]*\p{L}*)+$/u
+const uriPattern = /^\w+:(\/?\/?)[^\s]+$/
+const webUrlPattern = /^https?:\/\/(?:www\.)?[-a-zA-Z0-9@:%._+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b(?:[-a-zA-Z0-9()@:%_+.~#?&/=]*)$/
 
 const DEFAULT_MAX_TEXT_LENGTH = 512
 const DEFAULT_MAX_EMAIL_LENGTH = 320
@@ -126,7 +132,20 @@ export class TextValidator extends Validator {
         this.minLength = 2
         this.maxLength = DEFAULT_MAX_NAME_LENGTH
         this.multiLine = false
-        this.pattern = /^[A-Za-z\xC0-\xFF][A-Za-z\xC0-\xFF'-]+([ A-Za-z\xC0-\xFF][A-Za-z\xC0-\xFF'-]+)*$/
+        break
+      }
+      case TextValidatorType.Uri: {
+        this._pattern = uriPattern
+        this.minLength = 4
+        this.maxLength = DEFAULT_MAX_NAME_LENGTH
+        this.multiLine = false
+        break
+      }
+      case TextValidatorType.WebUrl: {
+        this._pattern = webUrlPattern
+        this.minLength = 7
+        this.maxLength = DEFAULT_MAX_NAME_LENGTH
+        this.multiLine = false
         break
       }
     }
