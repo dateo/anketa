@@ -90,6 +90,7 @@ export class Catalog extends Item {
     const qLikeAnswer = new LikertQuestion('like_ansers', [new Translation('en', 'I like answering questions'), new Translation('de', 'Ich beantworte gerne Fragen')], LikertScale.agreement_5)
     gSatisfaction.addChild(qLikeAnswer)
 
+
     const gTyped = new Group('typed', [new Translation('en', 'Typed Data'), new Translation('de', 'Typisierte Daten')])
     Catalog._default.addChild(gTyped)
     const qUri = new OpenQuestion('uri', [new Translation('en', 'URI'), new Translation('de', 'URI')])
@@ -105,7 +106,7 @@ export class Catalog extends Item {
     qWebUrl.help = [new Translation('en', 'Link to a web resource'), new Translation('de', 'Link auf eine Resource im Web')]
     gTyped.addChild(qWebUrl)
     const qDescription = new OpenQuestion('description', [new Translation('en', 'description'), new Translation('de', 'Beschreibung')])
-    qDescription.validator = new TextValidator(TextValidatorType.Uri)
+    qDescription.validator = new TextValidator(TextValidatorType.Generic)
     qDescription.placeholder = [new Translation('en', 'description'), new Translation('de', 'Beschreibung')]
     qDescription.description = [new Translation('en', 'description'), new Translation('de', 'Beschreibung')]
     gTyped.addChild(qDescription)

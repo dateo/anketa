@@ -1,87 +1,73 @@
-[anketa-core](../README.md) / [Exports](../modules.md) / HierarchyObjectCollection
+[anketa-core](../README.md) / [Exports](../modules.md) / LikertScale
 
-# Class: HierarchyObjectCollection<T\>
-
-## Type parameters
-
-| Name | Type |
-| :------ | :------ |
-| `T` | extends [`Item`](Item.md) |
+# Class: LikertScale
 
 ## Hierarchy
 
-- `Map`<`string`, `T`\>
+- `Map`<`string`, [`TextMessage`](../modules.md#textmessage)\>
 
-  ↳ **`HierarchyObjectCollection`**
+  ↳ **`LikertScale`**
 
 ## Table of contents
 
 ### Constructors
 
-- [constructor](HierarchyObjectCollection.md#constructor)
+- [constructor](LikertScale.md#constructor)
 
 ### Properties
 
-- [[toStringTag]](HierarchyObjectCollection.md#[tostringtag])
-- [size](HierarchyObjectCollection.md#size)
-- [[species]](HierarchyObjectCollection.md#[species])
+- [[toStringTag]](LikertScale.md#[tostringtag])
+- [size](LikertScale.md#size)
+- [[species]](LikertScale.md#[species])
+- [agreement\_5](LikertScale.md#agreement_5)
+- [degree\_of\_fulfillment\_6](LikertScale.md#degree_of_fulfillment_6)
+- [protection\_level\_4](LikertScale.md#protection_level_4)
 
 ### Methods
 
-- [[iterator]](HierarchyObjectCollection.md#[iterator])
-- [clear](HierarchyObjectCollection.md#clear)
-- [delete](HierarchyObjectCollection.md#delete)
-- [entries](HierarchyObjectCollection.md#entries)
-- [forEach](HierarchyObjectCollection.md#foreach)
-- [get](HierarchyObjectCollection.md#get)
-- [has](HierarchyObjectCollection.md#has)
-- [keys](HierarchyObjectCollection.md#keys)
-- [set](HierarchyObjectCollection.md#set)
-- [values](HierarchyObjectCollection.md#values)
+- [[iterator]](LikertScale.md#[iterator])
+- [clear](LikertScale.md#clear)
+- [delete](LikertScale.md#delete)
+- [entries](LikertScale.md#entries)
+- [forEach](LikertScale.md#foreach)
+- [get](LikertScale.md#get)
+- [has](LikertScale.md#has)
+- [keys](LikertScale.md#keys)
+- [set](LikertScale.md#set)
+- [values](LikertScale.md#values)
+- [addScaleOption](LikertScale.md#addscaleoption)
 
 ## Constructors
 
 ### constructor
 
-• **new HierarchyObjectCollection**<`T`\>(`entries?`)
-
-#### Type parameters
-
-| Name | Type |
-| :------ | :------ |
-| `T` | extends [`Item`](Item.md)<`T`\> |
+• **new LikertScale**(`entries?`)
 
 #### Parameters
 
 | Name | Type |
 | :------ | :------ |
-| `entries?` | ``null`` \| readonly readonly [`string`, `T`][] |
+| `entries?` | ``null`` \| readonly readonly [`string`, [`TextMessage`](../modules.md#textmessage)][] |
 
 #### Inherited from
 
-Map<string,T\>.constructor
+Map<string, TextMessage\>.constructor
 
 #### Defined in
 
 node_modules/typescript/lib/lib.es2015.collection.d.ts:53
 
-• **new HierarchyObjectCollection**<`T`\>(`iterable?`)
-
-#### Type parameters
-
-| Name | Type |
-| :------ | :------ |
-| `T` | extends [`Item`](Item.md)<`T`\> |
+• **new LikertScale**(`iterable?`)
 
 #### Parameters
 
 | Name | Type |
 | :------ | :------ |
-| `iterable?` | ``null`` \| `Iterable`<readonly [`string`, `T`]\> |
+| `iterable?` | ``null`` \| `Iterable`<readonly [`string`, [`TextMessage`](../modules.md#textmessage)]\> |
 
 #### Inherited from
 
-Map<string,T\>.constructor
+Map<string, TextMessage\>.constructor
 
 #### Defined in
 
@@ -95,7 +81,7 @@ node_modules/typescript/lib/lib.es2015.iterable.d.ts:161
 
 #### Inherited from
 
-Map.\_\_@toStringTag@195
+Map.\_\_@toStringTag@482
 
 #### Defined in
 
@@ -123,27 +109,57 @@ ___
 
 #### Inherited from
 
-Map.\_\_@species@11
+Map.\_\_@species@826
 
 #### Defined in
 
 node_modules/typescript/lib/lib.es2015.symbol.wellknown.d.ts:317
 
+___
+
+### agreement\_5
+
+▪ `Static` `Readonly` **agreement\_5**: `string`
+
+#### Defined in
+
+src/i18n/likert_scale.ts:6
+
+___
+
+### degree\_of\_fulfillment\_6
+
+▪ `Static` `Readonly` **degree\_of\_fulfillment\_6**: `string`
+
+#### Defined in
+
+src/i18n/likert_scale.ts:10
+
+___
+
+### protection\_level\_4
+
+▪ `Static` `Readonly` **protection\_level\_4**: `string`
+
+#### Defined in
+
+src/i18n/likert_scale.ts:8
+
 ## Methods
 
 ### [iterator]
 
-▸ **[iterator]**(): `IterableIterator`<[`string`, `T`]\>
+▸ **[iterator]**(): `IterableIterator`<[`string`, [`TextMessage`](../modules.md#textmessage)]\>
 
 Returns an iterable of entries in the map.
 
 #### Returns
 
-`IterableIterator`<[`string`, `T`]\>
+`IterableIterator`<[`string`, [`TextMessage`](../modules.md#textmessage)]\>
 
 #### Inherited from
 
-Map.\_\_@iterator@35
+Map.\_\_@iterator@47
 
 #### Defined in
 
@@ -197,13 +213,13 @@ ___
 
 ### entries
 
-▸ **entries**(): `IterableIterator`<[`string`, `T`]\>
+▸ **entries**(): `IterableIterator`<[`string`, [`TextMessage`](../modules.md#textmessage)]\>
 
 Returns an iterable of key, value pairs for every entry in the map.
 
 #### Returns
 
-`IterableIterator`<[`string`, `T`]\>
+`IterableIterator`<[`string`, [`TextMessage`](../modules.md#textmessage)]\>
 
 #### Inherited from
 
@@ -225,7 +241,7 @@ Executes a provided function once per each key/value pair in the Map, in inserti
 
 | Name | Type |
 | :------ | :------ |
-| `callbackfn` | (`value`: `T`, `key`: `string`, `map`: `Map`<`string`, `T`\>) => `void` |
+| `callbackfn` | (`value`: [`TextMessage`](../modules.md#textmessage), `key`: `string`, `map`: `Map`<`string`, [`TextMessage`](../modules.md#textmessage)\>) => `void` |
 | `thisArg?` | `any` |
 
 #### Returns
@@ -244,7 +260,7 @@ ___
 
 ### get
 
-▸ **get**(`key`): `undefined` \| `T`
+▸ **get**(`key`): `undefined` \| [`TextMessage`](../modules.md#textmessage)
 
 Returns a specified element from the Map object. If the value that is associated to the provided key is an object, then you will get a reference to that object and any change made to that object will effectively modify it inside the Map.
 
@@ -256,7 +272,7 @@ Returns a specified element from the Map object. If the value that is associated
 
 #### Returns
 
-`undefined` \| `T`
+`undefined` \| [`TextMessage`](../modules.md#textmessage)
 
 Returns the element associated with the specified key. If no element is associated with the specified key, undefined is returned.
 
@@ -318,7 +334,7 @@ ___
 
 ### set
 
-▸ **set**(`key`, `value`): [`HierarchyObjectCollection`](HierarchyObjectCollection.md)<`T`\>
+▸ **set**(`key`, `value`): [`LikertScale`](LikertScale.md)
 
 Adds a new element with a specified key and value to the Map. If an element with the same key already exists, the element will be updated.
 
@@ -327,11 +343,11 @@ Adds a new element with a specified key and value to the Map. If an element with
 | Name | Type |
 | :------ | :------ |
 | `key` | `string` |
-| `value` | `T` |
+| `value` | [`TextMessage`](../modules.md#textmessage) |
 
 #### Returns
 
-[`HierarchyObjectCollection`](HierarchyObjectCollection.md)<`T`\>
+[`LikertScale`](LikertScale.md)
 
 #### Inherited from
 
@@ -345,13 +361,13 @@ ___
 
 ### values
 
-▸ **values**(): `IterableIterator`<`T`\>
+▸ **values**(): `IterableIterator`<[`TextMessage`](../modules.md#textmessage)\>
 
 Returns an iterable of values in the map
 
 #### Returns
 
-`IterableIterator`<`T`\>
+`IterableIterator`<[`TextMessage`](../modules.md#textmessage)\>
 
 #### Inherited from
 
@@ -360,3 +376,24 @@ Map.values
 #### Defined in
 
 node_modules/typescript/lib/lib.es2015.iterable.d.ts:136
+
+___
+
+### addScaleOption
+
+▸ `Static` **addScaleOption**(`baseId`, `translations`): `void`
+
+#### Parameters
+
+| Name | Type |
+| :------ | :------ |
+| `baseId` | `string` |
+| `translations` | [`Translations`](../modules.md#translations) |
+
+#### Returns
+
+`void`
+
+#### Defined in
+
+src/i18n/likert_scale.ts:12

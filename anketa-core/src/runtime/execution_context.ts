@@ -18,6 +18,7 @@ export class ExecutionContext {
     if (catalog === undefined) {
       catalog = new Catalog('empty', 'Empty')
     }
+    this.catalog = catalog
     if (i18nContext !== undefined) {
       this.i18nContext = i18nContext
     } else {
@@ -28,8 +29,6 @@ export class ExecutionContext {
     } else {
       this.messages = MessageCollection.Global
     }
-    const ser = catalog.save()
-    this.catalog = itemFromAny(ser) as Catalog
     if (typeof process === 'object') {
       // see: https://github.com/patriksimek/vm2#nodevm
       this.vm = new VM2({

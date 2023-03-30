@@ -1,6 +1,12 @@
 [anketa-core](../README.md) / [Exports](../modules.md) / Question
 
-# Class: Question
+# Class: Question<T\>
+
+## Type parameters
+
+| Name | Type |
+| :------ | :------ |
+| `T` | extends [`EvaluatorValue`](../modules.md#evaluatorvalue) |
 
 ## Hierarchy
 
@@ -10,6 +16,16 @@
 
   ↳↳ [`OpenQuestion`](OpenQuestion.md)
 
+  ↳↳ [`NumericQuestion`](NumericQuestion.md)
+
+  ↳↳ [`OptionsQuestion`](OptionsQuestion.md)
+
+  ↳↳ [`DateQuestion`](DateQuestion.md)
+
+  ↳↳ [`ListQuestion`](ListQuestion.md)
+
+  ↳↳ [`ComplexQuestion`](ComplexQuestion.md)
+
 ## Table of contents
 
 ### Constructors
@@ -18,31 +34,61 @@
 
 ### Properties
 
+- [\_fact](Question.md#_fact)
 - [\_id](Question.md#_id)
+- [\_type](Question.md#_type)
+- [\_validator](Question.md#_validator)
+- [attributes](Question.md#attributes)
 - [children](Question.md#children)
 - [description](Question.md#description)
+- [evaluationId](Question.md#evaluationid)
+- [factEvaluator](Question.md#factevaluator)
 - [help](Question.md#help)
+- [isHierarchyObject](Question.md#ishierarchyobject)
 - [parent](Question.md#parent)
+- [placeholder](Question.md#placeholder)
 - [questionType](Question.md#questiontype)
-- [rank](Question.md#rank)
-- [title](Question.md#title)
-- [type](Question.md#type)
+- [readonly](Question.md#readonly)
+- [readonlyEvaluator](Question.md#readonlyevaluator)
+- [required](Question.md#required)
+- [requiredEvaluator](Question.md#requiredevaluator)
+- [visible](Question.md#visible)
+- [visibleEvaluator](Question.md#visibleevaluator)
+- [DEFAULT\_VALIDATOR](Question.md#default_validator)
 
 ### Accessors
 
+- [fact](Question.md#fact)
 - [id](Question.md#id)
+- [path](Question.md#path)
+- [title](Question.md#title)
+- [type](Question.md#type)
+- [validator](Question.md#validator)
 
 ### Methods
 
 - [addChild](Question.md#addchild)
 - [containsChild](Question.md#containschild)
+- [getValidator](Question.md#getvalidator)
+- [inPath](Question.md#inpath)
+- [item](Question.md#item)
+- [read](Question.md#read)
 - [removeChild](Question.md#removechild)
+- [save](Question.md#save)
+- [setFactValue](Question.md#setfactvalue)
+- [validate](Question.md#validate)
 
 ## Constructors
 
 ### constructor
 
-• **new Question**(`id`, `type`, `title`)
+• **new Question**<`T`\>(`id`, `type`, `title`)
+
+#### Type parameters
+
+| Name | Type |
+| :------ | :------ |
+| `T` | extends [`EvaluatorValue`](../modules.md#evaluatorvalue) |
 
 #### Parameters
 
@@ -50,7 +96,7 @@
 | :------ | :------ |
 | `id` | `string` |
 | `type` | [`QuestionType`](../enums/QuestionType.md) |
-| `title` | `string` \| [`Text`](Text.md) |
+| `title` | [`TextMessage`](../modules.md#textmessage) |
 
 #### Overrides
 
@@ -58,9 +104,19 @@
 
 #### Defined in
 
-src/question.ts:23
+src/question.ts:38
 
 ## Properties
+
+### \_fact
+
+• `Private` **\_fact**: [`Fact`](Fact.md)<`T`\>
+
+#### Defined in
+
+src/question.ts:36
+
+___
 
 ### \_id
 
@@ -72,7 +128,45 @@ src/question.ts:23
 
 #### Defined in
 
-src/identifiable.ts:7
+src/base/identifiable.ts:14
+
+___
+
+### \_type
+
+• **\_type**: [`ItemType`](../enums/ItemType.md)
+
+#### Inherited from
+
+[Item](Item.md).[_type](Item.md#_type)
+
+#### Defined in
+
+src/item.ts:7
+
+___
+
+### \_validator
+
+• `Optional` **\_validator**: [`Validator`](Validator.md)
+
+#### Defined in
+
+src/question.ts:33
+
+___
+
+### attributes
+
+• `Readonly` **attributes**: `Map`<`string`, `any`\>
+
+#### Inherited from
+
+[Item](Item.md).[attributes](Item.md#attributes)
+
+#### Defined in
+
+src/item.ts:9
 
 ___
 
@@ -86,31 +180,65 @@ ___
 
 #### Defined in
 
-src/item.ts:17
+src/base/hierachical.ts:18
 
 ___
 
 ### description
 
-• `Optional` **description**: [`Text`](Text.md)
+• `Optional` **description**: [`TextMessage`](../modules.md#textmessage)
 
 longer description additonally to the title
 
 #### Defined in
 
-src/question.ts:17
+src/question.ts:16
+
+___
+
+### evaluationId
+
+• **evaluationId**: `number` = `0`
+
+#### Defined in
+
+src/question.ts:31
+
+___
+
+### factEvaluator
+
+• `Optional` **factEvaluator**: [`Evaluator`](Evaluator.md)<`T`\>
+
+#### Defined in
+
+src/question.ts:35
 
 ___
 
 ### help
 
-• `Optional` **help**: [`Text`](Text.md)
+• `Optional` **help**: [`TextMessage`](../modules.md#textmessage)
 
 optional help message
 
 #### Defined in
 
-src/question.ts:19
+src/question.ts:18
+
+___
+
+### isHierarchyObject
+
+• `Readonly` **isHierarchyObject**: `boolean` = `true`
+
+#### Inherited from
+
+[Item](Item.md).[isHierarchyObject](Item.md#ishierarchyobject)
+
+#### Defined in
+
+src/base/hierachical.ts:19
 
 ___
 
@@ -124,59 +252,131 @@ ___
 
 #### Defined in
 
-src/item.ts:16
+src/base/hierachical.ts:17
+
+___
+
+### placeholder
+
+• `Optional` **placeholder**: [`TextMessage`](../modules.md#textmessage)
+
+optional placeholder message
+
+#### Defined in
+
+src/question.ts:20
 
 ___
 
 ### questionType
 
-• `Readonly` **questionType**: [`QuestionType`](../enums/QuestionType.md)
+• **questionType**: [`QuestionType`](../enums/QuestionType.md)
 
 #### Defined in
 
-src/question.ts:15
+src/question.ts:14
 
 ___
 
-### rank
+### readonly
 
-• **rank**: `number` = `0`
-
-ordinal rank
+• **readonly**: `boolean` = `false`
 
 #### Defined in
 
-src/question.ts:21
+src/question.ts:29
 
 ___
 
-### title
+### readonlyEvaluator
 
-• **title**: [`Text`](Text.md)
-
-#### Inherited from
-
-[Item](Item.md).[title](Item.md#title)
+• `Optional` **readonlyEvaluator**: [`Evaluator`](Evaluator.md)<`boolean`\>
 
 #### Defined in
 
-src/item.ts:15
+src/question.ts:28
 
 ___
 
-### type
+### required
 
-• `Readonly` **type**: [`ItemType`](../enums/ItemType.md)
-
-#### Inherited from
-
-[Item](Item.md).[type](Item.md#type)
+• **required**: `boolean` = `true`
 
 #### Defined in
 
-src/item.ts:14
+src/question.ts:26
+
+___
+
+### requiredEvaluator
+
+• `Optional` **requiredEvaluator**: [`Evaluator`](Evaluator.md)<`boolean`\>
+
+#### Defined in
+
+src/question.ts:25
+
+___
+
+### visible
+
+• **visible**: `boolean` = `true`
+
+#### Defined in
+
+src/question.ts:23
+
+___
+
+### visibleEvaluator
+
+• `Optional` **visibleEvaluator**: [`Evaluator`](Evaluator.md)<`boolean`\>
+
+#### Defined in
+
+src/question.ts:22
+
+___
+
+### DEFAULT\_VALIDATOR
+
+▪ `Static` `Readonly` **DEFAULT\_VALIDATOR**: [`TextValidator`](TextValidator.md)
+
+#### Defined in
+
+src/question.ts:13
 
 ## Accessors
+
+### fact
+
+• `get` **fact**(): [`Fact`](Fact.md)<`T`\>
+
+#### Returns
+
+[`Fact`](Fact.md)<`T`\>
+
+#### Defined in
+
+src/question.ts:194
+
+• `set` **fact**(`fact`): `void`
+
+#### Parameters
+
+| Name | Type |
+| :------ | :------ |
+| `fact` | [`Fact`](Fact.md)<`T`\> |
+
+#### Returns
+
+`void`
+
+#### Defined in
+
+src/question.ts:198
+
+___
 
 ### id
 
@@ -192,7 +392,7 @@ Item.id
 
 #### Defined in
 
-src/identifiable.ts:13
+src/base/identifiable.ts:35
 
 • `set` **id**(`id`): `void`
 
@@ -212,7 +412,111 @@ Item.id
 
 #### Defined in
 
-src/identifiable.ts:16
+src/base/identifiable.ts:39
+
+___
+
+### path
+
+• `get` **path**(): `string`
+
+#### Returns
+
+`string`
+
+#### Inherited from
+
+Item.path
+
+#### Defined in
+
+src/base/hierachical.ts:103
+
+___
+
+### title
+
+• `get` **title**(): [`TextMessage`](../modules.md#textmessage)
+
+#### Returns
+
+[`TextMessage`](../modules.md#textmessage)
+
+#### Inherited from
+
+Item.title
+
+#### Defined in
+
+src/item.ts:35
+
+• `set` **title**(`title`): `void`
+
+#### Parameters
+
+| Name | Type |
+| :------ | :------ |
+| `title` | [`TextMessage`](../modules.md#textmessage) |
+
+#### Returns
+
+`void`
+
+#### Inherited from
+
+Item.title
+
+#### Defined in
+
+src/item.ts:46
+
+___
+
+### type
+
+• `get` **type**(): [`ItemType`](../enums/ItemType.md)
+
+#### Returns
+
+[`ItemType`](../enums/ItemType.md)
+
+#### Inherited from
+
+Item.type
+
+#### Defined in
+
+src/item.ts:90
+
+___
+
+### validator
+
+• `get` **validator**(): [`Validator`](Validator.md)
+
+#### Returns
+
+[`Validator`](Validator.md)
+
+#### Defined in
+
+src/question.ts:174
+
+• `set` **validator**(`validator`): `void`
+
+#### Parameters
+
+| Name | Type |
+| :------ | :------ |
+| `validator` | [`Validator`](Validator.md) |
+
+#### Returns
+
+`void`
+
+#### Defined in
+
+src/question.ts:178
 
 ## Methods
 
@@ -236,7 +540,7 @@ src/identifiable.ts:16
 
 #### Defined in
 
-src/item.ts:30
+src/base/hierachical.ts:52
 
 ___
 
@@ -260,7 +564,105 @@ ___
 
 #### Defined in
 
-src/item.ts:38
+src/base/hierachical.ts:60
+
+___
+
+### getValidator
+
+▸ **getValidator**<`T`\>(): `undefined` \| `T`
+
+#### Type parameters
+
+| Name | Type |
+| :------ | :------ |
+| `T` | extends [`Validator`](Validator.md)<`T`\> |
+
+#### Returns
+
+`undefined` \| `T`
+
+#### Defined in
+
+src/question.ts:182
+
+___
+
+### inPath
+
+▸ **inPath**(`path`): `boolean`
+
+#### Parameters
+
+| Name | Type |
+| :------ | :------ |
+| `path` | `string` |
+
+#### Returns
+
+`boolean`
+
+#### Inherited from
+
+[Item](Item.md).[inPath](Item.md#inpath)
+
+#### Defined in
+
+src/base/hierachical.ts:70
+
+___
+
+### item
+
+▸ **item**<`T`\>(`key`): `undefined` \| `T`
+
+#### Type parameters
+
+| Name | Type |
+| :------ | :------ |
+| `T` | extends [`Item`](Item.md)<`T`\> |
+
+#### Parameters
+
+| Name | Type |
+| :------ | :------ |
+| `key` | `string` |
+
+#### Returns
+
+`undefined` \| `T`
+
+#### Inherited from
+
+[Item](Item.md).[item](Item.md#item)
+
+#### Defined in
+
+src/item.ts:22
+
+___
+
+### read
+
+▸ **read**(`o`): [`Question`](Question.md)<`T`\>
+
+#### Parameters
+
+| Name | Type |
+| :------ | :------ |
+| `o` | `any` |
+
+#### Returns
+
+[`Question`](Question.md)<`T`\>
+
+#### Overrides
+
+[Item](Item.md).[read](Item.md#read)
+
+#### Defined in
+
+src/question.ts:45
 
 ___
 
@@ -284,4 +686,63 @@ ___
 
 #### Defined in
 
-src/item.ts:47
+src/base/hierachical.ts:74
+
+___
+
+### save
+
+▸ **save**(): `any`
+
+#### Returns
+
+`any`
+
+#### Overrides
+
+[Item](Item.md).[save](Item.md#save)
+
+#### Defined in
+
+src/question.ts:128
+
+___
+
+### setFactValue
+
+▸ **setFactValue**(`val?`, `i18nContext?`): `void`
+
+#### Parameters
+
+| Name | Type |
+| :------ | :------ |
+| `val?` | `string` \| `T` |
+| `i18nContext?` | [`I18nContext`](I18nContext.md) |
+
+#### Returns
+
+`void`
+
+#### Defined in
+
+src/question.ts:202
+
+___
+
+### validate
+
+▸ **validate**(`ctx`): [`ValidationContext`](ValidationContext.md)
+
+#### Parameters
+
+| Name | Type |
+| :------ | :------ |
+| `ctx` | [`ExecutionContext`](ExecutionContext.md) |
+
+#### Returns
+
+[`ValidationContext`](ValidationContext.md)
+
+#### Defined in
+
+src/question.ts:187

@@ -1,4 +1,4 @@
-import React, { type SyntheticEvent, useContext } from 'react'
+import React, { type SyntheticEvent, useContext, useState } from 'react'
 import { EuiDatePicker } from '@elastic/eui'
 import { AnketaContext } from '../context_provider'
 import { type DateValidator, type DateQuestion, type EvaluatorValue } from 'anketa-core'
@@ -6,7 +6,7 @@ import moment, { type Moment } from 'moment'
 
 export interface DateQuestionEditorProps {
   question: DateQuestion
-  setValue: (val: EvaluatorValue) => void
+  setValue: (val: EvaluatorValue, reevaluate?: boolean) => void
   invalid: boolean
 }
 
@@ -21,6 +21,8 @@ export const DateQuestionEditor = ({ question, setValue, invalid }: DateQuestion
   const min = (validator?.min) ? moment(question.getValidator<DateValidator>()?.min) : undefined
   const max = (validator?.max) ? moment(question.getValidator<DateValidator>()?.max) : undefined
   const val = question.fact.getMomentValue(ctx.i18nContext).isValid() ? question.fact.getMomentValue(ctx.i18nContext).format(ctx.i18nContext.dateFormat.longDateFormat('L')) : undefined
+  const [curDate, setCurDate] = useState(val)
+
   return (
     <EuiDatePicker
       key={question.path}
@@ -31,7 +33,8 @@ export const DateQuestionEditor = ({ question, setValue, invalid }: DateQuestion
       minDate={min}
       maxDate={max}
       value={val}
-      onChange={(date: Moment, event?: SyntheticEvent<any, Event>) => { setValue(date.toDate()) }}
+      onChange={(date: Moment, event?: SyntheticEvent<any, Event>) => { setCurDate(date.toDate()); setValue(date.toDate()) }}
+      onBlur={() => { setValue(curDate, true) }}
     />
   )
 }

@@ -43,6 +43,7 @@ export enum TextValidatorType {
   Generic,
   EMail,
   Name,
+  Word,
   Uri,
   WebUrl,
 }

@@ -4,11 +4,19 @@
 
 ## Hierarchy
 
-- [`Identifiable`](Identifiable.md)
+- [`HierarchyObject`](HierarchyObject.md)<[`Item`](Item.md)\>
 
   ↳ **`Item`**
 
+  ↳↳ [`Group`](Group.md)
+
+  ↳↳ [`Catalog`](Catalog.md)
+
   ↳↳ [`Question`](Question.md)
+
+## Implements
+
+- [`Serializable`](../interfaces/Serializable.md)
 
 ## Table of contents
 
@@ -19,20 +27,29 @@
 ### Properties
 
 - [\_id](Item.md#_id)
+- [\_title](Item.md#_title)
+- [\_type](Item.md#_type)
+- [attributes](Item.md#attributes)
 - [children](Item.md#children)
+- [isHierarchyObject](Item.md#ishierarchyobject)
 - [parent](Item.md#parent)
-- [title](Item.md#title)
-- [type](Item.md#type)
 
 ### Accessors
 
 - [id](Item.md#id)
+- [path](Item.md#path)
+- [title](Item.md#title)
+- [type](Item.md#type)
 
 ### Methods
 
 - [addChild](Item.md#addchild)
 - [containsChild](Item.md#containschild)
+- [inPath](Item.md#inpath)
+- [item](Item.md#item)
+- [read](Item.md#read)
 - [removeChild](Item.md#removechild)
+- [save](Item.md#save)
 
 ## Constructors
 
@@ -46,15 +63,15 @@
 | :------ | :------ |
 | `id` | `string` |
 | `type` | [`ItemType`](../enums/ItemType.md) |
-| `title` | `string` \| [`Text`](Text.md) |
+| `title` | [`TextMessage`](../modules.md#textmessage) |
 
 #### Overrides
 
-[Identifiable](Identifiable.md).[constructor](Identifiable.md#constructor)
+[HierarchyObject](HierarchyObject.md).[constructor](HierarchyObject.md#constructor)
 
 #### Defined in
 
-src/item.ts:19
+src/item.ts:11
 
 ## Properties
 
@@ -64,11 +81,41 @@ src/item.ts:19
 
 #### Inherited from
 
-[Identifiable](Identifiable.md).[_id](Identifiable.md#_id)
+[HierarchyObject](HierarchyObject.md).[_id](HierarchyObject.md#_id)
 
 #### Defined in
 
-src/identifiable.ts:7
+src/base/identifiable.ts:14
+
+___
+
+### \_title
+
+• `Private` **\_title**: [`TextMessage`](../modules.md#textmessage)
+
+#### Defined in
+
+src/item.ts:8
+
+___
+
+### \_type
+
+• **\_type**: [`ItemType`](../enums/ItemType.md)
+
+#### Defined in
+
+src/item.ts:7
+
+___
+
+### attributes
+
+• `Readonly` **attributes**: `Map`<`string`, `any`\>
+
+#### Defined in
+
+src/item.ts:9
 
 ___
 
@@ -76,9 +123,27 @@ ___
 
 • **children**: [`HierarchyObjectCollection`](HierarchyObjectCollection.md)<[`Item`](Item.md)\>
 
+#### Inherited from
+
+[HierarchyObject](HierarchyObject.md).[children](HierarchyObject.md#children)
+
 #### Defined in
 
-src/item.ts:17
+src/base/hierachical.ts:18
+
+___
+
+### isHierarchyObject
+
+• `Readonly` **isHierarchyObject**: `boolean` = `true`
+
+#### Inherited from
+
+[HierarchyObject](HierarchyObject.md).[isHierarchyObject](HierarchyObject.md#ishierarchyobject)
+
+#### Defined in
+
+src/base/hierachical.ts:19
 
 ___
 
@@ -86,29 +151,13 @@ ___
 
 • **parent**: `undefined` \| [`Item`](Item.md)
 
-#### Defined in
+#### Inherited from
 
-src/item.ts:16
-
-___
-
-### title
-
-• **title**: [`Text`](Text.md)
+[HierarchyObject](HierarchyObject.md).[parent](HierarchyObject.md#parent)
 
 #### Defined in
 
-src/item.ts:15
-
-___
-
-### type
-
-• `Readonly` **type**: [`ItemType`](../enums/ItemType.md)
-
-#### Defined in
-
-src/item.ts:14
+src/base/hierachical.ts:17
 
 ## Accessors
 
@@ -122,11 +171,11 @@ src/item.ts:14
 
 #### Inherited from
 
-Identifiable.id
+HierarchyObject.id
 
 #### Defined in
 
-src/identifiable.ts:13
+src/base/identifiable.ts:35
 
 • `set` **id**(`id`): `void`
 
@@ -142,11 +191,73 @@ src/identifiable.ts:13
 
 #### Inherited from
 
-Identifiable.id
+HierarchyObject.id
 
 #### Defined in
 
-src/identifiable.ts:16
+src/base/identifiable.ts:39
+
+___
+
+### path
+
+• `get` **path**(): `string`
+
+#### Returns
+
+`string`
+
+#### Inherited from
+
+HierarchyObject.path
+
+#### Defined in
+
+src/base/hierachical.ts:103
+
+___
+
+### title
+
+• `get` **title**(): [`TextMessage`](../modules.md#textmessage)
+
+#### Returns
+
+[`TextMessage`](../modules.md#textmessage)
+
+#### Defined in
+
+src/item.ts:35
+
+• `set` **title**(`title`): `void`
+
+#### Parameters
+
+| Name | Type |
+| :------ | :------ |
+| `title` | [`TextMessage`](../modules.md#textmessage) |
+
+#### Returns
+
+`void`
+
+#### Defined in
+
+src/item.ts:46
+
+___
+
+### type
+
+• `get` **type**(): [`ItemType`](../enums/ItemType.md)
+
+#### Returns
+
+[`ItemType`](../enums/ItemType.md)
+
+#### Defined in
+
+src/item.ts:90
 
 ## Methods
 
@@ -164,9 +275,13 @@ src/identifiable.ts:16
 
 `void`
 
+#### Inherited from
+
+[HierarchyObject](HierarchyObject.md).[addChild](HierarchyObject.md#addchild)
+
 #### Defined in
 
-src/item.ts:30
+src/base/hierachical.ts:52
 
 ___
 
@@ -184,9 +299,91 @@ ___
 
 `boolean`
 
+#### Inherited from
+
+[HierarchyObject](HierarchyObject.md).[containsChild](HierarchyObject.md#containschild)
+
 #### Defined in
 
-src/item.ts:38
+src/base/hierachical.ts:60
+
+___
+
+### inPath
+
+▸ **inPath**(`path`): `boolean`
+
+#### Parameters
+
+| Name | Type |
+| :------ | :------ |
+| `path` | `string` |
+
+#### Returns
+
+`boolean`
+
+#### Inherited from
+
+[HierarchyObject](HierarchyObject.md).[inPath](HierarchyObject.md#inpath)
+
+#### Defined in
+
+src/base/hierachical.ts:70
+
+___
+
+### item
+
+▸ **item**<`T`\>(`key`): `undefined` \| `T`
+
+#### Type parameters
+
+| Name | Type |
+| :------ | :------ |
+| `T` | extends [`Item`](Item.md)<`T`\> |
+
+#### Parameters
+
+| Name | Type |
+| :------ | :------ |
+| `key` | `string` |
+
+#### Returns
+
+`undefined` \| `T`
+
+#### Defined in
+
+src/item.ts:22
+
+___
+
+### read
+
+▸ **read**(`o`): [`Item`](Item.md)
+
+#### Parameters
+
+| Name | Type |
+| :------ | :------ |
+| `o` | `any` |
+
+#### Returns
+
+[`Item`](Item.md)
+
+#### Implementation of
+
+Serializable.read
+
+#### Overrides
+
+[HierarchyObject](HierarchyObject.md).[read](HierarchyObject.md#read)
+
+#### Defined in
+
+src/item.ts:50
 
 ___
 
@@ -204,6 +401,32 @@ ___
 
 `void`
 
+#### Inherited from
+
+[HierarchyObject](HierarchyObject.md).[removeChild](HierarchyObject.md#removechild)
+
 #### Defined in
 
-src/item.ts:47
+src/base/hierachical.ts:74
+
+___
+
+### save
+
+▸ **save**(): `any`
+
+#### Returns
+
+`any`
+
+#### Implementation of
+
+Serializable.save
+
+#### Overrides
+
+[HierarchyObject](HierarchyObject.md).[save](HierarchyObject.md#save)
+
+#### Defined in
+
+src/item.ts:74

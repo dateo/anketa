@@ -6,23 +6,80 @@
 
 ### Enumeration Members
 
-- [MultipeChoice](QuestionType.md#multipechoice)
+- [Complex](QuestionType.md#complex)
+- [Date](QuestionType.md#date)
+- [DateTime](QuestionType.md#datetime)
+- [Dichotomous](QuestionType.md#dichotomous)
+- [Likert](QuestionType.md#likert)
+- [List](QuestionType.md#list)
 - [Numeric](QuestionType.md#numeric)
 - [Open](QuestionType.md#open)
-- [Question](QuestionType.md#question)
+- [Options](QuestionType.md#options)
+- [Rank](QuestionType.md#rank)
 - [Rating](QuestionType.md#rating)
 - [Scale](QuestionType.md#scale)
-- [SingleChoice](QuestionType.md#singlechoice)
+- [Suggestions](QuestionType.md#suggestions)
+- [Time](QuestionType.md#time)
 
 ## Enumeration Members
 
-### MultipeChoice
+### Complex
 
-• **MultipeChoice** = ``5``
+• **Complex** = ``13``
 
 #### Defined in
 
-src/question.ts:10
+src/types.ts:28
+
+___
+
+### Date
+
+• **Date** = ``9``
+
+#### Defined in
+
+src/types.ts:24
+
+___
+
+### DateTime
+
+• **DateTime** = ``11``
+
+#### Defined in
+
+src/types.ts:26
+
+___
+
+### Dichotomous
+
+• **Dichotomous** = ``4``
+
+#### Defined in
+
+src/types.ts:19
+
+___
+
+### Likert
+
+• **Likert** = ``5``
+
+#### Defined in
+
+src/types.ts:20
+
+___
+
+### List
+
+• **List** = ``12``
+
+#### Defined in
+
+src/types.ts:27
 
 ___
 
@@ -32,7 +89,7 @@ ___
 
 #### Defined in
 
-src/question.ts:6
+src/types.ts:16
 
 ___
 
@@ -42,44 +99,64 @@ ___
 
 #### Defined in
 
-src/question.ts:5
+src/types.ts:15
 
 ___
 
-### Question
+### Options
 
-• **Question** = ``4``
+• **Options** = ``3``
 
 #### Defined in
 
-src/question.ts:9
+src/types.ts:18
+
+___
+
+### Rank
+
+• **Rank** = ``7``
+
+#### Defined in
+
+src/types.ts:22
 
 ___
 
 ### Rating
 
-• **Rating** = ``2``
+• **Rating** = ``6``
 
 #### Defined in
 
-src/question.ts:7
+src/types.ts:21
 
 ___
 
 ### Scale
 
-• **Scale** = ``3``
+• **Scale** = ``2``
 
 #### Defined in
 
-src/question.ts:8
+src/types.ts:17
 
 ___
 
-### SingleChoice
+### Suggestions
 
-• **SingleChoice** = ``6``
+• **Suggestions** = ``8``
 
 #### Defined in
 
-src/question.ts:11
+src/types.ts:23
+
+___
+
+### Time
+
+• **Time** = ``10``
+
+#### Defined in
+
+src/types.ts:25

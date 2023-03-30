@@ -22,7 +22,7 @@ function App (): JSX.Element {
   const [language, setLanguage] = useState('de-de')
   return (
     <EuiPage>
-    <AnketaContextProvider locale={language} catalog={ Catalog.default}>
+    <AnketaContextProvider locale={language} catalog={ Catalog.default.clone()}>
       <EuiPageSideBar paddingSize="l" sticky style={{ minWidth: '30em', width: '35em' }}>
         <CatalogTree>
         </CatalogTree>
@@ -49,8 +49,7 @@ function App (): JSX.Element {
             </EuiFlexGroup>
           </EuiPageHeaderSection>
         </EuiPageHeader>
-            <CatalogCard>
-            </CatalogCard>
+            <CatalogCard/>
         </EuiPageBody>
       </AnketaContextProvider>
     </EuiPage>

@@ -1,7 +1,9 @@
 import React, { useContext, useState } from 'react'
-import { AnketaContext } from '../context_provider'
-import { MessageCollection, type ComplexQuestion, type EvaluatorValue, type Link } from 'anketa-core'
-import { EuiButton, EuiButtonEmpty, EuiButtonIcon, EuiCode, EuiForm, EuiModal, EuiModalBody, EuiModalFooter, EuiModalHeader, EuiModalHeaderTitle } from '@elastic/eui'
+import { AnketaContext, AnketaContextProvider } from '../context_provider'
+import { MessageCollection, type ComplexQuestion, type EvaluatorValue, type Link, type Hierarchical, Question, ComplexFactory } from 'anketa-core'
+import { EuiButtonEmpty, EuiButtonIcon, EuiCode, EuiModal, EuiModalBody, EuiModalFooter, EuiModalHeader, EuiModalHeaderTitle } from '@elastic/eui'
+import { CatalogCard } from '../catalog_card'
+import { CatalogSubmitButton } from '../catalog_submit_button'
 
 export interface ComplexQuestionEditorProps {
   question: ComplexQuestion
@@ -11,40 +13,52 @@ export interface ComplexQuestionEditorProps {
 
 export const ComplexQuestionEditor = ({ question, setValue, invalid }: ComplexQuestionEditorProps): JSX.Element => {
   const ctx = useContext(AnketaContext)
+  const [subCatalog] = useState(question.getForm())
+
   //   let locale = ctx.i18nContext.language
-  let control: JSX.Element
-
   const [isModalVisible, setIsModalVisible] = useState(false)
-  const closeModal = (): void => { setIsModalVisible(false) }
+
   const showModal = (): void => { setIsModalVisible(true) }
-
+  const closeModal = (): void => { setIsModalVisible(false) }
+  const saveModal = (): void => {
+    const rawObject = {} as any
+    subCatalog.children.forAny((item: Hierarchical) => {
+      if (item instanceof Question) {
+        console.log('complex', item.path, item.fact)
+        if (item.fact?.raw) {
+          rawObject[item.id] = item.fact?.raw
+        }
+      }
+    })
+    const complexVal = ComplexFactory.new(question.complexType, rawObject)
+    console.log(rawObject, complexVal)
+    setValue(complexVal)
+    setIsModalVisible(false)
+  }
+  console.log('ComplexQuestionEditor')
   const getModalEditor = (): JSX.Element => {
-    const editor = ctx.childrenForItem(question.getForm())
-    console.log(editor)
     return (
-      <EuiModal onClose={closeModal} initialFocus="[name=popswitch]">
-        <EuiModalHeader>
-          <EuiModalHeaderTitle>
-            <h1>{ ctx.i18nContext.render(question.title) }</h1>
-          </EuiModalHeaderTitle>
-        </EuiModalHeader>
-          <EuiModalBody>
-            <EuiForm>
-              {editor}
-            </EuiForm>
-        </EuiModalBody>
+      <AnketaContextProvider locale={ctx.i18nContext.language} catalog={ subCatalog }>
+        <EuiModal onClose={closeModal} initialFocus="[name=popswitch]">
+          <EuiModalHeader>
+            <EuiModalHeaderTitle>
+              <h1>{ ctx.i18nContext.render(question.title) }</h1>
+            </EuiModalHeaderTitle>
+          </EuiModalHeader>
+            <EuiModalBody>
+                <CatalogCard showTitle={false} />
+          </EuiModalBody>
 
-        <EuiModalFooter>
-          <EuiButtonEmpty onClick={closeModal}>{ ctx.i18nContext.render(ctx.messages.get(MessageCollection.cancel)) }</EuiButtonEmpty>
-
-          <EuiButton type="submit" form="modalFormId" onClick={closeModal} fill>
-            { ctx.i18nContext.render(ctx.messages.get(MessageCollection.save)) }
-          </EuiButton>
-        </EuiModalFooter>
-      </EuiModal>
+          <EuiModalFooter>
+            <EuiButtonEmpty onClick={closeModal}>{ ctx.i18nContext.render(ctx.messages.get(MessageCollection.cancel)) }</EuiButtonEmpty>
+            <CatalogSubmitButton onClick={saveModal}></CatalogSubmitButton>
+          </EuiModalFooter>
+        </EuiModal>
+      </AnketaContextProvider>
     )
   }
 
+  let control: JSX.Element
   if (question.complexType === 'Link') {
     if (question.fact.raw) {
       control = (

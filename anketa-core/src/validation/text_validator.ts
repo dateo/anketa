@@ -9,13 +9,16 @@ import { Validator } from './validator'
 const hasLineBreaks = /[',\n'\r]+/s
 
 const emailPattern = /[a-z0-9!#$%&'*+/=?^_‘{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_‘{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?/i
-const namePattern = /^(\p{L}+[ .,-]*\p{L}*)+$/u
+const namePattern = /^(\p{L}+([ .,-]?\p{L}+)*)+$/ui
+const wordPattern = /^(\p{L}+)$/ui
 const uriPattern = /^\w+:(\/?\/?)[^\s]+$/
 const webUrlPattern = /^https?:\/\/(?:www\.)?[-a-zA-Z0-9@:%._+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b(?:[-a-zA-Z0-9()@:%_+.~#?&/=]*)$/
 
 const DEFAULT_MAX_TEXT_LENGTH = 512
 const DEFAULT_MAX_EMAIL_LENGTH = 320
+const DEFAULT_MAX_URI_LENGTH = 2048
 const DEFAULT_MAX_NAME_LENGTH = 30
+const DEFAULT_MAX_WORD_LENGTH = 30
 
 export class TextValidator extends Validator {
   private _subType: TextValidatorType = TextValidatorType.Generic
@@ -31,7 +34,7 @@ export class TextValidator extends Validator {
   static {
     GlobalMessages.setTranslations(TextValidator.text_errors_to_short, [new Translation('en', 'Value is to short'), new Translation('de', 'Eingabe zu kurz')])
     GlobalMessages.setTranslations(TextValidator.text_errors_to_long, [new Translation('en', 'Value is to long'), new Translation('de', 'Eingabe zu lang')])
-    GlobalMessages.setTranslations(TextValidator.text_errors_pattern, [new Translation('en', 'Value does not match required pattern'), new Translation('de', 'Eingabe entspricht nicht dem erforderlichen Muster')])
+    GlobalMessages.setTranslations(TextValidator.text_errors_pattern, [new Translation('en', 'Value does not match required pattern'), new Translation('de', 'Eingabe entspricht nicht dem geforderten Muster')])
     GlobalMessages.setTranslations(TextValidator.text_errors_multiline, [new Translation('en', 'Value must be single line'), new Translation('de', 'Eingabe muss einzeilig sein')])
   }
 
@@ -46,15 +49,15 @@ export class TextValidator extends Validator {
     const result = new ValidationContext(fact)
     const val = fact.getStrValue(ctx.i18nContext)
     if (val.length < this.minLength) {
-      result.diagnostics.push(new ValidationError(TextValidator.text_errors_to_short, undefined, this))
+      result.diagnostics.push(new ValidationError(TextValidator.text_errors_to_short, `${this.minLength}`, this))
     }
 
     if (val.length > this.maxLength) {
-      result.diagnostics.push(new ValidationError(TextValidator.text_errors_to_long, undefined, this))
+      result.diagnostics.push(new ValidationError(TextValidator.text_errors_to_long, `${this.maxLength}`, this))
     }
 
     if ((this.pattern != null) && !this.pattern.test(val)) {
-      result.diagnostics.push(new ValidationError(TextValidator.text_errors_pattern, undefined, this))
+      result.diagnostics.push(new ValidationError(TextValidator.text_errors_pattern, this.pattern.source , this))
     }
 
     if (!this.multiLine && hasLineBreaks.test(val)) {
@@ -134,17 +137,24 @@ export class TextValidator extends Validator {
         this.multiLine = false
         break
       }
+      case TextValidatorType.Word: {
+        this._pattern = wordPattern
+        this.minLength = 1
+        this.maxLength = DEFAULT_MAX_WORD_LENGTH
+        this.multiLine = false
+        break
+      }
       case TextValidatorType.Uri: {
         this._pattern = uriPattern
         this.minLength = 4
-        this.maxLength = DEFAULT_MAX_NAME_LENGTH
+        this.maxLength = DEFAULT_MAX_URI_LENGTH
         this.multiLine = false
         break
       }
       case TextValidatorType.WebUrl: {
         this._pattern = webUrlPattern
         this.minLength = 7
-        this.maxLength = DEFAULT_MAX_NAME_LENGTH
+        this.maxLength = DEFAULT_MAX_URI_LENGTH
         this.multiLine = false
         break
       }

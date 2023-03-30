@@ -7,6 +7,7 @@ import { QuestionType } from './types'
 
 export class ComplexQuestion extends Question<ComplexValue> {
   complexType: string
+  private form?: Catalog
 
   constructor (id: string, title: TextMessage, complexType: string) {
     super(id, QuestionType.Complex, title)
@@ -17,7 +18,10 @@ export class ComplexQuestion extends Question<ComplexValue> {
   }
 
   public getForm (): Catalog {
-    return ComplexFactory.getForm(this.complexType)
+    if (!this.form) {
+      this.form = ComplexFactory.getForm(this.complexType)
+    }
+    return this.form
   }
 
   public read (o: any): this {

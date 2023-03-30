@@ -1,11 +1,11 @@
-import React, { useContext, useState, useEffect } from 'react'
+import React, { useContext, useState, useEffect, type FocusEvent } from 'react'
 import { EuiComboBox, type EuiComboBoxOptionOption } from '@elastic/eui'
 import { AnketaContext } from '../context_provider'
 import { type SuggestionsQuestion, type TextMessage } from 'anketa-core'
 
 export interface SuggestionsQuestionEditorProps {
   question: SuggestionsQuestion
-  setValue: (val: string) => void
+  setValue: (val: string, reevaluate?: boolean) => void
   invalid: boolean
 }
 
@@ -84,8 +84,8 @@ export const SuggestionsQuestionEditor = ({ question, setValue, invalid }: Sugge
         } else {
           setValue('')
         }
-      }
-      }
+      }}
+      onBlur={(e: FocusEvent<HTMLInputElement>) => { setValue(e.target.value, true) }}
     />
   )
 }

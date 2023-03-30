@@ -1,7 +1,7 @@
-import React, { type ChangeEvent, useContext, useState, useEffect, useCallback } from 'react'
+import React, { type ChangeEvent, useContext, useState, useEffect, type FocusEvent } from 'react'
 import { EuiSelect, type EuiSelectOption, EuiFlexItem, EuiFormRow, EuiFieldText, EuiFieldNumber, EuiComboBox, EuiRadioGroup, type EuiRadioGroupOption, type EuiComboBoxOptionOption, EuiRadio, EuiFormFieldset, EuiTextArea, EuiMarkdownEditor, getDefaultEuiMarkdownParsingPlugins } from '@elastic/eui'
 import { AnketaContext, EvaluationContext } from '../context_provider'
-import { OpenQuestion, OptionsQuestion, DateQuestion, NumericQuestion, SuggestionsQuestion, Severity, type TextMessage, type Question, ValidationContext, Fact, OptionsValidator, type NumericValidator, type EvaluatorValue, type TextValidator, ValidatorType, ComplexQuestion } from 'anketa-core'
+import { OpenQuestion, OptionsQuestion, DateQuestion, NumericQuestion, SuggestionsQuestion, Severity, type TextMessage, type Question, OptionsValidator, type NumericValidator, type EvaluatorValue, type TextValidator, ValidatorType, ComplexQuestion } from 'anketa-core'
 import { SuggestionsQuestionEditor } from './suggestions_question_editor'
 import { DateQuestionEditor } from './date_question_editor'
 
@@ -19,32 +19,29 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
   const [invalid, setInvalid] = useState(false)
   const [displayMode, setDisplayMode] = useState('block')
   const [errors, setErrors] = useState(new Array<string>())
-  const [validationContext, setValidationContext] = useState(new ValidationContext(new Fact('')))
-
-  const updateErrors = useCallback(() => {
-    if (validationContext.diagnostics.hasError) {
-      const result = new Array<string>()
-      for (const diag of validationContext.diagnostics) {
-        if (diag.severity === Severity.Error) {
-          result.push(ctx.i18nContext.render(diag.summary))
-        }
-      }
-      setErrors(result)
-    } else {
-      setErrors(new Array<string>())
-    }
-  }, [ctx.i18nContext, validationContext.diagnostics])
 
   function setValue (val: EvaluatorValue, revaluate?: boolean): void {
-    // console.trace(question.id, 'setValue', val)
     question.setFactValue(val)
-    setValidationContext(question.validate(ctx))
-    setInvalid(validationContext.diagnostics.hasProblems)
-    if (revaluate !== false && !validationContext.diagnostics.hasProblems) {
-      ctx.reevaluate()
+    const evaluationResult = question.validate(ctx)
+
+    if (revaluate !== false) {
+      if (!evaluationResult.diagnostics.hasProblems) {
+        ctx.reevaluate()
+      }
     }
-    updateErrors()
+
+    const errorList = new Array<string>()
+    if ((errors.length > 0) || ((revaluate !== false) && (evaluationResult.diagnostics.hasError))) {
+      for (const diag of evaluationResult.diagnostics) {
+        if (diag.severity === Severity.Error) {
+          errorList.push(ctx.i18nContext.render(diag.summary))
+        }
+      }
+    }
+    setErrors(errorList)
+    setInvalid(evaluationResult.hasProblems)
     evalCtx.nextEvaluationId()
+    console.log('setValue', question.path, val, question.fact)
   }
 
   function getOpenQuestionEditor (question: OpenQuestion): JSX.Element {
@@ -90,7 +87,8 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
             isInvalid={invalid}
             readOnly={question.readonly}
             value={question.fact.toString()}
-            onBlur={(e: ChangeEvent<HTMLTextAreaElement>) => { setValue(e.target.value, false) }}/>
+            onChange={(e: ChangeEvent<HTMLTextAreaElement>) => { setValue(e.target.value, false) }}
+            onBlur={(e: ChangeEvent<HTMLTextAreaElement>) => { setValue(e.target.value) }}/>
         )
       }
     }
@@ -102,7 +100,7 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
         readOnly={question.readonly}
         value={question.fact.toString()}
         onChange={(e: ChangeEvent<HTMLInputElement>) => { setValue(e.target.value, false) }}
-        onBlur={(e: ChangeEvent<HTMLInputElement>) => { setValue(e.target.value, true) }}/>
+        onBlur={(e: FocusEvent<HTMLInputElement>) => { setValue(e.target.value, true) }}/>
     )
   }
 
@@ -124,7 +122,8 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
         max={max}
         value={val}
         readOnly={question.readonly}
-        onChange={(e: ChangeEvent<HTMLInputElement>) => { setValue(e.target.value) }}/>
+        onChange={(e: ChangeEvent<HTMLInputElement>) => { setValue(e.target.value, false) }}
+        onBlur={(e: ChangeEvent<HTMLInputElement>) => { setValue(e.target.value, true) }}/>
     )
   }
 
@@ -165,7 +164,7 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
         if (button instanceof HTMLElement) {
           button.click()
         }
-      }} align="center" style={{ width: cellWidth, textAlign: 'center', verticalAlign: 'middle', backgroundColor: bgColor }} key={q.path + '.' + key}><input type="radio" checked={selected} name={q.path} id={q.path + '.' + key} key={q.path + '.' + key} onChange={(e) => { setValue(key) }}></input></td>)
+      }} align="center" style={{ width: cellWidth, textAlign: 'center', verticalAlign: 'middle', backgroundColor: bgColor }} key={q.path + '.' + key}><input type="radio" checked={selected} name={q.path} id={q.path + '.' + key} key={q.path + '.' + key} onChange={(e) => { setValue(key, false) }} onBlur={(e) => { setValue(key, true) }}></input></td>)
     })
     lineNo++
     items.push(<tr key={`${q.path}.l${lineNo}`}>{line}</tr>)
@@ -303,19 +302,30 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
   }
 
   useEffect(() => {
-    updateErrors()
-  }, [ctx.locale, updateErrors])
-
-  useEffect(() => {
     setDisplayMode(question.visible ? 'block' : 'none')
-  }, [evalCtx.evaluationId, question.visible, question.id, displayMode])
+  }, [evalCtx.evaluationId, invalid, question.visible, question.id, displayMode])
+
+  let label = ctx.i18nContext.render(question.title)
+  if (question.required) {
+    if (invalid) {
+      label = '○ ' + label
+    } else {
+      label = '● ' + label
+    }
+  } else {
+    if (invalid) {
+      label = '○' + label
+    }
+  }
 
   return (
     <EuiFlexItem key={question.path}
       grow={false}
       style={{ display: displayMode, minWidth: '200px', width: '100%', paddingBottom: '1em' }}>
       <EuiFormRow
-        label={ctx.i18nContext.render(question.title)}
+        label={label}
+        hasEmptyLabelSpace={false}
+        display='rowCompressed'
         helpText={ctx.i18nContext.render(question.description)}
         isInvalid={invalid}
         fullWidth={true}
