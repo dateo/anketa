@@ -1,4 +1,9 @@
-import { Question, QuestionType, type Options, OptionsValidator, type TextMessage, OptionMap, type ExecutionContext } from '.'
+import { OptionMap } from './i18n/options_map'
+import { type Options, type TextMessage } from './i18n/text_message'
+import { Question } from './question'
+import { type ExecutionContext } from './runtime/execution_context'
+import { QuestionType } from './types'
+import { OptionsValidator } from './validation/options_validator'
 
 export class OptionsQuestion extends Question<number> {
   private _options: Options

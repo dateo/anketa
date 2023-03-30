@@ -31,4 +31,4 @@ export class User extends ComplexValue {
   }
 }
 
-ComplexFactory.registerClass({ Constructor: User as new (init?: any) => User, form: User.getForm() })
+ComplexFactory.registerClass({ Constructor: User as new (init?: any) => User, form: User.getForm })

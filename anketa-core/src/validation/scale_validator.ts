@@ -1,5 +1,12 @@
-import { type Fact, type ExecutionContext, GlobalMessages, Translation, ValidatorType, type EvaluatorValue } from '..'
-import { NumericValidator, type ValidationContext, ValidationError, ValidationWarning } from '.'
+import { type EvaluatorValue } from '../base/evaluator'
+import { type Fact } from '../base/fact'
+import { Translation } from '../i18n'
+import { GlobalMessages } from '../i18n/message_collections'
+import { type ExecutionContext } from '../runtime'
+import { ValidatorType } from '../types'
+import { type ValidationContext } from './context'
+import { ValidationError, ValidationWarning } from './errors'
+import { NumericValidator } from './numeric_validator'
 
 export class ScaleValidator extends NumericValidator {
   step: number = 1

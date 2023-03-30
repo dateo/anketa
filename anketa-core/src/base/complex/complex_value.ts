@@ -1,4 +1,6 @@
 import { type Serializable } from '../serializable'
+import { Catalog } from '../../catalog'
+import { Translation } from '../../i18n'
 
 export class ComplexValue implements Serializable {
   _type: string
@@ -17,6 +19,11 @@ export class ComplexValue implements Serializable {
         (this as any)[prop] = init[prop]
       }
     }
+  }
+
+  getForm (): Catalog {
+    const c = new Catalog(this._type, [new Translation('en', this._type)])
+    return c
   }
 
   public toString (): string {

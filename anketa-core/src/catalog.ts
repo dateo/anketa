@@ -90,15 +90,6 @@ export class Catalog extends Item {
     const qLikeAnswer = new LikertQuestion('like_ansers', [new Translation('en', 'I like answering questions'), new Translation('de', 'Ich beantworte gerne Fragen')], LikertScale.agreement_5)
     gSatisfaction.addChild(qLikeAnswer)
 
-    const gComplex = new Group('complex', [new Translation('en', 'Complex Data'), new Translation('de', 'Komplexe Daten')])
-    // gPersonal.description = [new Translation('en', 'Demographic data'), new Translation('de', 'Demographische Daten')]
-    Catalog._default.addChild(gComplex)
-
-    const qLink = new ComplexQuestion('more_info', [new Translation('en', 'extenal link'), new Translation('de', 'Externer Link')], 'Link')
-    gComplex.addChild(qLink)
-    const qUser = new ComplexQuestion('user', [new Translation('en', 'user'), new Translation('de', 'Benutzer')], 'User')
-    gComplex.addChild(qUser)
-
     const gTyped = new Group('typed', [new Translation('en', 'Typed Data'), new Translation('de', 'Typisierte Daten')])
     Catalog._default.addChild(gTyped)
     const qUri = new OpenQuestion('uri', [new Translation('en', 'URI'), new Translation('de', 'URI')])
@@ -118,6 +109,15 @@ export class Catalog extends Item {
     qDescription.placeholder = [new Translation('en', 'description'), new Translation('de', 'Beschreibung')]
     qDescription.description = [new Translation('en', 'description'), new Translation('de', 'Beschreibung')]
     gTyped.addChild(qDescription)
+
+    const gComplex = new Group('complex', [new Translation('en', 'Complex Data'), new Translation('de', 'Komplexe Daten')])
+    // gPersonal.description = [new Translation('en', 'Demographic data'), new Translation('de', 'Demographische Daten')]
+    Catalog._default.addChild(gComplex)
+
+    const qLink = new ComplexQuestion('more_info', [new Translation('en', 'extenal link'), new Translation('de', 'Externer Link')], 'Link')
+    gComplex.addChild(qLink)
+    const qUser = new ComplexQuestion('user', [new Translation('en', 'user'), new Translation('de', 'Benutzer')], 'User')
+    gComplex.addChild(qUser)
 
     return Catalog._default
   }

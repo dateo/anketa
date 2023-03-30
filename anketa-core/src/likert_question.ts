@@ -1,5 +1,6 @@
-import { QuestionType, type Options, OptionsQuestion } from '.'
-import { type TextMessage } from './i18n'
+import { type Options, type TextMessage } from './i18n/text_message'
+import { OptionsQuestion } from './options_question'
+import { QuestionType } from './types'
 
 // see: https://www.extension.iastate.edu/documents/anr/likertscaleexamplesforsurveys.pdf
 

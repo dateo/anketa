@@ -1,6 +1,12 @@
-import { GlobalMessages, Translation, ValidatorType, type ExecutionContext, type TextMessage, type Options, type Fact, type EvaluatorValue } from '..'
-import { ValidationContext, ValidationError, Validator } from '.'
+import { type EvaluatorValue } from '../base/evaluator'
+import { type Fact } from '../base/fact'
 import { PATH_SEPARATOR } from '../base/hierarchy_item_collection'
+import { GlobalMessages, type Options, type TextMessage, Translation } from '../i18n'
+import { type ExecutionContext } from '../runtime'
+import { ValidatorType } from '../types'
+import { ValidationContext } from './context'
+import { ValidationError } from './errors'
+import { Validator } from './validator'
 
 export class OptionsValidator extends Validator {
   private _options: Options

@@ -7,7 +7,7 @@ import type * as ESTree from 'estree'
 import * as ESTraverse from 'estraverse'
 import { VMScript } from 'vm2'
 import type jsep from 'jsep'
-import { parse } from 'expression-eval'
+import { parse } from '../runtime/parser'
 
 export type EvaluatorBaseValue = boolean | string | number | Date | ComplexValue
 export type EvaluatorValue = EvaluatorBaseValue | EvaluatorBaseValue[] | undefined

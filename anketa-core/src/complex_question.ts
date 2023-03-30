@@ -1,4 +1,9 @@
-import { type ComplexValue, Question, QuestionType, ComplexFactory, type TextMessage } from '.'
+import { Catalog } from './catalog'
+import { ComplexFactory } from './base/complex/complex_factory'
+import { type ComplexValue } from './base/complex/complex_value'
+import { type TextMessage } from './i18n/text_message'
+import { Question } from './question'
+import { QuestionType } from './types'
 
 export class ComplexQuestion extends Question<ComplexValue> {
   complexType: string
@@ -9,6 +14,10 @@ export class ComplexQuestion extends Question<ComplexValue> {
       throw new Error('Class ' + complexType + ' is not registered')
     }
     this.complexType = complexType
+  }
+
+  public getForm (): Catalog {
+    return ComplexFactory.getForm(this.complexType)
   }
 
   public read (o: any): this {

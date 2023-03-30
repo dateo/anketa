@@ -1,11 +1,12 @@
-import { type Item } from '../../item'
+import { type Catalog } from '../../catalog'
 import { type ComplexValue } from './complex_value'
 
 export type InitFunction = new (init?: any) => ComplexValue
+export type GetFormFunction = () => Catalog
 
 export interface ComplexTypeRegistrationInfo {
   Constructor: InitFunction
-  form: Item
+  form: GetFormFunction
 }
 
 class Factory {
@@ -17,6 +18,14 @@ class Factory {
 
   public isClassRegistered (name: string): boolean {
     return this.registeredClasses.has(name)
+  }
+
+  public getForm (name: string): Catalog {
+    const registrationInfo = this.registeredClasses.get(name)
+    if (!registrationInfo) {
+      throw new Error('Unknown Class ' + name)
+    }
+    return registrationInfo.form()
   }
 
   public new<T extends ComplexValue>(name: string, init?: any): T {

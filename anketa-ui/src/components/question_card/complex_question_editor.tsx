@@ -19,7 +19,7 @@ export const ComplexQuestionEditor = ({ question, setValue, invalid }: ComplexQu
   const showModal = (): void => { setIsModalVisible(true) }
 
   const getModalEditor = (): JSX.Element => {
-    const editor = ctx.childrenForItem(question)
+    const editor = ctx.childrenForItem(question.getForm())
     console.log(editor)
     return (
       <EuiModal onClose={closeModal} initialFocus="[name=popswitch]">

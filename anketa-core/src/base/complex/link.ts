@@ -22,4 +22,4 @@ export class Link extends ComplexValue {
   }
 }
 
-ComplexFactory.registerClass({ Constructor: Link as new (init?: any) => Link, form: Link.getForm() })
+ComplexFactory.registerClass({ Constructor: Link as new (init?: any) => Link, form: Link.getForm })

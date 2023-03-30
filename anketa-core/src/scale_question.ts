@@ -1,5 +1,7 @@
-import { NumericQuestion, NumericValidator, QuestionType } from '.'
-import type { TextMessage } from './i18n'
+import { type TextMessage } from './i18n/text_message'
+import { NumericQuestion } from './numeric_question'
+import { QuestionType } from './types'
+import { NumericValidator } from './validation/numeric_validator'
 
 export class ScaleQuestion extends NumericQuestion {
   step: number = 1

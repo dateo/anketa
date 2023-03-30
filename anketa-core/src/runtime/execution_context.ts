@@ -1,6 +1,6 @@
 import { MessageCollection, I18nContext, Catalog, itemFromAny, type Options, type OptionMap, type Hierarchical, Evaluator, Question, type EvaluatorValue } from '..'
 import { type VMScript, VM as VM2 } from 'vm2'
-import { eval as run } from 'expression-eval'
+import { evaluate } from './parser'
 import type jsep from 'jsep'
 
 export class ExecutionContext {
@@ -142,7 +142,7 @@ export class ExecutionContext {
               }
               result = (this.vm as VM2).run(evaluator.script as VMScript)
             } else {
-              result = run(evaluator.script as jsep.Expression, deepened)
+              result = evaluate(evaluator.script as jsep.Expression, deepened)
             }
           } catch (e) {
             console.warn('eval', e)

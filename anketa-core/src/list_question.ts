@@ -1,5 +1,6 @@
-import { Question, QuestionType } from '.'
-import type { TextMessage } from './i18n'
+import { type TextMessage } from './i18n/text_message'
+import { Question } from './question'
+import { QuestionType } from './types'
 
 export class ListQuestion extends Question<string> {
   constructor (id: string, title: TextMessage) {

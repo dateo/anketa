@@ -14,4 +14,4 @@ export class Generic extends ComplexValue {
   }
 }
 
-ComplexFactory.registerClass({ Constructor: Generic as new (init?: any) => Generic, form: Generic.getForm() })
+ComplexFactory.registerClass({ Constructor: Generic as new (init?: any) => Generic, form: Generic.getForm })

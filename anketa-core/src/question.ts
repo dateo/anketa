@@ -1,6 +1,13 @@
-import { type Evaluator, readTextMessage, saveTextMessage, type TextMessage, Item, ItemType, Fact, QuestionType, type Validator, type ExecutionContext, type I18nContext } from './'
-import { type EvaluatorValue, PropertyEvaluator, FactEvaluator } from './base/evaluator'
-import { TextValidator, ValidationContext, validatorFromAny } from './validation'
+import { Fact } from './base/fact'
+import { type EvaluatorValue, PropertyEvaluator, FactEvaluator, type Evaluator } from './base/evaluator'
+import { readTextMessage, saveTextMessage, type TextMessage } from './i18n/text_message'
+import { Item } from './item'
+import { ItemType, QuestionType } from './types'
+import { type Validator, validatorFromAny } from './validation'
+import { TextValidator } from './validation/text_validator'
+import { ValidationContext } from './validation/context'
+import { type ExecutionContext } from './runtime/execution_context'
+import { type I18nContext } from './i18n/context'
 
 export abstract class Question<T extends EvaluatorValue> extends Item {
   static readonly DEFAULT_VALIDATOR = new TextValidator()
