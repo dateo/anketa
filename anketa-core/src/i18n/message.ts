@@ -101,7 +101,7 @@ export class Message implements Identifiable, Serializable {
     this.translations.set(language.toLowerCase(), message)
   }
 
-  public getTranslation (language?: string): string {
+  public getTranslation (language?: string, strict?: boolean): string {
     let val: string | undefined
     if (typeof (language) === 'string') {
       language = language.toLowerCase()
@@ -111,6 +111,11 @@ export class Message implements Identifiable, Serializable {
         return val
       }
     }
+
+    if (strict === true) {
+      throw new Error('could not get translation')
+    }
+
     // rerturn default if given
     if (language !== DEFAULT_LANGUAGE && (this.translations.has(DEFAULT_LANGUAGE))) {
       val = this.translations.get(DEFAULT_LANGUAGE)

@@ -24,6 +24,7 @@ export const MatrixCard = ({ matrix, stripes }: MatrixCardProps): JSX.Element =>
     question.setFactValue(parseInt(val))
     ctx.reevaluate()
     evalCtx.nextEvaluationId()
+    ctx.saveToBrowser()
   }
 
   function getTable (): JSX.Element {

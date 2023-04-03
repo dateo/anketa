@@ -16,7 +16,6 @@ export const GroupCard = ({ group }: GroupCardProps): JSX.Element => {
   if (group.description) {
     return (
       <EuiDescribedFormGroup
-          /* ratio='quarter' */
           title={(<EuiTitle>
           <h4 title={ctx.i18nContext.render(group.help)}>{ctx.i18nContext.render(group.title)}</h4>
           </EuiTitle>)}

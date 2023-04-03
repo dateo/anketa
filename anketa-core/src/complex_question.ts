@@ -1,4 +1,4 @@
-import { Catalog } from './catalog'
+import { type Catalog } from './catalog'
 import { ComplexFactory } from './base/complex/complex_factory'
 import { type ComplexValue } from './base/complex/complex_value'
 import { type TextMessage } from './i18n/text_message'

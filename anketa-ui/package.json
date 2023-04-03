@@ -41,7 +41,7 @@
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "fix-format": "eslint --ignore-pattern *.test.ts --ext js,ts,tsx src --fix",
-    "postinstall": "link-module-alias"
+    "postinstall": "npx link-module-alias"
   },
   "browser": {
     "fs": false,

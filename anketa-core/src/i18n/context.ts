@@ -14,6 +14,7 @@ import 'moment/locale/nl'
 import 'moment/locale/en-gb'
 import 'moment/locale/de-ch'
 import 'moment/locale/de-at'
+import { matchesLanguage } from './text_message'
 
 export class I18nContext implements Map<string, Value> {
   _locale!: Intl.Locale
@@ -73,6 +74,17 @@ export class I18nContext implements Map<string, Value> {
       val = '\\' + val
     }
     return new RegExp(val, 'g')
+  }
+
+  // checks if the argument matches the current language
+  matchesLanguage (t: TextMessage | FactValue | undefined): boolean {
+    if (t === undefined) {
+      return false
+    }
+    if ((t instanceof Translation) || (t instanceof Message)) {
+      return matchesLanguage(t, this.locale.language ?? 'unknown', true)
+    }
+    return false
   }
 
   render (t: TextMessage | FactValue | undefined): string {

@@ -18,10 +18,10 @@ export class Fact<T extends EvaluatorValue> implements Serializable {
     }
   }
 
-  public setValue (val?: T | string, i18nContext?: I18nContext): void {
+  public setValue (val?: T | string, i18nContext?: I18nContext, timestamp?: number): void {
     if (this.raw !== val) {
       this.raw = val
-      this.timestamp = Date.now()
+      this.timestamp = timestamp ?? Date.now()
     }
   }
 

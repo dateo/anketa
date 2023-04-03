@@ -1,7 +1,6 @@
 import React, { type ReactNode, createContext, useState, useEffect } from 'react'
 import { EuiContext } from '@elastic/eui'
-import { ExecutionContext, I18nContext, Catalog, ItemType, type Hierarchical, Question, type Section, type Row, type Matrix, type Group } from 'anketa-core'
-import { Item } from 'anketa-core'
+import { Item, ExecutionContext, I18nContext, Catalog, ItemType, type Hierarchical, Question, type Section, type Row, type Matrix, type Group } from 'anketa-core'
 import { GroupCard } from '../group_card'
 import { RowCard } from '../row_card'
 import { QuestionCard } from '../question_card'
@@ -25,12 +24,26 @@ export class AnketaEuiContext extends ExecutionContext {
   i18n: any
 
   constructor (catalog: Catalog, locale: string) {
-    super(catalog, new I18nContext(locale))
+    super(catalog.loadFacts(localStorage.getItem('anketa-' + catalog.id + '-facts')), new I18nContext(locale))
     this.locale = locale
+    this.reevaluate()
   }
 
   public reevaluate (): void {
     super.evaluate()
+  }
+
+  public saveToBrowser (): void {
+    const f = this.catalog.saveFacts(this.catalog)
+    localStorage.setItem('anketa-' + this.catalog.id + '-facts', JSON.stringify(f))
+  }
+
+  public loadFromBrowser (): void {
+    const storedJSON = localStorage.getItem('anketa-' + this.catalog.id + '-facts')
+    if (storedJSON) {
+      const stored = JSON.parse(storedJSON)
+      this.catalog.loadFacts(stored)
+    }
   }
 
   public get locale (): string {
@@ -93,7 +106,6 @@ export const AnketaContextProvider = ({ catalog, locale, children }: AnketaConte
       nextEvaluationId
     }))
   }
-
   const setFocus = (itemPath: string): any => {
     setFocusItem((prevPath: any): any => {
       console.log('Focus', itemPath)
@@ -120,6 +132,10 @@ export const AnketaContextProvider = ({ catalog, locale, children }: AnketaConte
       }
     }
   }, [ctx, catalog, locale, focusItem])
+
+  useEffect(() => {
+    ctx?.loadFromBrowser()
+  }, [ctx, catalog])
 
   if (!ctx) {
     return (<div/>)

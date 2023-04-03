@@ -1,4 +1,4 @@
-import { MessageCollection, I18nContext, Catalog, itemFromAny, type Options, type OptionMap, type Hierarchical, Evaluator, Question, type EvaluatorValue } from '..'
+import { MessageCollection, I18nContext, Catalog, type Options, type OptionMap, type Hierarchical, Evaluator, Question, type EvaluatorValue } from '..'
 import { type VMScript, VM as VM2 } from 'vm2'
 import { evaluate } from './parser'
 import type jsep from 'jsep'

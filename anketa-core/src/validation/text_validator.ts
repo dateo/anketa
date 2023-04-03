@@ -57,7 +57,7 @@ export class TextValidator extends Validator {
     }
 
     if ((this.pattern != null) && !this.pattern.test(val)) {
-      result.diagnostics.push(new ValidationError(TextValidator.text_errors_pattern, this.pattern.source , this))
+      result.diagnostics.push(new ValidationError(TextValidator.text_errors_pattern, this.pattern.source, this))
     }
 
     if (!this.multiLine && hasLineBreaks.test(val)) {

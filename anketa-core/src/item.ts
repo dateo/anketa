@@ -1,7 +1,9 @@
 import { ItemType } from './types'
 import { PATH_SEPARATOR } from './base/hierarchy_item_collection'
-import { HierarchyObject, type Serializable } from './base'
-import { type TextMessage, validText, GlobalMessages, saveTextMessage, readTextMessage } from './i18n'
+import { HierarchyObject } from './base/hierachical'
+import { type Serializable } from './base/serializable'
+import { validText, type TextMessage, readTextMessage, saveTextMessage } from './i18n/text_message'
+import { GlobalMessages } from './i18n/message_collections'
 
 export abstract class Item extends HierarchyObject<Item> implements Serializable {
   _type: ItemType

@@ -41,7 +41,10 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
     setErrors(errorList)
     setInvalid(evaluationResult.hasProblems)
     evalCtx.nextEvaluationId()
-    console.log('setValue', question.path, val, question.fact)
+    console.debug('setValue', question.path, val, question.fact)
+    if (!evaluationResult.diagnostics.hasError && revaluate) {
+      ctx.saveToBrowser()
+    }
   }
 
   function getOpenQuestionEditor (question: OpenQuestion): JSX.Element {
@@ -321,11 +324,10 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
   return (
     <EuiFlexItem key={question.path}
       grow={false}
-      style={{ display: displayMode, minWidth: '200px', width: '100%', paddingBottom: '1em' }}>
+      style={{ display: displayMode, minWidth: '200px' }}>
       <EuiFormRow
         label={label}
         hasEmptyLabelSpace={false}
-        display='rowCompressed'
         helpText={ctx.i18nContext.render(question.description)}
         isInvalid={invalid}
         fullWidth={true}

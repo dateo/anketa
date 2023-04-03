@@ -17,6 +17,21 @@ export function validText (text: TextMessage): boolean {
   return false
 }
 
+export function matchesLanguage (msg: TextMessage, language: string, strict?: boolean): boolean {
+  if (msg instanceof Message) {
+    try {
+      msg.getTranslation(language, true)
+      return true
+    } catch {
+      return false
+    }
+  }
+  if (msg instanceof Translation) {
+    return msg.language.toLowerCase() === language.toLowerCase()
+  }
+  return false
+}
+
 export function saveTextMessage (msg: TextMessage): any {
   if (typeof msg === 'string') {
     return msg

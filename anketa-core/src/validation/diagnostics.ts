@@ -1,4 +1,4 @@
-import { type DiagnosticInfo, Severity } from './'
+import { type DiagnosticInfo, Severity } from './diagnostic'
 
 export class Diagnostics extends Array<DiagnosticInfo> {
   // HasError returns true is Diagnostics contains an instance of

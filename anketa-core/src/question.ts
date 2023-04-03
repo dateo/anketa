@@ -1,13 +1,14 @@
+import { ItemType, QuestionType } from './types'
+import { readTextMessage, saveTextMessage, type TextMessage } from './i18n/text_message'
+import { type I18nContext } from './i18n/context'
 import { Fact } from './base/fact'
 import { type EvaluatorValue, PropertyEvaluator, FactEvaluator, type Evaluator } from './base/evaluator'
-import { readTextMessage, saveTextMessage, type TextMessage } from './i18n/text_message'
-import { Item } from './item'
-import { ItemType, QuestionType } from './types'
-import { type Validator, validatorFromAny } from './validation'
+import { type Validator } from './validation/validator'
 import { TextValidator } from './validation/text_validator'
 import { ValidationContext } from './validation/context'
+import { validatorFromAny } from './validation/validator_factory'
 import { type ExecutionContext } from './runtime/execution_context'
-import { type I18nContext } from './i18n/context'
+import { Item } from './item'
 
 export abstract class Question<T extends EvaluatorValue> extends Item {
   static readonly DEFAULT_VALIDATOR = new TextValidator()
@@ -199,13 +200,13 @@ export abstract class Question<T extends EvaluatorValue> extends Item {
     this._fact = fact
   }
 
-  public setFactValue (val?: T | string, i18nContext?: I18nContext): void {
+  public setFactValue (val?: T | string, i18nContext?: I18nContext, timestamp?: number): void {
     if (this._fact) {
-      this._fact.setValue(val, i18nContext)
+      this._fact.setValue(val, i18nContext, timestamp)
     } else {
       this._fact = new Fact<T>()
       if (val) {
-        this._fact.setValue(val, i18nContext)
+        this._fact.setValue(val, i18nContext, timestamp)
       }
     }
   }

@@ -35,7 +35,7 @@ export const ComplexQuestionEditor = ({ question, setValue, invalid }: ComplexQu
     setValue(complexVal)
     setIsModalVisible(false)
   }
-  console.log('ComplexQuestionEditor')
+
   const getModalEditor = (): JSX.Element => {
     return (
       <AnketaContextProvider locale={ctx.i18nContext.language} catalog={ subCatalog }>

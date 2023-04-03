@@ -78,7 +78,7 @@ export class HierarchyObjectCollection<T extends Hierarchical > implements Map<s
     return target
   }
 
-  forAny (callbackfn: (value: Hierarchical, key: string, map: Map<string, Hierarchical>) => void, thisArg?: any) {
+  forAny (callbackfn: (value: Hierarchical, key: string, map: Map<string, Hierarchical>) => void, thisArg?: any): void {
     const map = this.getFlatMap()
     map.forEach(callbackfn, thisArg)
   }

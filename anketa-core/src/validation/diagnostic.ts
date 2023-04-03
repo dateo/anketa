@@ -1,4 +1,4 @@
-import { type TextMessage } from '../i18n'
+import { type TextMessage } from '../i18n/text_message'
 
 export enum Severity {
   Info = 0,

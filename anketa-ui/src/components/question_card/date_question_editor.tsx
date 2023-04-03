@@ -33,7 +33,7 @@ export const DateQuestionEditor = ({ question, setValue, invalid }: DateQuestion
       minDate={min}
       maxDate={max}
       value={val}
-      onChange={(date: Moment, event?: SyntheticEvent<any, Event>) => { setCurDate(date.toDate()); setValue(date.toDate()) }}
+      onChange={(date: Moment, event?: SyntheticEvent<any, Event>) => { setCurDate(date.format(ctx.i18nContext.dateFormat.longDateFormat('L'))); setValue(date.toDate()) }}
       onBlur={() => { setValue(curDate, true) }}
     />
   )
