@@ -14,7 +14,8 @@ import { AnketaContextProvider, CatalogCard } from './components'
 import { APP_NAME } from './common/constant'
 // import { Bsi2023Catalog } from './bsi2023'
 import { CatalogTree } from './components/catalog_tree'
-import { Catalog } from 'anketa-core'
+// import { Catalog } from 'anketa-core'
+import { Bsi2023Catalog } from './bsi2023'
 // import { EuiResizablePanel } from '@elastic/eui/src/components/resizable_container/resizable_panel'
 
 function App (): JSX.Element {
@@ -22,7 +23,7 @@ function App (): JSX.Element {
   const [language, setLanguage] = useState('de-de')
   return (
     <EuiPage>
-    <AnketaContextProvider locale={language} catalog={ Catalog.default.clone()}>
+    <AnketaContextProvider locale={language} catalog={ Bsi2023Catalog.instance.clone()}>
       <EuiPageSideBar paddingSize="l" sticky style={{ minWidth: '30em', width: '35em' }}>
         <CatalogTree>
         </CatalogTree>
