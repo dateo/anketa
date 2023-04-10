@@ -35,10 +35,27 @@
                 <li><a href="#installation-guide">Installation Guide</a></li>
             </ul>
         </li>
+        <li><a href="#architecture">Architecture</a>
+            <ul>
+                <li><a href="#fact">Fact</a>
+                    <ul>
+                        <li><a href="#fact-type">Fact Type</a></li>
+                        <li><a href="#fact-group">Fact Group</a></li>
+                    </ul>
+                </li>
+                <li><a href="#option">Option</a></li>
+                <li><a href="#translations">Translations</a></li>
+                <li><a href="#validater">Validater</a></li>
+            </ul>
+        </li>
   </ol>
 </details>
 
 ## Introduction
+
+anketa is to become a questionnaire in the form of a workflow.
+The most important topic is the [`facts`](#fact), these start as a question and become information.
+Each individual `fact` should technically stand alone. With the help of Microsoft Adaptive Cards, questions can also be easily shared and edited via Teams and Outlook.
 
 ## Prerequirments
 
@@ -184,3 +201,76 @@ cd ../anketa-ui && nvm install && nvm use && npm run postinstall && npm install
 ```
 
 Now we are able to launch Anketa with the command `npm start`.
+
+## Architecture
+
+### Fact
+
+> [Parent]
+
+Each `Fact` <strong>must</strong> have the following values:
+
+- ID
+- Title
+- Description
+- Default Value
+- Value
+- Type
+
+Each Fact <strong>can</strong> have the following values:
+
+- Helptext
+
+#### Fact Type
+
+there are different types of `facts` these are:
+
+- boolean
+- date
+- number
+  - int
+  - float
+- range
+  > consists of two values the smallest and the largest
+- list
+  - single choice
+  - multiple choice
+- ranking
+- text
+
+#### Fact Group
+
+Each `Fact` Group <strong>must</strong> have the following values:
+
+- ID
+- Title
+- Description
+- Questions
+  > ID list
+- sub-groups
+  > id list
+- Parent
+
+Each Fact Group <strong>can</strong> have the following values:
+
+- Helptext
+
+## Option
+
+Each Option <strong>must</strong> have the following values:
+
+- Key
+- Title
+- Description
+
+Each Option <strong>can</strong> have the following values:
+
+- Helptext
+
+## Translations
+
+There should be the possibility to switch between different languages. There is also a default language if the desired language does not exist.
+
+## validater
+
+`O`bject `t`o `b`e `d`efine (Otbd)
