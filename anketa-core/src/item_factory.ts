@@ -103,5 +103,5 @@ export function itemFromAny (src: any): Item {
       return questionFromAny(src)
     }
   }
-  throw new Error(`unsupported item type '${ItemType[src.type]}'`)
+  throw new Error(`unsupported item type '${src.type}'('${ItemType[src.type]}')`)
 }

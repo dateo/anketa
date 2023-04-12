@@ -121,14 +121,16 @@ export const AnketaContextProvider = ({ catalog, locale, children }: AnketaConte
   const [focusItem, setFocusItem] = useState({ focusItem: ctx ? ctx.catalog.path : 'bsi2023/index', setFocus })
 
   useEffect(() => {
+    console.log(catalog?.id, ctx?.catalog?.id)
     if (!ctx) {
       setCtx(new AnketaEuiContext(catalog, locale))
     } else {
-      // console.trace('NEW CONTEXT', focusItem)
       if (locale.toLowerCase() !== ctx.i18nContext.locale.baseName.toLowerCase()) {
         const newCtx = new AnketaEuiContext(catalog, locale)
         newCtx.catalog = ctx.catalog
         setCtx(newCtx)
+      } else if (catalog.id !== ctx.catalog.id) {
+        setCtx(new AnketaEuiContext(catalog, locale))
       }
     }
   }, [ctx, catalog, locale, focusItem])

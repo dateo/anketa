@@ -7,23 +7,61 @@ import {
   EuiPageHeader,
   EuiPageHeaderSection,
   EuiTitle,
+  EuiButtonGroup,
   EuiFlexGroup, EuiFlexItem, EuiButton, EuiI18n, EuiPageSideBar
 } from '@elastic/eui'
 
 import { AnketaContextProvider, CatalogCard } from './components'
 import { APP_NAME } from './common/constant'
-// import { Bsi2023Catalog } from './bsi2023'
 import { CatalogTree } from './components/catalog_tree'
-// import { Catalog } from 'anketa-core'
+import { IsmsCatalog } from './isms'
 import { Bsi2023Catalog } from './bsi2023'
+import { Catalog } from 'anketa-core'
 // import { EuiResizablePanel } from '@elastic/eui/src/components/resizable_container/resizable_panel'
 
 function App (): JSX.Element {
   /* Bsi2023Catalog.instance */
   const [language, setLanguage] = useState('de-de')
+  const [catalog, setCatalog] = useState(Catalog.default.clone())
+  const [toggleIdToSelectedMap, setToggleIdToSelectedMap] = useState({ default: true } as any)
+
+  const catalogButtons = [
+    {
+      id: 'default',
+      label: 'Default'
+    },
+    {
+      id: 'bsi2023',
+      label: 'BSI 2023'
+    },
+    {
+      id: 'isms',
+      label: 'Isms'
+    }
+  ]
+
+  const onSelectCatalog = (catalogId: string): void => {
+    console.log('Catalog ID', catalogId)
+    const newToggleIdToSelectedMap = {
+      [catalogId]: true
+    }
+    setToggleIdToSelectedMap(newToggleIdToSelectedMap)
+    switch (catalogId) {
+      case 'default':
+        setCatalog(Catalog.default.clone())
+        break
+      case 'bsi2023':
+        setCatalog(Bsi2023Catalog.instance.clone())
+        break
+      case 'isms':
+        setCatalog(IsmsCatalog.instance.clone())
+        break
+    }
+  }
+
   return (
     <EuiPage>
-    <AnketaContextProvider locale={language} catalog={ Bsi2023Catalog.instance.clone()}>
+    <AnketaContextProvider locale={language} catalog={ catalog }>
       <EuiPageSideBar paddingSize="l" sticky style={{ minWidth: '30em', width: '35em' }}>
         <CatalogTree>
         </CatalogTree>
@@ -37,13 +75,23 @@ function App (): JSX.Element {
           </EuiPageHeaderSection>
           <EuiPageHeaderSection>
            <EuiFlexGroup gutterSize="s" alignItems="center">
+            <EuiFlexItem>
+              <EuiButtonGroup
+                options={ catalogButtons }
+                onChange={ (id: string) => { onSelectCatalog(id) } }
+                legend="Catalog"
+                color="primary"
+                idToSelectedMap={toggleIdToSelectedMap}
+                type="multi">
+              </EuiButtonGroup>
+            </EuiFlexItem>
             <EuiFlexItem grow={false}>
-                <EuiButton fill={language === 'en-us'} onClick={() => { setLanguage('en-us') }}>
+                <EuiButton fill={language === 'en-us'} onClick={ () => { setLanguage('en-us') }}>
                 <EuiI18n token="euiContext.english" default="English" />
               </EuiButton>
             </EuiFlexItem>
             <EuiFlexItem grow={false}>
-              <EuiButton fill={language === 'de-de'} onClick={() => { setLanguage('de-de') }}>
+              <EuiButton fill={language === 'de-de'} onClick={ () => { setLanguage('de-de') }}>
                 <EuiI18n token="euiContext.german" default="Deutsch" />
                 </EuiButton>
               </EuiFlexItem>
