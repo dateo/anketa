@@ -57,6 +57,73 @@ anketa is to become a questionnaire in the form of a workflow.
 The most important topic is the [`facts`](#fact), these start as a question and become information.
 Each individual `fact` should technically stand alone. With the help of Microsoft Adaptive Cards, questions can also be easily shared and edited via Teams and Outlook.
 
+## Overview
+
+```plantuml
+@startmindmap
++ MVP
+++ Hierarchy
++++ By Standard
+++++ ISO
+++++ BSI
+++++ TiSAX
+++ Track
++++ Maturity
++++ protection requirement
++++ Responsibilities
+++++ Prozess
+++++ Data
+++++ Assets
++++ Roles
+++++ Associater Roles with Responsibilities
+++++ Dereive Rights
+
++ Asset
+++ Kind
++++ Hardware
++++ VMs
++++ OS
++++ Protocolls
++++ Applications
+++++ Databases
++++ Mobile Devices
++++ Access Methods
++++ Processes
+++ Properties
++++ ID
++++ protection requirement
++++ Associations and Relations
++++ Location
++++ Device Specific
+
++ Document Management
+++ Documents itself are manged outside of anketa
+++ anketa tracks links
++++ Keep track of versions
++++ Keep track of validity
+++++ Trigger if document needs re-evaluation
+
++ Risk management
+++ Risk Properties
++++ ID
++++ Description
++++ Responsible
++++ Affected Roles
++++ Probability (0-5)
++++ Impact (0-5)
++++ Risk Class
++++ Mitigation Method
+++++ take measures
++++++ Tickets
++++++ Teams
+++++ avoid
+++++ accept risk
+++++ transfer risk
+
+
+@endmindmap
+```
+
 ## Prerequirments
 
 [![Python](https://img.shields.io/badge/Python-FFD43B?style=for-the-badge&logo=python&logoColor=blue)](https://www.python.org/)
