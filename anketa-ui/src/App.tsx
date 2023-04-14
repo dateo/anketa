@@ -7,16 +7,15 @@ import {
   EuiPageHeader,
   EuiPageHeaderSection,
   EuiTitle,
-  EuiRadioGroup,
+  EuiButtonGroup,
   EuiFlexGroup, EuiFlexItem, EuiButton, EuiI18n, EuiPageSideBar
 } from '@elastic/eui'
 
 import { AnketaContextProvider, CatalogCard } from './components'
 import { APP_NAME } from './common/constant'
 import { CatalogTree } from './components/catalog_tree'
-// import { Catalog } from 'anketa-core'
-import { Bsi2023Catalog } from './bsi2023'
 import { IsmsCatalog } from './isms'
+import { Bsi2023Catalog } from './bsi2023'
 import { Catalog } from 'anketa-core'
 // import { EuiResizablePanel } from '@elastic/eui/src/components/resizable_container/resizable_panel'
 
@@ -24,7 +23,9 @@ function App (): JSX.Element {
   /* Bsi2023Catalog.instance */
   const [language, setLanguage] = useState('de-de')
   const [catalog, setCatalog] = useState(Catalog.default.clone())
-  const catalogs = [
+  const [toggleIdToSelectedMap, setToggleIdToSelectedMap] = useState({ default: true } as any)
+
+  const catalogButtons = [
     {
       id: 'default',
       label: 'Default'
@@ -39,8 +40,13 @@ function App (): JSX.Element {
     }
   ]
 
-  const updateCatalog = (id: string): void => {
-    switch (id) {
+  const onSelectCatalog = (catalogId: string): void => {
+    console.log('Catalog ID', catalogId)
+    const newToggleIdToSelectedMap = {
+      [catalogId]: true
+    }
+    setToggleIdToSelectedMap(newToggleIdToSelectedMap)
+    switch (catalogId) {
       case 'default':
         setCatalog(Catalog.default.clone())
         break
@@ -55,7 +61,7 @@ function App (): JSX.Element {
 
   return (
     <EuiPage>
-    <AnketaContextProvider locale={ language } catalog={ catalog }>
+    <AnketaContextProvider locale={language} catalog={ catalog }>
       <EuiPageSideBar paddingSize="l" sticky style={{ minWidth: '30em', width: '35em' }}>
         <CatalogTree>
         </CatalogTree>
@@ -69,18 +75,23 @@ function App (): JSX.Element {
           </EuiPageHeaderSection>
           <EuiPageHeaderSection>
            <EuiFlexGroup gutterSize="s" alignItems="center">
-           <EuiRadioGroup
-            options={catalogs}
-            idSelected={catalog.id}
-            onChange={(id: string): void => { updateCatalog(id) }}
-            name="catalog"></EuiRadioGroup>
+            <EuiFlexItem>
+              <EuiButtonGroup
+                options={ catalogButtons }
+                onChange={ (id: string) => { onSelectCatalog(id) } }
+                legend="Catalog"
+                color="primary"
+                idToSelectedMap={toggleIdToSelectedMap}
+                type="multi">
+              </EuiButtonGroup>
+            </EuiFlexItem>
             <EuiFlexItem grow={false}>
-                <EuiButton fill={language === 'en-us'} onClick={() => { setLanguage('en-us') }}>
+                <EuiButton fill={language === 'en-us'} onClick={ () => { setLanguage('en-us') }}>
                 <EuiI18n token="euiContext.english" default="English" />
               </EuiButton>
             </EuiFlexItem>
             <EuiFlexItem grow={false}>
-              <EuiButton fill={language === 'de-de'} onClick={() => { setLanguage('de-de') }}>
+              <EuiButton fill={language === 'de-de'} onClick={ () => { setLanguage('de-de') }}>
                 <EuiI18n token="euiContext.german" default="Deutsch" />
                 </EuiButton>
             </EuiFlexItem>
