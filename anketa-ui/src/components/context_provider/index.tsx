@@ -27,6 +27,7 @@ export class AnketaEuiContext extends ExecutionContext {
     super(catalog.loadFacts(localStorage.getItem('anketa-' + catalog.id + '-facts')), new I18nContext(locale))
     this.locale = locale
     this.reevaluate()
+    console.log('UPDATE CATALOG', catalog.id)
   }
 
   public reevaluate (): void {
@@ -124,14 +125,18 @@ export const AnketaContextProvider = ({ catalog, locale, children }: AnketaConte
     if (!ctx) {
       setCtx(new AnketaEuiContext(catalog, locale))
     } else {
-      // console.trace('NEW CONTEXT', focusItem)
       if (locale.toLowerCase() !== ctx.i18nContext.locale.baseName.toLowerCase()) {
         const newCtx = new AnketaEuiContext(catalog, locale)
         newCtx.catalog = ctx.catalog
         setCtx(newCtx)
+      } else {
+        if (catalog.id !== ctx.catalog.id) {
+          console.log(catalog.id, ctx.catalog.id)
+          setCtx(new AnketaEuiContext(catalog, locale))
+        }
       }
     }
-  }, [ctx, catalog, locale, focusItem])
+  }, [ctx, catalog, locale])
 
   useEffect(() => {
     ctx?.loadFromBrowser()

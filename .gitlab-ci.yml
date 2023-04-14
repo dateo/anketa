@@ -1,0 +1,29 @@
+include:
+  - project: 'exanio/gitlab/ci-templates'
+    ref: main
+    file: '/.gitlab-ci-sonar.yml'
+  - project: 'exanio/gitlab/ci-templates'
+    ref: main
+    file: '/.gitlab-ci-node-functions.yml'
+  - project: 'exanio/gitlab/ci-templates'
+    ref: main
+    file: '/.gitlab-ci-docker-publish.yml'
+
+default:
+  tags:
+    - dateo
+    - dev
+
+stages:
+  - validate
+  - build
+  - docker-release
+
+build-node:
+  # Version number in package.json has to match repository tag $CI_COMMIT_TAG
+  stage: build
+  script: 
+    - cd ankta-core
+    - !reference [.node-build, script]
+    - cd ../anketa-ui
+    - !reference [.node-build, script]

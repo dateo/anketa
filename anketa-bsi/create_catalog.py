@@ -419,7 +419,7 @@ def str_presenter(dumper, data):
 yaml.add_representer(str, str_presenter)
 yaml.default_flow_style = False
 
-with open('bsi2023.yml', 'w') as f:
+with open('../bsi2023.yml', 'w') as f:
     f.write(yaml.dump(catalog, sort_keys=False,
             allow_unicode=True, width=100000, line_break='\n'))
 

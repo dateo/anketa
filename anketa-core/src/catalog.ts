@@ -19,7 +19,6 @@ import { itemFromAny } from './item_factory'
 import { type Fact } from './base/fact'
 import { type Hierarchical } from './base/hierachical'
 import { Question } from './question'
-import { isMapIterator } from 'util/types'
 
 export class Catalog extends Item {
   private static _default: Catalog
@@ -148,7 +147,7 @@ export class Catalog extends Item {
     }
     const ser = item.save()
     const result = itemFromAny(ser)
-    if ((result instanceof Question) && (includeValue !== true) && (result.fact?.timestamp> 0)) {
+    if ((result instanceof Question) && (includeValue !== true) && (result.fact?.timestamp > 0)) {
       result.setFactValue(undefined, undefined, 0)
     }
     return result
