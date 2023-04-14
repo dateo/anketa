@@ -7,7 +7,7 @@ include:
     file: '/.gitlab-ci-node-functions.yml'
   - project: 'exanio/gitlab/ci-templates'
     ref: main
-    file: '/.gitlab-ci-docker-publish.yml'
+    file: '/.gitlab-ci-docker-release.yml'
 
 default:
   tags:
