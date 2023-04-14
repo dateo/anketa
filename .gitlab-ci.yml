@@ -1,3 +1,4 @@
+image: docker.dateo.io/shared/magarac:latest
 include:
   - project: 'exanio/gitlab/ci-templates'
     ref: main
