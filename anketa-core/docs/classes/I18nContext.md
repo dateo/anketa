@@ -47,6 +47,7 @@
 - [get](I18nContext.md#get)
 - [has](I18nContext.md#has)
 - [keys](I18nContext.md#keys)
+- [matchesLanguage](I18nContext.md#matcheslanguage)
 - [normalizeNumberString](I18nContext.md#normalizenumberstring)
 - [parseDate](I18nContext.md#parsedate)
 - [parseFloat](I18nContext.md#parsefloat)
@@ -74,7 +75,7 @@
 
 #### Defined in
 
-src/i18n/context.ts:33
+src/i18n/context.ts:34
 
 ## Properties
 
@@ -84,11 +85,11 @@ src/i18n/context.ts:33
 
 #### Implementation of
 
-Map.\_\_@toStringTag@482
+Map.\_\_@toStringTag@490
 
 #### Defined in
 
-src/i18n/context.ts:148
+src/i18n/context.ts:160
 
 ___
 
@@ -98,7 +99,7 @@ ___
 
 #### Defined in
 
-src/i18n/context.ts:19
+src/i18n/context.ts:20
 
 ___
 
@@ -108,7 +109,7 @@ ___
 
 #### Defined in
 
-src/i18n/context.ts:26
+src/i18n/context.ts:27
 
 ___
 
@@ -118,7 +119,7 @@ ___
 
 #### Defined in
 
-src/i18n/context.ts:25
+src/i18n/context.ts:26
 
 ___
 
@@ -128,7 +129,7 @@ ___
 
 #### Defined in
 
-src/i18n/context.ts:20
+src/i18n/context.ts:21
 
 ___
 
@@ -138,7 +139,7 @@ ___
 
 #### Defined in
 
-src/i18n/context.ts:23
+src/i18n/context.ts:24
 
 ___
 
@@ -148,7 +149,7 @@ ___
 
 #### Defined in
 
-src/i18n/context.ts:24
+src/i18n/context.ts:25
 
 ___
 
@@ -158,7 +159,7 @@ ___
 
 #### Defined in
 
-src/i18n/context.ts:21
+src/i18n/context.ts:22
 
 ___
 
@@ -168,7 +169,7 @@ ___
 
 #### Defined in
 
-src/i18n/context.ts:22
+src/i18n/context.ts:23
 
 ___
 
@@ -182,7 +183,7 @@ Map.size
 
 #### Defined in
 
-src/i18n/context.ts:29
+src/i18n/context.ts:30
 
 ___
 
@@ -192,7 +193,7 @@ ___
 
 #### Defined in
 
-src/i18n/context.ts:28
+src/i18n/context.ts:29
 
 ___
 
@@ -202,7 +203,7 @@ ___
 
 #### Defined in
 
-src/i18n/context.ts:31
+src/i18n/context.ts:32
 
 ___
 
@@ -212,7 +213,7 @@ ___
 
 #### Defined in
 
-src/i18n/context.ts:30
+src/i18n/context.ts:31
 
 ## Accessors
 
@@ -226,7 +227,7 @@ src/i18n/context.ts:30
 
 #### Defined in
 
-src/i18n/context.ts:254
+src/i18n/context.ts:266
 
 ___
 
@@ -240,7 +241,7 @@ ___
 
 #### Defined in
 
-src/i18n/context.ts:67
+src/i18n/context.ts:68
 
 • `set` **locale**(`locale`): `void`
 
@@ -256,7 +257,7 @@ src/i18n/context.ts:67
 
 #### Defined in
 
-src/i18n/context.ts:43
+src/i18n/context.ts:44
 
 ## Methods
 
@@ -274,7 +275,7 @@ Map.\_\_@iterator@47
 
 #### Defined in
 
-src/i18n/context.ts:316
+src/i18n/context.ts:328
 
 ___
 
@@ -292,7 +293,7 @@ Map.clear
 
 #### Defined in
 
-src/i18n/context.ts:150
+src/i18n/context.ts:162
 
 ___
 
@@ -316,7 +317,7 @@ Map.delete
 
 #### Defined in
 
-src/i18n/context.ts:155
+src/i18n/context.ts:167
 
 ___
 
@@ -334,7 +335,7 @@ Map.entries
 
 #### Defined in
 
-src/i18n/context.ts:304
+src/i18n/context.ts:316
 
 ___
 
@@ -359,7 +360,7 @@ Map.forEach
 
 #### Defined in
 
-src/i18n/context.ts:166
+src/i18n/context.ts:178
 
 ___
 
@@ -380,7 +381,7 @@ ___
 
 #### Defined in
 
-src/i18n/context.ts:293
+src/i18n/context.ts:305
 
 ___
 
@@ -400,7 +401,7 @@ ___
 
 #### Defined in
 
-src/i18n/context.ts:274
+src/i18n/context.ts:286
 
 ___
 
@@ -421,7 +422,7 @@ ___
 
 #### Defined in
 
-src/i18n/context.ts:260
+src/i18n/context.ts:272
 
 ___
 
@@ -441,7 +442,7 @@ ___
 
 #### Defined in
 
-src/i18n/context.ts:285
+src/i18n/context.ts:297
 
 ___
 
@@ -465,7 +466,7 @@ Map.get
 
 #### Defined in
 
-src/i18n/context.ts:174
+src/i18n/context.ts:186
 
 ___
 
@@ -489,7 +490,7 @@ Map.has
 
 #### Defined in
 
-src/i18n/context.ts:181
+src/i18n/context.ts:193
 
 ___
 
@@ -507,7 +508,27 @@ Map.keys
 
 #### Defined in
 
-src/i18n/context.ts:308
+src/i18n/context.ts:320
+
+___
+
+### matchesLanguage
+
+▸ **matchesLanguage**(`t`): `boolean`
+
+#### Parameters
+
+| Name | Type |
+| :------ | :------ |
+| `t` | `undefined` \| `string` \| `number` \| `boolean` \| [`Translation`](Translation.md) \| [`Translations`](../modules.md#translations) \| [`Message`](Message.md) \| `Date` \| [`ComplexValue`](ComplexValue.md) \| `EvaluatorBaseValue`[] \| [`Evaluator`](Evaluator.md)<[`EvaluatorValue`](../modules.md#evaluatorvalue)\> |
+
+#### Returns
+
+`boolean`
+
+#### Defined in
+
+src/i18n/context.ts:80
 
 ___
 
@@ -527,7 +548,7 @@ ___
 
 #### Defined in
 
-src/i18n/context.ts:193
+src/i18n/context.ts:205
 
 ___
 
@@ -547,7 +568,7 @@ ___
 
 #### Defined in
 
-src/i18n/context.ts:216
+src/i18n/context.ts:228
 
 ___
 
@@ -567,7 +588,7 @@ ___
 
 #### Defined in
 
-src/i18n/context.ts:211
+src/i18n/context.ts:223
 
 ___
 
@@ -587,7 +608,7 @@ ___
 
 #### Defined in
 
-src/i18n/context.ts:206
+src/i18n/context.ts:218
 
 ___
 
@@ -607,7 +628,7 @@ ___
 
 #### Defined in
 
-src/i18n/context.ts:220
+src/i18n/context.ts:232
 
 ___
 
@@ -627,7 +648,7 @@ ___
 
 #### Defined in
 
-src/i18n/context.ts:78
+src/i18n/context.ts:90
 
 ___
 
@@ -647,7 +668,7 @@ ___
 
 #### Defined in
 
-src/i18n/context.ts:71
+src/i18n/context.ts:72
 
 ___
 
@@ -672,7 +693,7 @@ Map.set
 
 #### Defined in
 
-src/i18n/context.ts:185
+src/i18n/context.ts:197
 
 ___
 
@@ -694,7 +715,7 @@ ___
 
 #### Defined in
 
-src/i18n/context.ts:244
+src/i18n/context.ts:256
 
 ___
 
@@ -715,7 +736,7 @@ ___
 
 #### Defined in
 
-src/i18n/context.ts:224
+src/i18n/context.ts:236
 
 ___
 
@@ -736,7 +757,7 @@ ___
 
 #### Defined in
 
-src/i18n/context.ts:234
+src/i18n/context.ts:246
 
 ___
 
@@ -754,4 +775,4 @@ Map.values
 
 #### Defined in
 
-src/i18n/context.ts:312
+src/i18n/context.ts:324

@@ -40,9 +40,11 @@
 - [containsChild](Catalog.md#containschild)
 - [inPath](Catalog.md#inpath)
 - [item](Catalog.md#item)
+- [loadFacts](Catalog.md#loadfacts)
 - [read](Catalog.md#read)
 - [removeChild](Catalog.md#removechild)
 - [save](Catalog.md#save)
+- [saveFacts](Catalog.md#savefacts)
 
 ## Constructors
 
@@ -63,7 +65,7 @@
 
 #### Defined in
 
-src/catalog.ts:23
+src/catalog.ts:26
 
 ## Properties
 
@@ -91,7 +93,7 @@ ___
 
 #### Defined in
 
-src/item.ts:7
+src/item.ts:9
 
 ___
 
@@ -105,7 +107,7 @@ ___
 
 #### Defined in
 
-src/item.ts:9
+src/item.ts:11
 
 ___
 
@@ -157,7 +159,7 @@ ___
 
 #### Defined in
 
-src/catalog.ts:21
+src/catalog.ts:24
 
 ## Accessors
 
@@ -231,7 +233,7 @@ Item.title
 
 #### Defined in
 
-src/item.ts:35
+src/item.ts:37
 
 • `set` **title**(`title`): `void`
 
@@ -251,7 +253,7 @@ Item.title
 
 #### Defined in
 
-src/item.ts:46
+src/item.ts:48
 
 ___
 
@@ -269,7 +271,7 @@ Item.type
 
 #### Defined in
 
-src/item.ts:90
+src/item.ts:92
 
 ___
 
@@ -283,7 +285,7 @@ ___
 
 #### Defined in
 
-src/catalog.ts:27
+src/catalog.ts:30
 
 ## Methods
 
@@ -321,19 +323,20 @@ ___
 
 #### Defined in
 
-src/catalog.ts:135
+src/catalog.ts:156
 
 ___
 
 ### cloneItem
 
-▸ **cloneItem**(`path`): [`Item`](Item.md)
+▸ **cloneItem**(`path`, `includeValue?`): [`Item`](Item.md)
 
 #### Parameters
 
 | Name | Type |
 | :------ | :------ |
 | `path` | `string` |
+| `includeValue?` | `boolean` |
 
 #### Returns
 
@@ -341,7 +344,7 @@ ___
 
 #### Defined in
 
-src/catalog.ts:126
+src/catalog.ts:143
 
 ___
 
@@ -419,7 +422,28 @@ ___
 
 #### Defined in
 
-src/item.ts:22
+src/item.ts:24
+
+___
+
+### loadFacts
+
+▸ **loadFacts**(`facts`, `flatten?`): [`Catalog`](Catalog.md)
+
+#### Parameters
+
+| Name | Type |
+| :------ | :------ |
+| `facts` | `any` |
+| `flatten?` | `boolean` |
+
+#### Returns
+
+[`Catalog`](Catalog.md)
+
+#### Defined in
+
+src/catalog.ts:162
 
 ___
 
@@ -443,7 +467,7 @@ ___
 
 #### Defined in
 
-src/item.ts:50
+src/item.ts:52
 
 ___
 
@@ -485,4 +509,25 @@ ___
 
 #### Defined in
 
-src/item.ts:74
+src/item.ts:76
+
+___
+
+### saveFacts
+
+▸ **saveFacts**(`root?`, `deepen?`): `any`
+
+#### Parameters
+
+| Name | Type |
+| :------ | :------ |
+| `root?` | [`Item`](Item.md) |
+| `deepen?` | `boolean` |
+
+#### Returns
+
+`any`
+
+#### Defined in
+
+src/catalog.ts:215

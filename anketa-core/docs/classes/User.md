@@ -18,7 +18,7 @@
 
 - [\_type](User.md#_type)
 - [firstname](User.md#firstname)
-- [lastname](User.md#lastname)
+- [surname](User.md#surname)
 - [userid](User.md#userid)
 
 ### Accessors
@@ -80,9 +80,9 @@ src/base/complex/user.ts:8
 
 ___
 
-### lastname
+### surname
 
-• `Optional` **lastname**: `string`
+• `Optional` **surname**: `string`
 
 #### Defined in
 
@@ -110,7 +110,7 @@ src/base/complex/user.ts:7
 
 #### Defined in
 
-src/base/complex/user.ts:20
+src/base/complex/user.ts:26
 
 ## Methods
 

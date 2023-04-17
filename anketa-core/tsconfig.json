@@ -30,7 +30,7 @@
     "entryPoints": [
       "index.ts"
     ],
-    "out": "docs"
+    "out": "../docs"
   },
   "files" : [
     "package.json"

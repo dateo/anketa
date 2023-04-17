@@ -80,6 +80,7 @@
 - [gender\_identity\_transsexual\_person](OptionMap.md#gender_identity_transsexual_person)
 - [gender\_identity\_transsexual\_woman](OptionMap.md#gender_identity_transsexual_woman)
 - [gender\_identity\_two\_spirit](OptionMap.md#gender_identity_two_spirit)
+- [job\_titles](OptionMap.md#job_titles)
 - [nationality](OptionMap.md#nationality)
 - [pronoun](OptionMap.md#pronoun)
 - [pronoun\_he](OptionMap.md#pronoun_he)
@@ -92,6 +93,7 @@
 - [sex\_diverse](OptionMap.md#sex_diverse)
 - [sex\_female](OptionMap.md#sex_female)
 - [sex\_male](OptionMap.md#sex_male)
+- [titles](OptionMap.md#titles)
 
 ### Methods
 
@@ -150,7 +152,7 @@ node_modules/typescript/lib/lib.es2015.iterable.d.ts:161
 
 #### Inherited from
 
-Map.\_\_@toStringTag@482
+Map.\_\_@toStringTag@490
 
 #### Defined in
 
@@ -178,7 +180,7 @@ ___
 
 #### Inherited from
 
-Map.\_\_@species@826
+Map.\_\_@species@813
 
 #### Defined in
 
@@ -192,13 +194,13 @@ ___
 
 #### Defined in
 
-src/i18n/options_map.ts:89
+src/i18n/options_map.ts:91
 
 ___
 
 ### country
 
-▪ `Static` `Readonly` **country**: ``"default/options/country"``
+▪ `Static` `Readonly` **country**: `string`
 
 #### Defined in
 
@@ -212,13 +214,13 @@ ___
 
 #### Defined in
 
-src/i18n/options_map.ts:91
+src/i18n/options_map.ts:93
 
 ___
 
 ### empty
 
-▪ `Static` `Readonly` **empty**: ``"default/options/empty"``
+▪ `Static` `Readonly` **empty**: `string`
 
 #### Defined in
 
@@ -228,7 +230,7 @@ ___
 
 ### gender\_identity
 
-▪ `Static` `Readonly` **gender\_identity**: ``"default/options/gender_identity"``
+▪ `Static` `Readonly` **gender\_identity**: `string`
 
 #### Defined in
 
@@ -238,7 +240,7 @@ ___
 
 ### gender\_identity\_agender
 
-▪ `Static` `Readonly` **gender\_identity\_agender**: ``"default/options/gender_identity/agender"``
+▪ `Static` `Readonly` **gender\_identity\_agender**: `string`
 
 #### Defined in
 
@@ -248,7 +250,7 @@ ___
 
 ### gender\_identity\_androgyne
 
-▪ `Static` `Readonly` **gender\_identity\_androgyne**: ``"default/options/gender_identity/androgyne"``
+▪ `Static` `Readonly` **gender\_identity\_androgyne**: `string`
 
 #### Defined in
 
@@ -258,7 +260,7 @@ ___
 
 ### gender\_identity\_androgynous
 
-▪ `Static` `Readonly` **gender\_identity\_androgynous**: ``"default/options/gender_identity/androgynous"``
+▪ `Static` `Readonly` **gender\_identity\_androgynous**: `string`
 
 #### Defined in
 
@@ -268,7 +270,7 @@ ___
 
 ### gender\_identity\_bigender
 
-▪ `Static` `Readonly` **gender\_identity\_bigender**: ``"default/options/gender_identity/bigender"``
+▪ `Static` `Readonly` **gender\_identity\_bigender**: `string`
 
 #### Defined in
 
@@ -278,7 +280,7 @@ ___
 
 ### gender\_identity\_cis
 
-▪ `Static` `Readonly` **gender\_identity\_cis**: ``"default/options/gender_identity/cis"``
+▪ `Static` `Readonly` **gender\_identity\_cis**: `string`
 
 #### Defined in
 
@@ -288,7 +290,7 @@ ___
 
 ### gender\_identity\_cis\_female
 
-▪ `Static` `Readonly` **gender\_identity\_cis\_female**: ``"default/options/gender_identity/cis_female"``
+▪ `Static` `Readonly` **gender\_identity\_cis\_female**: `string`
 
 #### Defined in
 
@@ -298,7 +300,7 @@ ___
 
 ### gender\_identity\_cis\_male
 
-▪ `Static` `Readonly` **gender\_identity\_cis\_male**: ``"default/options/gender_identity/cis_male"``
+▪ `Static` `Readonly` **gender\_identity\_cis\_male**: `string`
 
 #### Defined in
 
@@ -308,7 +310,7 @@ ___
 
 ### gender\_identity\_cis\_man
 
-▪ `Static` `Readonly` **gender\_identity\_cis\_man**: ``"default/options/gender_identity/cis_man"``
+▪ `Static` `Readonly` **gender\_identity\_cis\_man**: `string`
 
 #### Defined in
 
@@ -318,7 +320,7 @@ ___
 
 ### gender\_identity\_cis\_woman
 
-▪ `Static` `Readonly` **gender\_identity\_cis\_woman**: ``"default/options/gender_identity/cis_woman"``
+▪ `Static` `Readonly` **gender\_identity\_cis\_woman**: `string`
 
 #### Defined in
 
@@ -328,7 +330,7 @@ ___
 
 ### gender\_identity\_cisgender
 
-▪ `Static` `Readonly` **gender\_identity\_cisgender**: ``"default/options/gender_identity/cisgender"``
+▪ `Static` `Readonly` **gender\_identity\_cisgender**: `string`
 
 #### Defined in
 
@@ -338,7 +340,7 @@ ___
 
 ### gender\_identity\_cisgender\_female
 
-▪ `Static` `Readonly` **gender\_identity\_cisgender\_female**: ``"default/options/gender_identity/cisgender_female"``
+▪ `Static` `Readonly` **gender\_identity\_cisgender\_female**: `string`
 
 #### Defined in
 
@@ -348,7 +350,7 @@ ___
 
 ### gender\_identity\_cisgender\_male
 
-▪ `Static` `Readonly` **gender\_identity\_cisgender\_male**: ``"default/options/gender_identity/cisgender_male"``
+▪ `Static` `Readonly` **gender\_identity\_cisgender\_male**: `string`
 
 #### Defined in
 
@@ -358,7 +360,7 @@ ___
 
 ### gender\_identity\_cisgender\_man
 
-▪ `Static` `Readonly` **gender\_identity\_cisgender\_man**: ``"default/options/gender_identity/cisgender_man"``
+▪ `Static` `Readonly` **gender\_identity\_cisgender\_man**: `string`
 
 #### Defined in
 
@@ -368,7 +370,7 @@ ___
 
 ### gender\_identity\_cisgender\_woman
 
-▪ `Static` `Readonly` **gender\_identity\_cisgender\_woman**: ``"default/options/gender_identity/cisgender_woman"``
+▪ `Static` `Readonly` **gender\_identity\_cisgender\_woman**: `string`
 
 #### Defined in
 
@@ -378,7 +380,7 @@ ___
 
 ### gender\_identity\_female\_to\_male
 
-▪ `Static` `Readonly` **gender\_identity\_female\_to\_male**: ``"default/options/gender_identity/female_to_male"``
+▪ `Static` `Readonly` **gender\_identity\_female\_to\_male**: `string`
 
 #### Defined in
 
@@ -388,7 +390,7 @@ ___
 
 ### gender\_identity\_ftm
 
-▪ `Static` `Readonly` **gender\_identity\_ftm**: ``"default/options/gender_identity/ftm"``
+▪ `Static` `Readonly` **gender\_identity\_ftm**: `string`
 
 #### Defined in
 
@@ -398,7 +400,7 @@ ___
 
 ### gender\_identity\_gender\_fluid
 
-▪ `Static` `Readonly` **gender\_identity\_gender\_fluid**: ``"default/options/gender_identity/gender_fluid"``
+▪ `Static` `Readonly` **gender\_identity\_gender\_fluid**: `string`
 
 #### Defined in
 
@@ -408,7 +410,7 @@ ___
 
 ### gender\_identity\_gender\_nonconforming
 
-▪ `Static` `Readonly` **gender\_identity\_gender\_nonconforming**: ``"default/options/gender_identity/gender_nonconforming"``
+▪ `Static` `Readonly` **gender\_identity\_gender\_nonconforming**: `string`
 
 #### Defined in
 
@@ -418,7 +420,7 @@ ___
 
 ### gender\_identity\_gender\_questioning
 
-▪ `Static` `Readonly` **gender\_identity\_gender\_questioning**: ``"default/options/gender_identity/gender_questioning"``
+▪ `Static` `Readonly` **gender\_identity\_gender\_questioning**: `string`
 
 #### Defined in
 
@@ -428,7 +430,7 @@ ___
 
 ### gender\_identity\_gender\_variant
 
-▪ `Static` `Readonly` **gender\_identity\_gender\_variant**: ``"default/options/gender_identity/gender_variant"``
+▪ `Static` `Readonly` **gender\_identity\_gender\_variant**: `string`
 
 #### Defined in
 
@@ -438,7 +440,7 @@ ___
 
 ### gender\_identity\_genderqueer
 
-▪ `Static` `Readonly` **gender\_identity\_genderqueer**: ``"default/options/gender_identity/genderqueer"``
+▪ `Static` `Readonly` **gender\_identity\_genderqueer**: `string`
 
 #### Defined in
 
@@ -448,7 +450,7 @@ ___
 
 ### gender\_identity\_intersex
 
-▪ `Static` `Readonly` **gender\_identity\_intersex**: ``"default/options/gender_identity/intersex"``
+▪ `Static` `Readonly` **gender\_identity\_intersex**: `string`
 
 #### Defined in
 
@@ -458,7 +460,7 @@ ___
 
 ### gender\_identity\_male\_to\_female
 
-▪ `Static` `Readonly` **gender\_identity\_male\_to\_female**: ``"default/options/gender_identity/male_to_female"``
+▪ `Static` `Readonly` **gender\_identity\_male\_to\_female**: `string`
 
 #### Defined in
 
@@ -468,7 +470,7 @@ ___
 
 ### gender\_identity\_mtf
 
-▪ `Static` `Readonly` **gender\_identity\_mtf**: ``"default/options/gender_identity/mtf"``
+▪ `Static` `Readonly` **gender\_identity\_mtf**: `string`
 
 #### Defined in
 
@@ -478,7 +480,7 @@ ___
 
 ### gender\_identity\_neither
 
-▪ `Static` `Readonly` **gender\_identity\_neither**: ``"default/options/gender_identity/neither"``
+▪ `Static` `Readonly` **gender\_identity\_neither**: `string`
 
 #### Defined in
 
@@ -488,7 +490,7 @@ ___
 
 ### gender\_identity\_neutrois
 
-▪ `Static` `Readonly` **gender\_identity\_neutrois**: ``"default/options/gender_identity/neutrois"``
+▪ `Static` `Readonly` **gender\_identity\_neutrois**: `string`
 
 #### Defined in
 
@@ -498,7 +500,7 @@ ___
 
 ### gender\_identity\_non\_binary
 
-▪ `Static` `Readonly` **gender\_identity\_non\_binary**: ``"default/options/gender_identity/non-binary"``
+▪ `Static` `Readonly` **gender\_identity\_non\_binary**: `string`
 
 #### Defined in
 
@@ -508,7 +510,7 @@ ___
 
 ### gender\_identity\_other
 
-▪ `Static` `Readonly` **gender\_identity\_other**: ``"default/options/gender_identity/other"``
+▪ `Static` `Readonly` **gender\_identity\_other**: `string`
 
 #### Defined in
 
@@ -518,7 +520,7 @@ ___
 
 ### gender\_identity\_pangender
 
-▪ `Static` `Readonly` **gender\_identity\_pangender**: ``"default/options/gender_identity/pangender"``
+▪ `Static` `Readonly` **gender\_identity\_pangender**: `string`
 
 #### Defined in
 
@@ -528,7 +530,7 @@ ___
 
 ### gender\_identity\_trans
 
-▪ `Static` `Readonly` **gender\_identity\_trans**: ``"default/options/gender_identity/trans"``
+▪ `Static` `Readonly` **gender\_identity\_trans**: `string`
 
 #### Defined in
 
@@ -538,7 +540,7 @@ ___
 
 ### gender\_identity\_trans\_
 
-▪ `Static` `Readonly` **gender\_identity\_trans\_**: ``"default/options/gender_identity/trans-"``
+▪ `Static` `Readonly` **gender\_identity\_trans\_**: `string`
 
 #### Defined in
 
@@ -548,7 +550,7 @@ ___
 
 ### gender\_identity\_trans\_\_female
 
-▪ `Static` `Readonly` **gender\_identity\_trans\_\_female**: ``"default/options/gender_identity/trans-_female"``
+▪ `Static` `Readonly` **gender\_identity\_trans\_\_female**: `string`
 
 #### Defined in
 
@@ -558,7 +560,7 @@ ___
 
 ### gender\_identity\_trans\_\_male
 
-▪ `Static` `Readonly` **gender\_identity\_trans\_\_male**: ``"default/options/gender_identity/trans-_male"``
+▪ `Static` `Readonly` **gender\_identity\_trans\_\_male**: `string`
 
 #### Defined in
 
@@ -568,7 +570,7 @@ ___
 
 ### gender\_identity\_trans\_\_man
 
-▪ `Static` `Readonly` **gender\_identity\_trans\_\_man**: ``"default/options/gender_identity/trans-_man"``
+▪ `Static` `Readonly` **gender\_identity\_trans\_\_man**: `string`
 
 #### Defined in
 
@@ -578,7 +580,7 @@ ___
 
 ### gender\_identity\_trans\_\_person
 
-▪ `Static` `Readonly` **gender\_identity\_trans\_\_person**: ``"default/options/gender_identity/trans-_person"``
+▪ `Static` `Readonly` **gender\_identity\_trans\_\_person**: `string`
 
 #### Defined in
 
@@ -588,7 +590,7 @@ ___
 
 ### gender\_identity\_trans\_\_woman
 
-▪ `Static` `Readonly` **gender\_identity\_trans\_\_woman**: ``"default/options/gender_identity/trans-_woman"``
+▪ `Static` `Readonly` **gender\_identity\_trans\_\_woman**: `string`
 
 #### Defined in
 
@@ -598,7 +600,7 @@ ___
 
 ### gender\_identity\_trans\_female
 
-▪ `Static` `Readonly` **gender\_identity\_trans\_female**: ``"default/options/gender_identity/trans_female"``
+▪ `Static` `Readonly` **gender\_identity\_trans\_female**: `string`
 
 #### Defined in
 
@@ -608,7 +610,7 @@ ___
 
 ### gender\_identity\_trans\_male
 
-▪ `Static` `Readonly` **gender\_identity\_trans\_male**: ``"default/options/gender_identity/trans_male"``
+▪ `Static` `Readonly` **gender\_identity\_trans\_male**: `string`
 
 #### Defined in
 
@@ -618,7 +620,7 @@ ___
 
 ### gender\_identity\_trans\_man
 
-▪ `Static` `Readonly` **gender\_identity\_trans\_man**: ``"default/options/gender_identity/trans_man"``
+▪ `Static` `Readonly` **gender\_identity\_trans\_man**: `string`
 
 #### Defined in
 
@@ -628,7 +630,7 @@ ___
 
 ### gender\_identity\_trans\_person
 
-▪ `Static` `Readonly` **gender\_identity\_trans\_person**: ``"default/options/gender_identity/trans_person"``
+▪ `Static` `Readonly` **gender\_identity\_trans\_person**: `string`
 
 #### Defined in
 
@@ -638,7 +640,7 @@ ___
 
 ### gender\_identity\_trans\_woman
 
-▪ `Static` `Readonly` **gender\_identity\_trans\_woman**: ``"default/options/gender_identity/trans_woman"``
+▪ `Static` `Readonly` **gender\_identity\_trans\_woman**: `string`
 
 #### Defined in
 
@@ -648,7 +650,7 @@ ___
 
 ### gender\_identity\_transfeminine
 
-▪ `Static` `Readonly` **gender\_identity\_transfeminine**: ``"default/options/gender_identity/transfeminine"``
+▪ `Static` `Readonly` **gender\_identity\_transfeminine**: `string`
 
 #### Defined in
 
@@ -658,7 +660,7 @@ ___
 
 ### gender\_identity\_transgender
 
-▪ `Static` `Readonly` **gender\_identity\_transgender**: ``"default/options/gender_identity/transgender"``
+▪ `Static` `Readonly` **gender\_identity\_transgender**: `string`
 
 #### Defined in
 
@@ -668,7 +670,7 @@ ___
 
 ### gender\_identity\_transgender\_female
 
-▪ `Static` `Readonly` **gender\_identity\_transgender\_female**: ``"default/options/gender_identity/transgender_female"``
+▪ `Static` `Readonly` **gender\_identity\_transgender\_female**: `string`
 
 #### Defined in
 
@@ -678,7 +680,7 @@ ___
 
 ### gender\_identity\_transgender\_male
 
-▪ `Static` `Readonly` **gender\_identity\_transgender\_male**: ``"default/options/gender_identity/transgender_male"``
+▪ `Static` `Readonly` **gender\_identity\_transgender\_male**: `string`
 
 #### Defined in
 
@@ -688,7 +690,7 @@ ___
 
 ### gender\_identity\_transgender\_man
 
-▪ `Static` `Readonly` **gender\_identity\_transgender\_man**: ``"default/options/gender_identity/transgender_man"``
+▪ `Static` `Readonly` **gender\_identity\_transgender\_man**: `string`
 
 #### Defined in
 
@@ -698,7 +700,7 @@ ___
 
 ### gender\_identity\_transgender\_person
 
-▪ `Static` `Readonly` **gender\_identity\_transgender\_person**: ``"default/options/gender_identity/transgender_person"``
+▪ `Static` `Readonly` **gender\_identity\_transgender\_person**: `string`
 
 #### Defined in
 
@@ -708,7 +710,7 @@ ___
 
 ### gender\_identity\_transgender\_woman
 
-▪ `Static` `Readonly` **gender\_identity\_transgender\_woman**: ``"default/options/gender_identity/transgender_woman"``
+▪ `Static` `Readonly` **gender\_identity\_transgender\_woman**: `string`
 
 #### Defined in
 
@@ -718,7 +720,7 @@ ___
 
 ### gender\_identity\_transmasculine
 
-▪ `Static` `Readonly` **gender\_identity\_transmasculine**: ``"default/options/gender_identity/transmasculine"``
+▪ `Static` `Readonly` **gender\_identity\_transmasculine**: `string`
 
 #### Defined in
 
@@ -728,7 +730,7 @@ ___
 
 ### gender\_identity\_transsexual
 
-▪ `Static` `Readonly` **gender\_identity\_transsexual**: ``"default/options/gender_identity/transsexual"``
+▪ `Static` `Readonly` **gender\_identity\_transsexual**: `string`
 
 #### Defined in
 
@@ -738,7 +740,7 @@ ___
 
 ### gender\_identity\_transsexual\_female
 
-▪ `Static` `Readonly` **gender\_identity\_transsexual\_female**: ``"default/options/gender_identity/transsexual_female"``
+▪ `Static` `Readonly` **gender\_identity\_transsexual\_female**: `string`
 
 #### Defined in
 
@@ -748,7 +750,7 @@ ___
 
 ### gender\_identity\_transsexual\_male
 
-▪ `Static` `Readonly` **gender\_identity\_transsexual\_male**: ``"default/options/gender_identity/transsexual_male"``
+▪ `Static` `Readonly` **gender\_identity\_transsexual\_male**: `string`
 
 #### Defined in
 
@@ -758,7 +760,7 @@ ___
 
 ### gender\_identity\_transsexual\_man
 
-▪ `Static` `Readonly` **gender\_identity\_transsexual\_man**: ``"default/options/gender_identity/transsexual_man"``
+▪ `Static` `Readonly` **gender\_identity\_transsexual\_man**: `string`
 
 #### Defined in
 
@@ -768,7 +770,7 @@ ___
 
 ### gender\_identity\_transsexual\_person
 
-▪ `Static` `Readonly` **gender\_identity\_transsexual\_person**: ``"default/options/gender_identity/transsexual_person"``
+▪ `Static` `Readonly` **gender\_identity\_transsexual\_person**: `string`
 
 #### Defined in
 
@@ -778,7 +780,7 @@ ___
 
 ### gender\_identity\_transsexual\_woman
 
-▪ `Static` `Readonly` **gender\_identity\_transsexual\_woman**: ``"default/options/gender_identity/transsexual_woman"``
+▪ `Static` `Readonly` **gender\_identity\_transsexual\_woman**: `string`
 
 #### Defined in
 
@@ -788,7 +790,7 @@ ___
 
 ### gender\_identity\_two\_spirit
 
-▪ `Static` `Readonly` **gender\_identity\_two\_spirit**: ``"default/options/gender_identity/two-spirit"``
+▪ `Static` `Readonly` **gender\_identity\_two\_spirit**: `string`
 
 #### Defined in
 
@@ -796,9 +798,19 @@ src/i18n/options_map.ts:72
 
 ___
 
+### job\_titles
+
+▪ `Static` `Readonly` **job\_titles**: `string`
+
+#### Defined in
+
+src/i18n/options_map.ts:80
+
+___
+
 ### nationality
 
-▪ `Static` `Readonly` **nationality**: ``"default/options/nationality"``
+▪ `Static` `Readonly` **nationality**: `string`
 
 #### Defined in
 
@@ -808,17 +820,7 @@ ___
 
 ### pronoun
 
-▪ `Static` `Readonly` **pronoun**: ``"default/options/pronoun"``
-
-#### Defined in
-
-src/i18n/options_map.ts:80
-
-___
-
-### pronoun\_he
-
-▪ `Static` `Readonly` **pronoun\_he**: ``"default/options/pronoun/he"``
+▪ `Static` `Readonly` **pronoun**: `string`
 
 #### Defined in
 
@@ -826,9 +828,9 @@ src/i18n/options_map.ts:82
 
 ___
 
-### pronoun\_name
+### pronoun\_he
 
-▪ `Static` `Readonly` **pronoun\_name**: ``"default/options/pronoun/name"``
+▪ `Static` `Readonly` **pronoun\_he**: `string`
 
 #### Defined in
 
@@ -836,19 +838,19 @@ src/i18n/options_map.ts:84
 
 ___
 
-### pronoun\_she
+### pronoun\_name
 
-▪ `Static` `Readonly` **pronoun\_she**: ``"default/options/pronoun/she"``
+▪ `Static` `Readonly` **pronoun\_name**: `string`
 
 #### Defined in
 
-src/i18n/options_map.ts:81
+src/i18n/options_map.ts:86
 
 ___
 
-### pronoun\_they
+### pronoun\_she
 
-▪ `Static` `Readonly` **pronoun\_they**: ``"default/options/pronoun/they"``
+▪ `Static` `Readonly` **pronoun\_she**: `string`
 
 #### Defined in
 
@@ -856,9 +858,9 @@ src/i18n/options_map.ts:83
 
 ___
 
-### pronoun\_ze
+### pronoun\_they
 
-▪ `Static` `Readonly` **pronoun\_ze**: ``"default/options/pronoun/ze"``
+▪ `Static` `Readonly` **pronoun\_they**: `string`
 
 #### Defined in
 
@@ -866,9 +868,9 @@ src/i18n/options_map.ts:85
 
 ___
 
-### protection\_level
+### pronoun\_ze
 
-▪ `Static` `Readonly` **protection\_level**: ``"default/options/protection_level"``
+▪ `Static` `Readonly` **pronoun\_ze**: `string`
 
 #### Defined in
 
@@ -876,9 +878,19 @@ src/i18n/options_map.ts:87
 
 ___
 
+### protection\_level
+
+▪ `Static` `Readonly` **protection\_level**: `string`
+
+#### Defined in
+
+src/i18n/options_map.ts:89
+
+___
+
 ### sex
 
-▪ `Static` `Readonly` **sex**: ``"default/options/gender"``
+▪ `Static` `Readonly` **sex**: `string`
 
 #### Defined in
 
@@ -888,7 +900,7 @@ ___
 
 ### sex\_diverse
 
-▪ `Static` `Readonly` **sex\_diverse**: ``"default/options/gender/diverse"``
+▪ `Static` `Readonly` **sex\_diverse**: `string`
 
 #### Defined in
 
@@ -898,7 +910,7 @@ ___
 
 ### sex\_female
 
-▪ `Static` `Readonly` **sex\_female**: ``"default/options/gender/female"``
+▪ `Static` `Readonly` **sex\_female**: `string`
 
 #### Defined in
 
@@ -908,11 +920,21 @@ ___
 
 ### sex\_male
 
-▪ `Static` `Readonly` **sex\_male**: ``"default/options/gender/male"``
+▪ `Static` `Readonly` **sex\_male**: `string`
 
 #### Defined in
 
 src/i18n/options_map.ts:14
+
+___
+
+### titles
+
+▪ `Static` `Readonly` **titles**: `string`
+
+#### Defined in
+
+src/i18n/options_map.ts:79
 
 ## Methods
 

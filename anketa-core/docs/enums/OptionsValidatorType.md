@@ -19,7 +19,7 @@
 
 #### Defined in
 
-src/types.ts:51
+src/types.ts:52
 
 ___
 
@@ -29,7 +29,7 @@ ___
 
 #### Defined in
 
-src/types.ts:52
+src/types.ts:53
 
 ___
 
@@ -39,7 +39,7 @@ ___
 
 #### Defined in
 
-src/types.ts:54
+src/types.ts:55
 
 ___
 
@@ -49,4 +49,4 @@ ___
 
 #### Defined in
 
-src/types.ts:53
+src/types.ts:54

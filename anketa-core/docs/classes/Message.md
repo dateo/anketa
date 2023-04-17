@@ -99,13 +99,14 @@ src/i18n/message.ts:40
 
 ### getTranslation
 
-▸ **getTranslation**(`language?`): `string`
+▸ **getTranslation**(`language?`, `strict?`): `string`
 
 #### Parameters
 
 | Name | Type |
 | :------ | :------ |
 | `language?` | `string` |
+| `strict?` | `boolean` |
 
 #### Returns
 
@@ -157,7 +158,7 @@ ___
 
 #### Defined in
 
-src/i18n/message.ts:136
+src/i18n/message.ts:141
 
 ___
 
@@ -210,7 +211,7 @@ ___
 
 #### Defined in
 
-src/i18n/message.ts:132
+src/i18n/message.ts:137
 
 ___
 

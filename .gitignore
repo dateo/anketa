@@ -44,7 +44,6 @@ selenium
 *.out
 /packages/osd-ui-framework/doc_site/build/*
 !/packages/osd-ui-framework/doc_site/build/index.html
-package-lock.json
 .yo-rc.json
 .vscode
 *.sublime-*

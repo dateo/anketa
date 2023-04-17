@@ -75,7 +75,7 @@ src/base/hierarchy_item_collection.ts:14
 
 #### Implementation of
 
-Map.\_\_@toStringTag@482
+Map.\_\_@toStringTag@490
 
 #### Defined in
 

@@ -104,7 +104,7 @@
 
 #### Defined in
 
-src/question.ts:38
+src/question.ts:39
 
 ## Properties
 
@@ -114,7 +114,7 @@ src/question.ts:38
 
 #### Defined in
 
-src/question.ts:36
+src/question.ts:37
 
 ___
 
@@ -142,7 +142,7 @@ ___
 
 #### Defined in
 
-src/item.ts:7
+src/item.ts:9
 
 ___
 
@@ -152,7 +152,7 @@ ___
 
 #### Defined in
 
-src/question.ts:33
+src/question.ts:34
 
 ___
 
@@ -166,7 +166,7 @@ ___
 
 #### Defined in
 
-src/item.ts:9
+src/item.ts:11
 
 ___
 
@@ -192,7 +192,7 @@ longer description additonally to the title
 
 #### Defined in
 
-src/question.ts:16
+src/question.ts:17
 
 ___
 
@@ -202,7 +202,7 @@ ___
 
 #### Defined in
 
-src/question.ts:31
+src/question.ts:32
 
 ___
 
@@ -212,7 +212,7 @@ ___
 
 #### Defined in
 
-src/question.ts:35
+src/question.ts:36
 
 ___
 
@@ -224,7 +224,7 @@ optional help message
 
 #### Defined in
 
-src/question.ts:18
+src/question.ts:19
 
 ___
 
@@ -264,7 +264,7 @@ optional placeholder message
 
 #### Defined in
 
-src/question.ts:20
+src/question.ts:21
 
 ___
 
@@ -274,7 +274,7 @@ ___
 
 #### Defined in
 
-src/question.ts:14
+src/question.ts:15
 
 ___
 
@@ -284,7 +284,7 @@ ___
 
 #### Defined in
 
-src/question.ts:29
+src/question.ts:30
 
 ___
 
@@ -294,7 +294,7 @@ ___
 
 #### Defined in
 
-src/question.ts:28
+src/question.ts:29
 
 ___
 
@@ -304,7 +304,7 @@ ___
 
 #### Defined in
 
-src/question.ts:26
+src/question.ts:27
 
 ___
 
@@ -314,7 +314,7 @@ ___
 
 #### Defined in
 
-src/question.ts:25
+src/question.ts:26
 
 ___
 
@@ -324,7 +324,7 @@ ___
 
 #### Defined in
 
-src/question.ts:23
+src/question.ts:24
 
 ___
 
@@ -334,7 +334,7 @@ ___
 
 #### Defined in
 
-src/question.ts:22
+src/question.ts:23
 
 ___
 
@@ -344,7 +344,7 @@ ___
 
 #### Defined in
 
-src/question.ts:13
+src/question.ts:14
 
 ## Accessors
 
@@ -358,7 +358,7 @@ src/question.ts:13
 
 #### Defined in
 
-src/question.ts:194
+src/question.ts:195
 
 • `set` **fact**(`fact`): `void`
 
@@ -374,7 +374,7 @@ src/question.ts:194
 
 #### Defined in
 
-src/question.ts:198
+src/question.ts:199
 
 ___
 
@@ -448,7 +448,7 @@ Item.title
 
 #### Defined in
 
-src/item.ts:35
+src/item.ts:37
 
 • `set` **title**(`title`): `void`
 
@@ -468,7 +468,7 @@ Item.title
 
 #### Defined in
 
-src/item.ts:46
+src/item.ts:48
 
 ___
 
@@ -486,7 +486,7 @@ Item.type
 
 #### Defined in
 
-src/item.ts:90
+src/item.ts:92
 
 ___
 
@@ -500,7 +500,7 @@ ___
 
 #### Defined in
 
-src/question.ts:174
+src/question.ts:175
 
 • `set` **validator**(`validator`): `void`
 
@@ -516,7 +516,7 @@ src/question.ts:174
 
 #### Defined in
 
-src/question.ts:178
+src/question.ts:179
 
 ## Methods
 
@@ -584,7 +584,7 @@ ___
 
 #### Defined in
 
-src/question.ts:182
+src/question.ts:183
 
 ___
 
@@ -638,7 +638,7 @@ ___
 
 #### Defined in
 
-src/item.ts:22
+src/item.ts:24
 
 ___
 
@@ -662,7 +662,7 @@ ___
 
 #### Defined in
 
-src/question.ts:45
+src/question.ts:46
 
 ___
 
@@ -704,13 +704,13 @@ ___
 
 #### Defined in
 
-src/question.ts:128
+src/question.ts:129
 
 ___
 
 ### setFactValue
 
-▸ **setFactValue**(`val?`, `i18nContext?`): `void`
+▸ **setFactValue**(`val?`, `i18nContext?`, `timestamp?`): `void`
 
 #### Parameters
 
@@ -718,6 +718,7 @@ ___
 | :------ | :------ |
 | `val?` | `string` \| `T` |
 | `i18nContext?` | [`I18nContext`](I18nContext.md) |
+| `timestamp?` | `number` |
 
 #### Returns
 
@@ -725,7 +726,7 @@ ___
 
 #### Defined in
 
-src/question.ts:202
+src/question.ts:203
 
 ___
 
@@ -745,4 +746,4 @@ ___
 
 #### Defined in
 
-src/question.ts:187
+src/question.ts:188

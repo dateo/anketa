@@ -71,7 +71,7 @@
 
 #### Defined in
 
-src/item.ts:11
+src/item.ts:13
 
 ## Properties
 
@@ -95,7 +95,7 @@ ___
 
 #### Defined in
 
-src/item.ts:8
+src/item.ts:10
 
 ___
 
@@ -105,7 +105,7 @@ ___
 
 #### Defined in
 
-src/item.ts:7
+src/item.ts:9
 
 ___
 
@@ -115,7 +115,7 @@ ___
 
 #### Defined in
 
-src/item.ts:9
+src/item.ts:11
 
 ___
 
@@ -227,7 +227,7 @@ ___
 
 #### Defined in
 
-src/item.ts:35
+src/item.ts:37
 
 • `set` **title**(`title`): `void`
 
@@ -243,7 +243,7 @@ src/item.ts:35
 
 #### Defined in
 
-src/item.ts:46
+src/item.ts:48
 
 ___
 
@@ -257,7 +257,7 @@ ___
 
 #### Defined in
 
-src/item.ts:90
+src/item.ts:92
 
 ## Methods
 
@@ -355,7 +355,7 @@ ___
 
 #### Defined in
 
-src/item.ts:22
+src/item.ts:24
 
 ___
 
@@ -383,7 +383,7 @@ Serializable.read
 
 #### Defined in
 
-src/item.ts:50
+src/item.ts:52
 
 ___
 
@@ -429,4 +429,4 @@ Serializable.save
 
 #### Defined in
 
-src/item.ts:74
+src/item.ts:76

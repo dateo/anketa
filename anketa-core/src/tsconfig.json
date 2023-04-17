@@ -30,7 +30,7 @@
     "out": "../docs"
   },
    "exclude": [
-    "node_modules", 
+    "node_modules",
     "**/*.test.ts"
   ],
   "references": [      // this is how we declare a dependency from

@@ -17,6 +17,7 @@
 ### Classes
 
 - [Catalog](classes/Catalog.md)
+- [ComplexFactory](classes/ComplexFactory.md)
 - [ComplexQuestion](classes/ComplexQuestion.md)
 - [ComplexValue](classes/ComplexValue.md)
 - [DateQuestion](classes/DateQuestion.md)
@@ -80,7 +81,6 @@
 
 ### Variables
 
-- [ComplexFactory](modules.md#complexfactory)
 - [GlobalMessages](modules.md#globalmessages)
 - [validId](modules.md#validid)
 - [validPath](modules.md#validpath)
@@ -156,16 +156,6 @@ ___
 src/i18n/value.ts:2
 
 ## Variables
-
-### ComplexFactory
-
-• `Const` **ComplexFactory**: `Factory`
-
-#### Defined in
-
-src/base/complex/complex_factory.ts:44
-
-___
 
 ### GlobalMessages
 
@@ -274,7 +264,7 @@ ___
 
 #### Defined in
 
-src/i18n/text_message.ts:33
+src/i18n/text_message.ts:48
 
 ___
 
@@ -294,7 +284,7 @@ ___
 
 #### Defined in
 
-src/i18n/text_message.ts:20
+src/i18n/text_message.ts:35
 
 ___
 

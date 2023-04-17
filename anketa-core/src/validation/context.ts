@@ -47,19 +47,6 @@ export class ValidationContext {
     return true
   }
 
-  /**
-  public get floatValue (): number {
-    return this.i18nContext.parseFloat(this.fact.render(this.i18nContext))
-  }
-
-  public get intValue (): number {
-    return this.i18nContext.parseInt(this.fact.render(this.i18nContext))
-  }
-
-  public get strValue (): string {
-    return this.fact.render(this.i18nContext)
-  }
- */
   public get fact (): Fact<EvaluatorValue> {
     return this._fact
   }

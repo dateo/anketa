@@ -100,7 +100,7 @@ ___
 
 #### Defined in
 
-src/item.ts:7
+src/item.ts:9
 
 ___
 
@@ -114,7 +114,7 @@ ___
 
 #### Defined in
 
-src/item.ts:9
+src/item.ts:11
 
 ___
 
@@ -272,7 +272,7 @@ Item.title
 
 #### Defined in
 
-src/item.ts:35
+src/item.ts:37
 
 • `set` **title**(`title`): `void`
 
@@ -292,7 +292,7 @@ Item.title
 
 #### Defined in
 
-src/item.ts:46
+src/item.ts:48
 
 ___
 
@@ -310,7 +310,7 @@ Item.type
 
 #### Defined in
 
-src/item.ts:90
+src/item.ts:92
 
 ## Methods
 
@@ -412,7 +412,7 @@ ___
 
 #### Defined in
 
-src/item.ts:22
+src/item.ts:24
 
 ___
 

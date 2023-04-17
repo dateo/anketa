@@ -81,7 +81,7 @@ node_modules/typescript/lib/lib.es2015.iterable.d.ts:161
 
 #### Inherited from
 
-Map.\_\_@toStringTag@482
+Map.\_\_@toStringTag@490
 
 #### Defined in
 
@@ -109,7 +109,7 @@ ___
 
 #### Inherited from
 
-Map.\_\_@species@826
+Map.\_\_@species@813
 
 #### Defined in
 

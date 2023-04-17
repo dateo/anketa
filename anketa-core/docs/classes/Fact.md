@@ -244,7 +244,7 @@ ___
 
 ### setValue
 
-▸ **setValue**(`val?`, `i18nContext?`): `void`
+▸ **setValue**(`val?`, `i18nContext?`, `timestamp?`): `void`
 
 #### Parameters
 
@@ -252,6 +252,7 @@ ___
 | :------ | :------ |
 | `val?` | `string` \| `T` |
 | `i18nContext?` | [`I18nContext`](I18nContext.md) |
+| `timestamp?` | `number` |
 
 #### Returns
 

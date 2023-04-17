@@ -13,6 +13,7 @@
   "scripts": {
     "test": "jest",
     "fix-format": "eslint --ignore-pattern *.test.ts --ext js,ts,tsx src --fix",
+    "typedoc": "typedoc",
     "build": "tsc --build src"
   },
   "keywords": [

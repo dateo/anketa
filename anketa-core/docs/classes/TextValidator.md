@@ -57,7 +57,7 @@
 
 #### Defined in
 
-src/validation/text_validator.ts:39
+src/validation/text_validator.ts:41
 
 ## Properties
 
@@ -67,7 +67,7 @@ src/validation/text_validator.ts:39
 
 #### Defined in
 
-src/validation/text_validator.ts:23
+src/validation/text_validator.ts:25
 
 ___
 
@@ -77,7 +77,7 @@ ___
 
 #### Defined in
 
-src/validation/text_validator.ts:22
+src/validation/text_validator.ts:24
 
 ___
 
@@ -101,7 +101,7 @@ ___
 
 #### Defined in
 
-src/validation/text_validator.ts:25
+src/validation/text_validator.ts:27
 
 ___
 
@@ -111,7 +111,7 @@ ___
 
 #### Defined in
 
-src/validation/text_validator.ts:24
+src/validation/text_validator.ts:26
 
 ___
 
@@ -121,7 +121,7 @@ ___
 
 #### Defined in
 
-src/validation/text_validator.ts:26
+src/validation/text_validator.ts:28
 
 ___
 
@@ -131,7 +131,7 @@ ___
 
 #### Defined in
 
-src/validation/text_validator.ts:31
+src/validation/text_validator.ts:33
 
 ___
 
@@ -141,7 +141,7 @@ ___
 
 #### Defined in
 
-src/validation/text_validator.ts:30
+src/validation/text_validator.ts:32
 
 ___
 
@@ -151,7 +151,7 @@ ___
 
 #### Defined in
 
-src/validation/text_validator.ts:29
+src/validation/text_validator.ts:31
 
 ___
 
@@ -161,7 +161,7 @@ ___
 
 #### Defined in
 
-src/validation/text_validator.ts:28
+src/validation/text_validator.ts:30
 
 ## Accessors
 
@@ -175,7 +175,7 @@ src/validation/text_validator.ts:28
 
 #### Defined in
 
-src/validation/text_validator.ts:155
+src/validation/text_validator.ts:164
 
 • `set` **pattern**(`val`): `void`
 
@@ -191,7 +191,7 @@ src/validation/text_validator.ts:155
 
 #### Defined in
 
-src/validation/text_validator.ts:159
+src/validation/text_validator.ts:168
 
 ___
 
@@ -205,7 +205,7 @@ ___
 
 #### Defined in
 
-src/validation/text_validator.ts:117
+src/validation/text_validator.ts:119
 
 • `set` **subType**(`subType`): `void`
 
@@ -221,7 +221,7 @@ src/validation/text_validator.ts:117
 
 #### Defined in
 
-src/validation/text_validator.ts:121
+src/validation/text_validator.ts:123
 
 ___
 
@@ -263,7 +263,7 @@ src/validation/validator.ts:41
 
 #### Defined in
 
-src/validation/text_validator.ts:68
+src/validation/text_validator.ts:70
 
 ___
 
@@ -281,7 +281,7 @@ ___
 
 #### Defined in
 
-src/validation/text_validator.ts:96
+src/validation/text_validator.ts:98
 
 ___
 
@@ -306,4 +306,4 @@ ___
 
 #### Defined in
 
-src/validation/text_validator.ts:46
+src/validation/text_validator.ts:48
