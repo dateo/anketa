@@ -1,0 +1,25 @@
+@startuml
+skinparam BackgroundColor transparent
+hide empty methods
+hide empty fields
+class "OptionsValidator" {
+    {static} +errors_not_an_option : string
+    {static} +options_choose : string
+    {static} +options_true_false : string
+    {static} +options_yes_no : string
+    +suggestOnly : boolean
+    +_type : ValidatorType
+    -multiple_choice : boolean
+    -_options : Options
+    +read(o: any) : OptionsValidator
+    +save() : any
+    +validate(ctx: ExecutionContext, fact: Fact<EvaluatorValue>) : ValidationContext
+}
+abstract class "Validator" {
+    +_type : ValidatorType
+    +read(o: any) : Validator
+    +save() : any
+    +validate(ctx: ExecutionContext, fact: Fact<EvaluatorValue>) : ValidationContext
+}
+"Validator" <|-- "OptionsValidator"
+@enduml

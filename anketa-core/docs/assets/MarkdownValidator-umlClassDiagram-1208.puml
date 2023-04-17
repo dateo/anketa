@@ -1,0 +1,24 @@
+@startuml
+skinparam BackgroundColor transparent
+hide empty methods
+hide empty fields
+class "MarkdownValidator" {
+    +maxLength : number
+    +minLength : number
+    {static} +text_errors_multiline : "default/validators/text/errors/multiline"
+    {static} +text_errors_pattern : "default/validators/text/errors/pattern"
+    {static} +text_errors_to_long : "default/validators/text/errors/to_long"
+    {static} +text_errors_to_short : "default/validators/text/errors/to_short"
+    +_type : ValidatorType
+    +read(o: any) : MarkdownValidator
+    +save() : any
+    +validate(ctx: ExecutionContext, fact: Fact<EvaluatorValue>) : ValidationContext
+}
+abstract class "Validator" {
+    +_type : ValidatorType
+    +read(o: any) : Validator
+    +save() : any
+    +validate(ctx: ExecutionContext, fact: Fact<EvaluatorValue>) : ValidationContext
+}
+"Validator" <|-- "MarkdownValidator"
+@enduml

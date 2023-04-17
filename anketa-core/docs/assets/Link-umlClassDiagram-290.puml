@@ -1,0 +1,28 @@
+@startuml
+skinparam BackgroundColor transparent
+hide empty methods
+hide empty fields
+class "Link" {
+    +author : string
+    +created : Date
+    +description : string
+    +modified : Date
+    +url : string
+    +_type : string
+    +apply(init: any) : void
+    +getForm() : Catalog
+    {static} +getForm() : Catalog
+    +read(o: any) : Link
+    +save() : any
+    +toString() : string
+}
+class "ComplexValue" {
+    +_type : string
+    +apply(init: any) : void
+    +getForm() : Catalog
+    +read(o: any) : ComplexValue
+    +save() : any
+    +toString() : string
+}
+"ComplexValue" <|-- "Link"
+@enduml

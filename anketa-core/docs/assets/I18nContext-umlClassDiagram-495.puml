@@ -1,0 +1,48 @@
+@startuml
+skinparam BackgroundColor transparent
+hide empty methods
+hide empty fields
+class "I18nContext" {
+    +dateFormat : Locale
+    {static} +fallbackLocale : Locale
+    {static} +Global : I18nContext
+    +listSeparator : string
+    +numberFormat : NumberFormat
+    +numberFractionSeparator : string
+    +numberFractionSeparatorRe : RegExp
+    +numberGroupSeparator : string
+    +numberGroupSeparatorRe : RegExp
+    +size : number
+    +view : any
+    +[toStringTag] : string
+    +_locale : Locale
+    +clear() : void
+    +delete(key: string) : boolean
+    +entries() : IterableIterator<[string, Value]>
+    +forEach(callbackfn: Function, thisArg: any) : void
+    +formatCurrency(value: number | bigint, currency: string) : string
+    +formatDecimal(value: number | bigint) : string
+    +formatNumber(value: number | bigint, options: NumberFormatOptions) : string
+    +formatPercent(value: number | bigint) : string
+    +get(key: string) : undefined | Value
+    +has(key: string) : boolean
+    +keys() : IterableIterator<string>
+    +matchesLanguage(t: undefined | string | number | boolean | Translation | Translations | Message | Date | ComplexValue | EvaluatorBaseValue[] | Evaluator<EvaluatorValue>) : boolean
+    +normalizeNumberString(val: string) : string
+    +parseDate(val: string) : Date
+    +parseFloat(val: string) : number
+    +parseInt(val: string) : number
+    +parseMoment(val: string) : Moment
+    +render(t: undefined | string | number | boolean | Translation | Translations | Message | Date | ComplexValue | EvaluatorBaseValue[] | Evaluator<EvaluatorValue>) : string
+    +set(key: string, value: Value) : I18nContext
+    +setCurrency(key: string, value: number | bigint, currency: string) : I18nContext
+    +setNumber(key: string, value: number | bigint) : I18nContext
+    +setPercent(key: string, value: number | bigint) : I18nContext
+    +values() : IterableIterator<Value>
+    +[iterator]() : IterableIterator<[string, Value]>
+    -sepRegex(val: string) : RegExp
+}
+class "Map<string, Value>"
+hide "Map<string, Value>" circle
+"Map<string, Value>" <|.. "I18nContext"
+@enduml

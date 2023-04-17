@@ -1,0 +1,75 @@
+@startuml
+skinparam BackgroundColor transparent
+hide empty methods
+hide empty fields
+class "LikertQuestion" {
+    +attributes : Map<string, any>
+    +children : HierarchyObjectCollection<Item>
+    {static} +DEFAULT_VALIDATOR : TextValidator
+    +description : TextMessage
+    +evaluationId : number
+    +factEvaluator : Evaluator<number>
+    +help : TextMessage
+    +isHierarchyObject : boolean
+    +parent : undefined | Item
+    +placeholder : TextMessage
+    +questionType : QuestionType
+    +readonly : boolean
+    +readonlyEvaluator : Evaluator<boolean>
+    +required : boolean
+    +requiredEvaluator : Evaluator<boolean>
+    +visible : boolean
+    +visibleEvaluator : Evaluator<boolean>
+    +_id : string
+    +_type : ItemType
+    +_validator : Validator
+    +addChild(item: Item) : void
+    +containsChild(child: string | Item) : boolean
+    +getOptions(ctx: ExecutionContext) : Map<string, TextMessage>
+    +getValidator<T>() : undefined | T
+    +inPath(path: string) : boolean
+    +item<T>(key: string) : undefined | T
+    +read(o: any) : LikertQuestion
+    +removeChild(child: string | Item) : void
+    +save() : any
+    +setFactValue(val: string | number, i18nContext: I18nContext, timestamp: number) : void
+    +setSuggestOnly(val: boolean) : void
+    +validate(ctx: ExecutionContext) : ValidationContext
+}
+class "OptionsQuestion" {
+    +attributes : Map<string, any>
+    +children : HierarchyObjectCollection<Item>
+    {static} +DEFAULT_VALIDATOR : TextValidator
+    +description : TextMessage
+    +evaluationId : number
+    +factEvaluator : Evaluator<number>
+    +help : TextMessage
+    +isHierarchyObject : boolean
+    +parent : undefined | Item
+    +placeholder : TextMessage
+    +questionType : QuestionType
+    +readonly : boolean
+    +readonlyEvaluator : Evaluator<boolean>
+    +required : boolean
+    +requiredEvaluator : Evaluator<boolean>
+    +visible : boolean
+    +visibleEvaluator : Evaluator<boolean>
+    +_id : string
+    +_type : ItemType
+    +_validator : Validator
+    -_options : Options
+    +addChild(item: Item) : void
+    +containsChild(child: string | Item) : boolean
+    +getOptions(ctx: ExecutionContext) : Map<string, TextMessage>
+    +getValidator<T>() : undefined | T
+    +inPath(path: string) : boolean
+    +item<T>(key: string) : undefined | T
+    +read(o: any) : OptionsQuestion
+    +removeChild(child: string | Item) : void
+    +save() : any
+    +setFactValue(val: string | number, i18nContext: I18nContext, timestamp: number) : void
+    +setSuggestOnly(val: boolean) : void
+    +validate(ctx: ExecutionContext) : ValidationContext
+}
+"OptionsQuestion" <|-- "LikertQuestion"
+@enduml

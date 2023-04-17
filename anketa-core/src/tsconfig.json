@@ -24,10 +24,19 @@
     "outDir": "../dist"
   },
   "typedocOptions": {
+    "basePath": "src",
     "entryPoints": [
       "index.ts"
     ],
-    "out": "../docs"
+    "out": "../docs",
+    "umlClassDiagram": {
+      "type": "detailed",
+      "location": "local",
+      "format": "svg",
+      "remoteBaseUrl ": "https://kroki.dateo.io",
+      "createPlantUmlFiles": false,
+      "verboseOutput": false
+    }
   },
    "exclude": [
     "node_modules",

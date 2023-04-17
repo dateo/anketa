@@ -1,0 +1,84 @@
+@startuml
+skinparam BackgroundColor transparent
+hide empty methods
+hide empty fields
+abstract class "Validator" {
+    +_type : ValidatorType
+    +read(o: any) : Validator
+    +save() : any
+    +validate(ctx: ExecutionContext, fact: Fact<EvaluatorValue>) : ValidationContext
+}
+interface "Serializable" {
+    +read : Function
+    +save : Function
+}
+"Serializable" <|.. "Validator"
+class "MarkdownValidator" {
+    +maxLength : number
+    +minLength : number
+    {static} +text_errors_multiline : "default/validators/text/errors/multiline"
+    {static} +text_errors_pattern : "default/validators/text/errors/pattern"
+    {static} +text_errors_to_long : "default/validators/text/errors/to_long"
+    {static} +text_errors_to_short : "default/validators/text/errors/to_short"
+    +_type : ValidatorType
+    +read(o: any) : MarkdownValidator
+    +save() : any
+    +validate(ctx: ExecutionContext, fact: Fact<EvaluatorValue>) : ValidationContext
+}
+"Validator" <|-- "MarkdownValidator"
+class "TextValidator" {
+    +maxLength : number
+    +minLength : number
+    +multiLine : boolean
+    {static} +text_errors_multiline : "default/validators/text/errors/multiline"
+    {static} +text_errors_pattern : "default/validators/text/errors/pattern"
+    {static} +text_errors_to_long : "default/validators/text/errors/to_long"
+    {static} +text_errors_to_short : "default/validators/text/errors/to_short"
+    +_type : ValidatorType
+    -_pattern : undefined | RegExp
+    -_subType : TextValidatorType
+    +read(o: any) : TextValidator
+    +save() : any
+    +validate(ctx: ExecutionContext, fact: Fact<EvaluatorValue>) : ValidationContext
+}
+"Validator" <|-- "TextValidator"
+class "OptionsValidator" {
+    {static} +errors_not_an_option : string
+    {static} +options_choose : string
+    {static} +options_true_false : string
+    {static} +options_yes_no : string
+    +suggestOnly : boolean
+    +_type : ValidatorType
+    -multiple_choice : boolean
+    -_options : Options
+    +read(o: any) : OptionsValidator
+    +save() : any
+    +validate(ctx: ExecutionContext, fact: Fact<EvaluatorValue>) : ValidationContext
+}
+"Validator" <|-- "OptionsValidator"
+class "NumericValidator" {
+    +max : number
+    +min : number
+    {static} +numeric_errors_nan : "default/validators/numeric/errors/nan"
+    {static} +numeric_errors_to_high : "default/validators/numeric/errors/to_long"
+    {static} +numeric_errors_to_low : "default/validators/numeric/errors/to_short"
+    +_type : ValidatorType
+    #_decimals : number
+    +read(o: any) : NumericValidator
+    +save() : any
+    +validate(ctx: ExecutionContext, fact: Fact<EvaluatorValue>) : ValidationContext
+}
+"Validator" <|-- "NumericValidator"
+class "DateValidator" {
+    +max : Date
+    +min : Date
+    {static} +numeric_errors_nan : "default/validators/numeric/errors/nan"
+    {static} +numeric_errors_to_high : "default/validators/numeric/errors/to_long"
+    {static} +numeric_errors_to_low : "default/validators/numeric/errors/to_short"
+    +_type : ValidatorType
+    +read(o: any) : DateValidator
+    +save() : any
+    +validate(ctx: ExecutionContext, fact: Fact<EvaluatorValue>) : ValidationContext
+}
+"Validator" <|-- "DateValidator"
+@enduml

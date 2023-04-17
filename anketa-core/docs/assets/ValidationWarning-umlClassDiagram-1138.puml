@@ -1,0 +1,28 @@
+@startuml
+skinparam BackgroundColor transparent
+hide empty methods
+hide empty fields
+class "ValidationWarning" {
+    +cause : unknown
+    +detail : TextMessage
+    +message : string
+    +name : string
+    {static} +prepareStackTrace : Function
+    +severity : Severity
+    +source : any
+    +stack : string
+    {static} +stackTraceLimit : number
+    +summary : TextMessage
+    {static} +captureStackTrace(targetObject: object, constructorOpt: Function) : void
+}
+class "Error"
+hide "Error" circle
+"Error" <|-- "ValidationWarning"
+interface "DiagnosticInfo" {
+    +detail : TextMessage
+    +severity : Severity
+    +source : any
+    +summary : TextMessage
+}
+"DiagnosticInfo" <|.. "ValidationWarning"
+@enduml

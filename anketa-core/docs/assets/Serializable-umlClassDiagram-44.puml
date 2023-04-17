@@ -1,0 +1,140 @@
+@startuml
+skinparam BackgroundColor transparent
+left to right direction
+hide empty methods
+hide empty fields
+interface "Serializable" {
+    +read : Function
+    +save : Function
+}
+interface "Hierarchical" {
+    +children : HierarchyObjectCollection<Hierarchical>
+    +id : string
+    +inPath : Function
+    +parent : undefined | Hierarchical
+    +path : string
+    +read : Function
+    +save : Function
+}
+"Serializable" <|-- "Hierarchical"
+class "ComplexValue" {
+    +_type : string
+    +apply(init: any) : void
+    +getForm() : Catalog
+    +read(o: any) : ComplexValue
+    +save() : any
+    +toString() : string
+}
+"Serializable" <|.. "ComplexValue"
+class "Evaluator<T>" {
+    +dependencies : string[]
+    +getter : getter<T>
+    +isEvaluator : boolean
+    +script : Expression | VMScript
+    +setter : setter
+    +_previousResult : T
+    +_result : EvaluatorValue
+    -_formula : string
+    +asEvaluatorValue(val: any) : EvaluatorValue
+    +isEvaluatorValue(val: any) : boolean
+    +read(o: any) : Evaluator<T>
+    +save() : any
+    +toString() : string
+    -parseScript(formula: string) : Program
+}
+"Serializable" <|.. "Evaluator<T>"
+class "Fact<T>" {
+    +raw : FactValue
+    +timestamp : number
+    +getDateValue(i18nContext: I18nContext) : Date
+    +getFloatValue(i18nContext: I18nContext) : number
+    +getIntValue(i18nContext: I18nContext) : number
+    +getMomentValue(i18nContext: I18nContext) : Moment
+    +getStrValue(i18nContext: I18nContext) : string
+    +read(o: any) : Fact<T>
+    +render(ctx: I18nContext) : string
+    +save() : any
+    +setValue(val: string | T, i18nContext: I18nContext, timestamp: number) : void
+    +toString() : string
+}
+"Serializable" <|.. "Fact<T>"
+class "HierarchyObjectCollection<T>" {
+    +isHierarchyCollection : boolean
+    +t : Function
+    +[toStringTag] : string
+    -items : Map<string, Hierarchical>
+    +add(key: string, item: T) : void
+    +clear() : void
+    +delete(key: string) : boolean
+    +entries() : IterableIterator<[string, Hierarchical]>
+    +forAny(callbackfn: Function, thisArg: any) : void
+    +forEach(callbackfn: Function, thisArg: any) : void
+    +get(key: string) : undefined | Hierarchical
+    +getFlatMap(target: Map<string, T>) : Map<string, T>
+    +has(key: string) : boolean
+    +keys() : IterableIterator<string>
+    {static} +load(o: any) : HierarchyObjectCollection<Item>
+    +pathes() : IterableIterator<string>
+    +read(o: any, parent: any) : HierarchyObjectCollection<T>
+    +save() : any
+    +set(key: string, value: T) : HierarchyObjectCollection<T>
+    +values() : IterableIterator<Hierarchical>
+    +[iterator]() : IterableIterator<[string, Hierarchical]>
+}
+"Serializable" <|.. "HierarchyObjectCollection<T>"
+class "Message" {
+    +id : string
+    -translations : Map<string, string>
+    +getTranslation(language: string, strict: boolean) : string
+    {static} +load(o: any) : Message
+    +read(o: any) : Message
+    +render(context: any) : string
+    +save() : any
+    +setTranslation(language: string, message: string) : void
+    +toString() : string
+}
+"Serializable" <|.. "Message"
+class "MessageCollection" {
+    {static} +cancel : "default.cancel"
+    {static} +edit : "default.edit"
+    {static} +Global : MessageCollection
+    +items : Map<string, Message>
+    {static} +lib_name : "default.library"
+    {static} +save : "default.save"
+    +add(path: string, item: Message) : Map<string, Message>
+    +entries() : IterableIterator<[string, Message]>
+    +get(path: string) : undefined | Message
+    +getOptions(options: Options) : OptionMap
+    +has(path: string) : boolean
+    +keys() : IterableIterator<string>
+    +messagesWithPrefix(prefix: string) : Map<string, Message>
+    +read(o: any) : MessageCollection
+    +readObject(path: string, o: any) : void
+    +save() : any
+    +set(path: string, value: Message) : MessageCollection
+    +setTranslations(path: string, translations: Translations) : MessageCollection
+    +values() : IterableIterator<Message>
+}
+"Serializable" <|.. "MessageCollection"
+class "PathSegment" {
+    +_id : string
+    +read(o: any) : PathSegment
+    +save() : any
+}
+"Serializable" <|.. "PathSegment"
+class "Translation" {
+    +language : string
+    +message : string
+    +read(o: any) : void
+    +save() : any
+    +toString() : string
+}
+"Serializable" <|.. "Translation"
+abstract class "Validator" {
+    +_type : ValidatorType
+    +read(o: any) : Validator
+    +save() : any
+    +validate(ctx: ExecutionContext, fact: Fact<EvaluatorValue>) : ValidationContext
+}
+"Serializable" <|.. "Validator"
+@enduml

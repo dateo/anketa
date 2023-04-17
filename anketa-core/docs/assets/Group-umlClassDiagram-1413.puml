@@ -1,0 +1,126 @@
+@startuml
+skinparam BackgroundColor transparent
+hide empty methods
+hide empty fields
+class "Group" {
+    +attributes : Map<string, any>
+    +children : HierarchyObjectCollection<Item>
+    +description : TextMessage
+    +help : TextMessage
+    +isHierarchyObject : boolean
+    +parent : undefined | Item
+    +visible : boolean
+    +visibleEvaluator : Evaluator<boolean>
+    +_id : string
+    +_type : ItemType
+    +addChild(item: Item) : void
+    +containsChild(child: string | Item) : boolean
+    +inPath(path: string) : boolean
+    +item<T>(key: string) : undefined | T
+    +read(o: any) : Group
+    +removeChild(child: string | Item) : void
+    +save() : any
+}
+abstract class "Item" {
+    +attributes : Map<string, any>
+    +children : HierarchyObjectCollection<Item>
+    +isHierarchyObject : boolean
+    +parent : undefined | Item
+    +_id : string
+    +_type : ItemType
+    -_title : TextMessage
+    +addChild(item: Item) : void
+    +containsChild(child: string | Item) : boolean
+    +inPath(path: string) : boolean
+    +item<T>(key: string) : undefined | T
+    +read(o: any) : Item
+    +removeChild(child: string | Item) : void
+    +save() : any
+}
+"Item" <|-- "Group"
+class "Page" {
+    +attributes : Map<string, any>
+    +children : HierarchyObjectCollection<Item>
+    +description : TextMessage
+    +help : TextMessage
+    +isHierarchyObject : boolean
+    +parent : undefined | Item
+    +visible : boolean
+    +visibleEvaluator : Evaluator<boolean>
+    +_id : string
+    +_type : ItemType
+    +addChild(item: Item) : void
+    +containsChild(child: string | Item) : boolean
+    +inPath(path: string) : boolean
+    +item<T>(key: string) : undefined | T
+    +read(o: any) : Page
+    +removeChild(child: string | Item) : void
+    +save() : any
+}
+"Group" <|-- "Page"
+class "Row" {
+    +attributes : Map<string, any>
+    +children : HierarchyObjectCollection<Item>
+    +description : TextMessage
+    +help : TextMessage
+    +isHierarchyObject : boolean
+    +parent : undefined | Item
+    +visible : boolean
+    +visibleEvaluator : Evaluator<boolean>
+    +_id : string
+    +_type : ItemType
+    +addChild(item: Item) : void
+    +containsChild(child: string | Item) : boolean
+    +inPath(path: string) : boolean
+    +item<T>(key: string) : undefined | T
+    +read(o: any) : Row
+    +removeChild(child: string | Item) : void
+    +save() : any
+}
+"Group" <|-- "Row"
+class "Matrix" {
+    +attributes : Map<string, any>
+    +children : HierarchyObjectCollection<Item>
+    +description : TextMessage
+    +help : TextMessage
+    +isHierarchyObject : boolean
+    +parent : undefined | Item
+    +visible : boolean
+    +visibleEvaluator : Evaluator<boolean>
+    +_id : string
+    +_type : ItemType
+    +addChild(item: Item) : void
+    +containsChild(child: string | Item) : boolean
+    +inPath(path: string) : boolean
+    +item<T>(key: string) : undefined | T
+    +read(o: any) : Matrix
+    +removeChild(child: string | Item) : void
+    +save() : any
+}
+"Group" <|-- "Matrix"
+class "Section" {
+    +attributes : Map<string, any>
+    +children : HierarchyObjectCollection<Item>
+    +description : TextMessage
+    +expanded : boolean
+    +expandedEvaluator : Evaluator<boolean>
+    +help : TextMessage
+    +isHierarchyObject : boolean
+    +navVisible : undefined | boolean
+    +navVisibleEvaluator : Evaluator<boolean>
+    +parent : undefined | Item
+    +sectionType : SectionType
+    +visible : boolean
+    +visibleEvaluator : Evaluator<boolean>
+    +_id : string
+    +_type : ItemType
+    +addChild(item: Item) : void
+    +containsChild(child: string | Item) : boolean
+    +inPath(path: string) : boolean
+    +item<T>(key: string) : undefined | T
+    +read(o: any) : Section
+    +removeChild(child: string | Item) : void
+    +save() : any
+}
+"Group" <|-- "Section"
+@enduml

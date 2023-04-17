@@ -1,0 +1,49 @@
+@startuml
+skinparam BackgroundColor transparent
+hide empty methods
+hide empty fields
+class "Section" {
+    +attributes : Map<string, any>
+    +children : HierarchyObjectCollection<Item>
+    +description : TextMessage
+    +expanded : boolean
+    +expandedEvaluator : Evaluator<boolean>
+    +help : TextMessage
+    +isHierarchyObject : boolean
+    +navVisible : undefined | boolean
+    +navVisibleEvaluator : Evaluator<boolean>
+    +parent : undefined | Item
+    +sectionType : SectionType
+    +visible : boolean
+    +visibleEvaluator : Evaluator<boolean>
+    +_id : string
+    +_type : ItemType
+    +addChild(item: Item) : void
+    +containsChild(child: string | Item) : boolean
+    +inPath(path: string) : boolean
+    +item<T>(key: string) : undefined | T
+    +read(o: any) : Section
+    +removeChild(child: string | Item) : void
+    +save() : any
+}
+class "Group" {
+    +attributes : Map<string, any>
+    +children : HierarchyObjectCollection<Item>
+    +description : TextMessage
+    +help : TextMessage
+    +isHierarchyObject : boolean
+    +parent : undefined | Item
+    +visible : boolean
+    +visibleEvaluator : Evaluator<boolean>
+    +_id : string
+    +_type : ItemType
+    +addChild(item: Item) : void
+    +containsChild(child: string | Item) : boolean
+    +inPath(path: string) : boolean
+    +item<T>(key: string) : undefined | T
+    +read(o: any) : Group
+    +removeChild(child: string | Item) : void
+    +save() : any
+}
+"Group" <|-- "Section"
+@enduml

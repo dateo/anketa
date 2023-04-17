@@ -1,0 +1,18 @@
+@startuml
+skinparam BackgroundColor transparent
+hide empty methods
+hide empty fields
+class "Diagnostic" {
+    +detail : TextMessage
+    +severity : Severity
+    +source : any
+    +summary : TextMessage
+}
+interface "DiagnosticInfo" {
+    +detail : TextMessage
+    +severity : Severity
+    +source : any
+    +summary : TextMessage
+}
+"DiagnosticInfo" <|.. "Diagnostic"
+@enduml

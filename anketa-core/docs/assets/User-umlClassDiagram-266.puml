@@ -1,0 +1,26 @@
+@startuml
+skinparam BackgroundColor transparent
+hide empty methods
+hide empty fields
+class "User" {
+    +firstname : string
+    +surname : string
+    +userid : string
+    +_type : string
+    +apply(init: any) : void
+    +getForm() : Catalog
+    {static} +getForm() : Catalog
+    +read(o: any) : User
+    +save() : any
+    +toString() : string
+}
+class "ComplexValue" {
+    +_type : string
+    +apply(init: any) : void
+    +getForm() : Catalog
+    +read(o: any) : ComplexValue
+    +save() : any
+    +toString() : string
+}
+"ComplexValue" <|-- "User"
+@enduml

@@ -1,0 +1,17 @@
+@startuml
+skinparam BackgroundColor transparent
+hide empty methods
+hide empty fields
+class "Translation" {
+    +language : string
+    +message : string
+    +read(o: any) : void
+    +save() : any
+    +toString() : string
+}
+interface "Serializable" {
+    +read : Function
+    +save : Function
+}
+"Serializable" <|.. "Translation"
+@enduml
