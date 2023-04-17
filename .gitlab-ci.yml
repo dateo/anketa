@@ -14,6 +14,9 @@ default:
   tags:
     - dateo
     - dev
+  before_script:
+    - ls -al
+    - find ./  -name "*"  
 
 cache:
   key: "$CI_COMMIT_REF_SLUG"
@@ -28,6 +31,11 @@ stages:
 build-node:
   # Version number in package.json has to match repository tag $CI_COMMIT_TAG
   stage: build
+  cache:
+    key: "$CI_COMMIT_REF_SLUG"
+    paths:
+      - anketa-ui/build
+
   script: 
     - cd anketa-core
     - !reference [.node-prepare, script]
@@ -37,4 +45,5 @@ build-node:
     - !reference [.node-build, script]
     - cd ../
     - echo pwd
-    - ls -al
+    - ls -al anketa-ui
+    - ls -al anketa-ui/dist
