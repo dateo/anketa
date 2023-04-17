@@ -84,7 +84,7 @@ export default function KeycloakAuth (): JSX.Element {
       })
   }, [keycloak])
   return (
-    <div>
+    <div style={{ display: 'none' }}>
       <button
         /* eslint-disable @typescript-eslint/no-floating-promises */
         onClick={() => {

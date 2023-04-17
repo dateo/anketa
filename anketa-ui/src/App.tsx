@@ -1,6 +1,8 @@
 import './App.css'
 import React, { useState } from 'react'
 
+import KeycloakAuth from './auth'
+
 import {
   EuiPage,
   EuiPageBody,
@@ -8,7 +10,11 @@ import {
   EuiPageHeaderSection,
   EuiTitle,
   EuiButtonGroup,
-  EuiFlexGroup, EuiFlexItem, EuiButton, EuiI18n, EuiPageSideBar
+  EuiFlexGroup,
+  EuiFlexItem,
+  EuiButton,
+  EuiI18n,
+  EuiPageSideBar
 } from '@elastic/eui'
 
 import { AnketaContextProvider, CatalogCard } from './components'
@@ -61,44 +67,56 @@ function App (): JSX.Element {
 
   return (
     <EuiPage>
-    <AnketaContextProvider locale={language} catalog={ catalog }>
-      <EuiPageSideBar paddingSize="l" sticky style={{ minWidth: '30em', width: '35em' }}>
-        <CatalogTree>
-        </CatalogTree>
-      </EuiPageSideBar>
-      < EuiPageBody component="div" className="oui-fullHeight">
-        <EuiPageHeader>
-          <EuiPageHeaderSection>
-            <EuiTitle size="l" >
-              <h1>{APP_NAME}</h1>
-            </EuiTitle>
-          </EuiPageHeaderSection>
-          <EuiPageHeaderSection>
-           <EuiFlexGroup gutterSize="s" alignItems="center">
-            <EuiFlexItem>
-              <EuiButtonGroup
-                options={ catalogButtons }
-                onChange={ (id: string) => { onSelectCatalog(id) } }
-                legend="Catalog"
-                color="primary"
-                idToSelectedMap={toggleIdToSelectedMap}
-                type="multi">
-              </EuiButtonGroup>
-            </EuiFlexItem>
-            <EuiFlexItem grow={false}>
-                <EuiButton fill={language === 'en-us'} onClick={ () => { setLanguage('en-us') }}>
-                <EuiI18n token="euiContext.english" default="English" />
-              </EuiButton>
-            </EuiFlexItem>
-            <EuiFlexItem grow={false}>
-              <EuiButton fill={language === 'de-de'} onClick={ () => { setLanguage('de-de') }}>
-                <EuiI18n token="euiContext.german" default="Deutsch" />
-                </EuiButton>
-            </EuiFlexItem>
-           </EuiFlexGroup>
-          </EuiPageHeaderSection>
-        </EuiPageHeader>
-            <CatalogCard/>
+      <KeycloakAuth/>
+      <AnketaContextProvider locale={language} catalog={catalog}>
+        <EuiPageSideBar paddingSize="l" sticky style={{ minWidth: '30em', width: '35em' }}>
+          <CatalogTree></CatalogTree>
+        </EuiPageSideBar>
+        <EuiPageBody component="div" className="oui-fullHeight">
+          <EuiPageHeader>
+            <EuiPageHeaderSection>
+              <EuiTitle size="l">
+                <h1>{APP_NAME}</h1>
+              </EuiTitle>
+            </EuiPageHeaderSection>
+            <EuiPageHeaderSection>
+              <EuiFlexGroup gutterSize="s" alignItems="center">
+                <EuiFlexItem>
+                  <EuiButtonGroup
+                    options={catalogButtons}
+                    onChange={(id: string) => {
+                      onSelectCatalog(id)
+                    }}
+                    legend="Catalog"
+                    color="primary"
+                    idToSelectedMap={toggleIdToSelectedMap}
+                    type="multi"
+                  ></EuiButtonGroup>
+                </EuiFlexItem>
+                <EuiFlexItem grow={false}>
+                  <EuiButton
+                    fill={language === 'en-us'}
+                    onClick={() => {
+                      setLanguage('en-us')
+                    }}
+                  >
+                    <EuiI18n token="euiContext.english" default="English" />
+                  </EuiButton>
+                </EuiFlexItem>
+                <EuiFlexItem grow={false}>
+                  <EuiButton
+                    fill={language === 'de-de'}
+                    onClick={() => {
+                      setLanguage('de-de')
+                    }}
+                  >
+                    <EuiI18n token="euiContext.german" default="Deutsch" />
+                  </EuiButton>
+                </EuiFlexItem>
+              </EuiFlexGroup>
+            </EuiPageHeaderSection>
+          </EuiPageHeader>
+          <CatalogCard />
         </EuiPageBody>
       </AnketaContextProvider>
     </EuiPage>
