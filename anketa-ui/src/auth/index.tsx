@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import Keycloak from 'keycloak-js'
 
 export default function KeycloakAuth (): JSX.Element {
@@ -71,20 +71,18 @@ export default function KeycloakAuth (): JSX.Element {
     flow: 'standard'
   }
 
-  keycloak
-    .init(initOptions)
-    .then((authenticated: boolean) => {
-      console.warn(authenticated)
-      output('Init Success (' + (authenticated ? 'Authenticated' : 'Not Authenticated') + ')')
-      authenticated ? loadProfile() : <></>
-    })
-    .catch((err: Error) => {
-      output('Init Error' + err.message)
-    })
-  if (document.getElementById('output')?.innerHTML === 'Not Authenticated') {
-    loadProfile()
-  }
-
+  useEffect(() => {
+    keycloak
+      .init(initOptions)
+      .then(async (authenticated) => {
+        console.warn('authenticated: ', authenticated)
+        output('Init Success (' + (authenticated ? 'Authenticated' : 'Not Authenticated') + ')')
+        authenticated ? loadProfile() : await keycloak.login()
+      })
+      .catch((err) => {
+        output(err.message)
+      })
+  }, [keycloak])
   return (
     <div>
       <button
@@ -96,6 +94,7 @@ export default function KeycloakAuth (): JSX.Element {
       >
         Login
       </button>
+      <br />
       <button
         onClick={() => {
           loadProfile()
