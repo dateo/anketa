@@ -16,6 +16,7 @@
     "@types/react": "^16.9.34",
     "@types/react-dom": "^16.9.6",
     "buffer": "^6.0.3",
+    "keycloak-js": "^21.0.2",
     "mermaid": "^10.0.2",
     "moment": "^2.29.4",
     "moment-timezone": "^0.5.40",
@@ -36,7 +37,7 @@
     "web-vitals": "^3.1.1"
   },
   "scripts": {
-    "start": "react-scripts start",
+    "start": "PORT=3000 HTTPS=true SSL_CRT_FILE=./cert/noerkelit.online_ssl_certificate.cer SSL_KEY_FILE=./cert/_.noerkelit.online_private_key.key react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
