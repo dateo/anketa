@@ -30,8 +30,10 @@ build-node:
   stage: build
   script: 
     - cd anketa-core
+    - !reference [.node-prepare, script]
     - !reference [.node-build, script]
     - cd ../anketa-ui
+    - !reference [.node-prepare, script]
     - !reference [.node-build, script]
     - cd ../
     - ls -al anketa-ui/build
