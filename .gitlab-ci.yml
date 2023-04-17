@@ -43,7 +43,3 @@ build-node:
     - cd ../anketa-ui
     - !reference [.node-prepare, script]
     - !reference [.node-build, script]
-    - cd ../
-    - echo pwd
-    - ls -al anketa-ui
-    - ls -al anketa-ui/dist
