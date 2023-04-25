@@ -13,6 +13,12 @@
 		},
 		{
 			"path": "../../anketa-bsi"
+		},
+		{
+			"path": "../../../../infrastructure/exanio/genesis/test/920-apps"
+		},
+		{
+			"path": "../../../../infrastructure/exanio/genesis/test/890-anketa"
 		}
 	],
 	"settings": {
