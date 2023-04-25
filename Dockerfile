@@ -12,7 +12,6 @@ http { \n\
  \n\
     server { \n\
         listen 8080; \n\
-        listen [::]:8080; \n\
  \n\
         resolver 127.0.0.11; \n\
         autoindex off; \n\

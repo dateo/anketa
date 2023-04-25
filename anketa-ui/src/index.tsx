@@ -21,7 +21,7 @@ import 'moment/locale/de-at'
 Sentry.init({
   dsn: 'https://2c8b22ca99e74eb1bcfbf72589590eaf@sentry.genesis.exanio.cloud/21',
   integrations: [new BrowserTracing()],
-
+  environment: (location.hostname === 'localhost' || location.hostname === '127.0.0.1') ? 'Development' : 'Production',
   // Set tracesSampleRate to 1.0 to capture 100%
   // of transactions for performance monitoring.
   // We recommend adjusting this value in production
