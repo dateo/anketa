@@ -99,7 +99,7 @@ export const KeycloakAuth = ({ children }: KeycloakContextProviderProps): JSX.El
       })
       .catch((err) => {
         setProfile(undefined)
-        console.warn(err.message)
+        console.warn(err)
       })
   }, [keycloak, loadProfile, setProfile])
 
