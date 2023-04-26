@@ -27,6 +27,7 @@ stages:
   - validate
   - build
   - docker-release
+  - rolout
 
 build-node:
   # Version number in package.json has to match repository tag $CI_COMMIT_TAG
@@ -43,3 +44,10 @@ build-node:
     - cd ../anketa-ui
     - !reference [.node-prepare, script]
     - !reference [.node-build, script]
+
+trigger-rolout:
+  stage: rolout
+  trigger:
+    project: infrastructure/exanio/genesis/test/890-anketa  
+    only: 
+      - main
