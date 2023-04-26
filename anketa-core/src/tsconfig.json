@@ -24,13 +24,31 @@
     "outDir": "../dist"
   },
   "typedocOptions": {
+    "basePath": "src",
     "entryPoints": [
       "index.ts"
     ],
-    "out": "../docs"
+    "out": "../docs",
+    "umlClassDiagram": {
+      "type": "detailed",
+      "umlHierarchy": "alldetail",
+      "umlHierarchyDepthDown": "-1",
+      "umlHierarchyDepthUp": "-1",
+      "location": "local",
+      "format": "svg",
+      "remoteBaseUrl ": "https://kroki.dateo.io",
+      "createPlantUmlFiles": false,
+      "verboseOutput": false
+    },
+    "plantuml": {
+      "umlHierarchy": "alldetail",
+      "umlHierarchyDepthDown": "-1",
+      "umlHierarchyDepthUp": "-1",
+      "umlLocation ": "https://kroki.dateo.io"
+    }
   },
    "exclude": [
-    "node_modules", 
+    "node_modules",
     "**/*.test.ts"
   ],
   "references": [      // this is how we declare a dependency from

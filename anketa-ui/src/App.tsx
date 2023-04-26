@@ -1,5 +1,7 @@
 import './App.css'
 import React, { useState } from 'react'
+import * as Sentry from '@sentry/react'
+import { KeycloakAuth, Avatar } from './auth'
 
 import {
   EuiPage,
@@ -8,7 +10,11 @@ import {
   EuiPageHeaderSection,
   EuiTitle,
   EuiButtonGroup,
-  EuiFlexGroup, EuiFlexItem, EuiButton, EuiI18n, EuiPageSideBar
+  EuiFlexGroup,
+  EuiFlexItem,
+  EuiButton,
+  EuiI18n,
+  EuiPageSideBar
 } from '@elastic/eui'
 
 import { AnketaContextProvider, CatalogCard } from './components'
@@ -21,9 +27,31 @@ import { Catalog } from 'anketa-core'
 
 function App (): JSX.Element {
   /* Bsi2023Catalog.instance */
-  const [language, setLanguage] = useState('de-de')
-  const [catalog, setCatalog] = useState(Catalog.default.clone())
+  const [language, _setLanguage] = useState('de-de')
+  const [catalog, _setCatalog] = useState(Catalog.default.clone())
   const [toggleIdToSelectedMap, setToggleIdToSelectedMap] = useState({ default: true } as any)
+
+  const updateSentryContext = (): void => {
+    Sentry.setContext('anketa', {
+      locale: language,
+      catalog: catalog ? catalog.id : 'N/A'
+    })
+  }
+
+  const setCatalog = (catalog: Catalog): void => {
+    _setCatalog(catalog)
+    updateSentryContext()
+  }
+  const setLanguage = (lang: string): void => {
+    _setLanguage(lang)
+    updateSentryContext()
+  }
+
+  const FallbackComponent = (): JSX.Element => {
+    return (
+      <div>An error has occured</div>
+    )
+  }
 
   const catalogButtons = [
     {
@@ -61,46 +89,64 @@ function App (): JSX.Element {
 
   return (
     <EuiPage>
-    <AnketaContextProvider locale={language} catalog={ catalog }>
-      <EuiPageSideBar paddingSize="l" sticky style={{ minWidth: '30em', width: '35em' }}>
-        <CatalogTree>
-        </CatalogTree>
-      </EuiPageSideBar>
-      < EuiPageBody component="div" className="oui-fullHeight">
-        <EuiPageHeader>
-          <EuiPageHeaderSection>
-            <EuiTitle size="l" >
-              <h1>{APP_NAME}</h1>
-            </EuiTitle>
-          </EuiPageHeaderSection>
-          <EuiPageHeaderSection>
-           <EuiFlexGroup gutterSize="s" alignItems="center">
-            <EuiFlexItem>
-              <EuiButtonGroup
-                options={ catalogButtons }
-                onChange={ (id: string) => { onSelectCatalog(id) } }
-                legend="Catalog"
-                color="primary"
-                idToSelectedMap={toggleIdToSelectedMap}
-                type="multi">
-              </EuiButtonGroup>
-            </EuiFlexItem>
-            <EuiFlexItem grow={false}>
-                <EuiButton fill={language === 'en-us'} onClick={ () => { setLanguage('en-us') }}>
-                <EuiI18n token="euiContext.english" default="English" />
-              </EuiButton>
-            </EuiFlexItem>
-            <EuiFlexItem grow={false}>
-              <EuiButton fill={language === 'de-de'} onClick={ () => { setLanguage('de-de') }}>
-                <EuiI18n token="euiContext.german" default="Deutsch" />
-                </EuiButton>
-              </EuiFlexItem>
-            </EuiFlexGroup>
-          </EuiPageHeaderSection>
-        </EuiPageHeader>
-            <CatalogCard/>
-        </EuiPageBody>
-      </AnketaContextProvider>
+      <Sentry.ErrorBoundary fallback={FallbackComponent} showDialog>
+      <KeycloakAuth>
+        <AnketaContextProvider locale={language} catalog={catalog}>
+          <EuiPageSideBar paddingSize="l" sticky style={{ minWidth: '30em', width: '35em' }}>
+            <CatalogTree></CatalogTree>
+          </EuiPageSideBar>
+          <EuiPageBody component="div" className="oui-fullHeight">
+            <EuiPageHeader>
+              <EuiPageHeaderSection>
+                <EuiTitle size="l">
+                  <h1>{APP_NAME}</h1>
+                </EuiTitle>
+              </EuiPageHeaderSection>
+              <EuiPageHeaderSection>
+                <EuiFlexGroup gutterSize="s" alignItems="center">
+                  <EuiFlexItem>
+                    <EuiButtonGroup
+                      options={catalogButtons}
+                      onChange={(id: string) => {
+                        onSelectCatalog(id)
+                      }}
+                      legend="Catalog"
+                      color="primary"
+                      idToSelectedMap={toggleIdToSelectedMap}
+                      type="multi"
+                    ></EuiButtonGroup>
+                  </EuiFlexItem>
+                  <EuiFlexItem grow={false}>
+                    <EuiButton
+                      fill={language === 'en-us'}
+                      onClick={() => {
+                        setLanguage('en-us')
+                      }}
+                    >
+                      <EuiI18n token="euiContext.english" default="English" />
+                    </EuiButton>
+                  </EuiFlexItem>
+                  <EuiFlexItem grow={false}>
+                    <EuiButton
+                      fill={language === 'de-de'}
+                      onClick={() => {
+                        setLanguage('de-de')
+                      }}
+                    >
+                      <EuiI18n token="euiContext.german" default="Deutsch" />
+                    </EuiButton>
+                  </EuiFlexItem>
+                  <EuiFlexItem>
+                    <Avatar></Avatar>
+                  </EuiFlexItem>
+                </EuiFlexGroup>
+              </EuiPageHeaderSection>
+            </EuiPageHeader>
+            <CatalogCard />
+          </EuiPageBody>
+        </AnketaContextProvider>
+      </KeycloakAuth>
+      </Sentry.ErrorBoundary>
     </EuiPage>
   )
 }

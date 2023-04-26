@@ -5,34 +5,39 @@ export type InitFunction = new (init?: any) => ComplexValue
 export type GetFormFunction = () => Catalog
 
 export interface ComplexTypeRegistrationInfo {
+  name: string
   Constructor: InitFunction
   form: GetFormFunction
 }
 
-class Factory {
-  registeredClasses = new Map<string, ComplexTypeRegistrationInfo>()
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class ComplexFactory {
+  private static readonly registeredClasses = new Map<string, ComplexTypeRegistrationInfo>()
+  private static readonly instanceid = new Date().getTime()
 
-  public registerClass (info: ComplexTypeRegistrationInfo): void {
-    this.registeredClasses.set(info.Constructor.name, info)
+  public static registerClass (info: ComplexTypeRegistrationInfo): void {
+    console.log('registerClass', ComplexFactory.instanceid, info)
+    ComplexFactory.registeredClasses.set(info.name, info)
+  } 
+
+  public static isClassRegistered (name: string): boolean {
+    console.log('isClassRegistered', ComplexFactory.instanceid, name)
+    return ComplexFactory.registeredClasses.has(name)
   }
 
-  public isClassRegistered (name: string): boolean {
-    return this.registeredClasses.has(name)
-  }
-
-  public getForm (name: string): Catalog {
-    const registrationInfo = this.registeredClasses.get(name)
+  public static getForm (name: string): Catalog {
+    const registrationInfo = ComplexFactory.registeredClasses.get(name)
     if (!registrationInfo) {
       throw new Error('Unknown Class ' + name)
     }
     return registrationInfo.form()
   }
 
-  public new<T extends ComplexValue>(name: string, init?: any): T {
-    if (!this.registeredClasses.has(name)) {
+  public static new<T extends ComplexValue>(name: string, init?: any): T {
+    if (!ComplexFactory.registeredClasses.has(name)) {
       throw new Error('Unknown Class ' + name)
     }
-    const registrationInfo = this.registeredClasses.get(name) as ComplexTypeRegistrationInfo
+    const registrationInfo = ComplexFactory.registeredClasses.get(name) as ComplexTypeRegistrationInfo
     if (!registrationInfo) {
       throw new Error('Unknown Class ' + name)
     }
@@ -40,5 +45,3 @@ class Factory {
     return result
   }
 }
-
-export const ComplexFactory = new Factory()

@@ -26,12 +26,6 @@
     "outDir": "./",
     "composite": true
   },
-  "typedocOptions": {
-    "entryPoints": [
-      "index.ts"
-    ],
-    "out": "docs"
-  },
   "files" : [
     "package.json"
   ],
