@@ -49,5 +49,5 @@ trigger-rolout:
   stage: rolout
   trigger:
     project: infrastructure/exanio/genesis/test/890-anketa  
-    only: 
-      - main
+  only: 
+    - main
