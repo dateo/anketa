@@ -1,11 +1,12 @@
 import React, { type ReactNode, createContext, useState, useEffect } from 'react'
 import { EuiContext } from '@elastic/eui'
-import { Item, ExecutionContext, I18nContext, Catalog, ItemType, type Hierarchical, Question, type Section, type Row, type Matrix, type Group } from 'anketa-core'
+import { Item, ExecutionContext, I18nContext, Catalog, ItemType, type Hierarchical, Question, type Section, type Row, type Matrix, type Group, type Text } from 'anketa-core'
 import { GroupCard } from '../group_card'
 import { RowCard } from '../row_card'
 import { QuestionCard } from '../question_card'
 import { MatrixCard } from '../matrix_card'
 import { SectionCard } from '../section_card'
+import { TextCard } from '../text_card'
 
 export const EvaluationContext = createContext({
   evaluationId: 0,
@@ -79,6 +80,9 @@ export class AnketaEuiContext extends ExecutionContext {
         }
         if (child.type === ItemType.Group) {
           result.push(<GroupCard key={child.path} group={child as Group}></GroupCard>)
+        }
+        if (child.type === ItemType.Text) {
+          result.push(<TextCard key={child.path} text={child as Text}></TextCard>)
         }
         if (child.type === ItemType.Section) {
           const inPath = !rootPath || child.inPath(rootPath ?? 'x')

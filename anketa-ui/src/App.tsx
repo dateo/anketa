@@ -12,9 +12,8 @@ import {
   EuiButtonGroup,
   EuiFlexGroup,
   EuiFlexItem,
-  EuiButton,
-  EuiI18n,
-  EuiPageSideBar
+  EuiPageSideBar,
+  useEuiI18n
 } from '@elastic/eui'
 
 import { AnketaContextProvider, CatalogCard } from './components'
@@ -30,6 +29,7 @@ function App (): JSX.Element {
   const [language, _setLanguage] = useState('de-de')
   const [catalog, _setCatalog] = useState(Catalog.default.clone())
   const [toggleIdToSelectedMap, setToggleIdToSelectedMap] = useState({ default: true } as any)
+  const [toggleIdToSelectedLanguageMap, setToggleIdToSelectedLanguageMap] = useState({ 'de-de': true } as any)
 
   const updateSentryContext = (): void => {
     Sentry.setContext('anketa', {
@@ -44,6 +44,7 @@ function App (): JSX.Element {
   }
   const setLanguage = (lang: string): void => {
     _setLanguage(lang)
+    setToggleIdToSelectedLanguageMap({ [lang]: true })
     updateSentryContext()
   }
 
@@ -65,6 +66,17 @@ function App (): JSX.Element {
     {
       id: 'isms',
       label: 'Isms'
+    }
+  ]
+
+  const languageButtons = [
+    {
+      id: 'en-us',
+      label: useEuiI18n('euiContext.english', 'English')
+    },
+    {
+      id: 'de-de',
+      label: useEuiI18n('euiContext.german', 'Deutsch')
     }
   ]
 
@@ -117,24 +129,15 @@ function App (): JSX.Element {
                     ></EuiButtonGroup>
                   </EuiFlexItem>
                   <EuiFlexItem grow={false}>
-                    <EuiButton
-                      fill={language === 'en-us'}
-                      onClick={() => {
-                        setLanguage('en-us')
-                      }}
-                    >
-                      <EuiI18n token="euiContext.english" default="English" />
-                    </EuiButton>
-                  </EuiFlexItem>
-                  <EuiFlexItem grow={false}>
-                    <EuiButton
-                      fill={language === 'de-de'}
-                      onClick={() => {
-                        setLanguage('de-de')
-                      }}
-                    >
-                      <EuiI18n token="euiContext.german" default="Deutsch" />
-                    </EuiButton>
+                  <EuiButtonGroup
+                    options={languageButtons}
+                    legend="Language"
+                    type="multi"
+                    idToSelectedMap={toggleIdToSelectedLanguageMap}
+                    onChange={(id: string) => {
+                      setLanguage(id)
+                    }}>
+                    </EuiButtonGroup>
                   </EuiFlexItem>
                   <EuiFlexItem>
                     <Avatar></Avatar>

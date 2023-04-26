@@ -1,7 +1,7 @@
 import React, { useContext } from 'react'
 import { EuiText, OuiMarkdownFormat } from '@elastic/eui'
 import { AnketaContext } from '../context_provider'
-import { type Section } from 'anketa-core'
+import { Section } from 'anketa-core'
 import { SectionType } from 'anketa-core/types'
 
 export interface SectionCardProps {
@@ -19,10 +19,25 @@ export const SectionCard = ({ section }: SectionCardProps): JSX.Element => {
     title = <h2 title={ctx.i18nContext.render(section.help)}>{ctx.i18nContext.render(section.title)}</h2>
   } else if (section.sectionType === SectionType.Chapter) {
     title = <h3 title={ctx.i18nContext.render(section.help)}>{ctx.i18nContext.render(section.title)}</h3>
-  } else if (section.sectionType === SectionType.SubChapter) {
-    title = <h4 title={ctx.i18nContext.render(section.help)}>{ctx.i18nContext.render(section.title)}</h4>
   } else {
-    title = <h5 title={ctx.i18nContext.render(section.help)}>{ctx.i18nContext.render(section.title)}</h5>
+    let parent = section.parent
+    let lvl = 1
+    while (parent !== null) {
+      if ((parent instanceof Section) && (parent.sectionType === SectionType.SubChapter)) {
+        lvl++
+        if (lvl > 2) {
+          break
+        }
+      }
+      parent = parent.parent
+    }
+    if (lvl > 2) {
+      title = <b style={{ fontWeight: 'bolder' }} title={ctx.i18nContext.render(section.help)}>{ctx.i18nContext.render(section.title)}</b>
+    } else if (lvl === 1) {
+      title = <h6 title={ctx.i18nContext.render(section.help)}>{ctx.i18nContext.render(section.title)}</h6>
+    } else {
+      title = <h5 title={ctx.i18nContext.render(section.help)}>{ctx.i18nContext.render(section.title)}</h5>
+    }
   }
 
   return (

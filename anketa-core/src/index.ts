@@ -67,6 +67,7 @@ export {
 } from './validation'
 
 export { Item } from './item'
+export { Text } from './text'
 
 export {
   Group,

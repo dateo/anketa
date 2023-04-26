@@ -4,7 +4,7 @@ import { type Serializable } from './serializable'
 
 export interface Hierarchical extends Identifiable, Serializable {
   path: string
-  parent: Hierarchical | undefined
+  parent: Hierarchical | null
   children: HierarchyObjectCollection<Hierarchical>
   inPath: (path: string) => boolean
 }
@@ -14,7 +14,7 @@ export function isHierarchyObject (t: Hierarchical): t is HierarchyObject<Hierar
 }
 
 export class HierarchyObject<T extends Hierarchical> extends PathSegment implements Hierarchical {
-  parent: T | undefined
+  parent: T | null = null
   children: HierarchyObjectCollection<T>
   readonly isHierarchyObject: boolean = true
 
@@ -92,20 +92,20 @@ export class HierarchyObject<T extends Hierarchical> extends PathSegment impleme
     if (typeof (child) === 'string') {
       const oldChild = this.children.get(id)
       if (oldChild != null) {
-        oldChild.parent = undefined
+        oldChild.parent = null
       }
     } else {
-      child.parent = undefined
+      child.parent = null
     }
     this.children.delete(id)
   }
 
   get path (): string {
-    let p: T | undefined = this.parent
+    let p: T | null = this.parent
     let path = this.id
     while (p != null) {
       path = p.id + PATH_SEPARATOR + path
-      p = p.parent as T | undefined
+      p = p.parent as T | null
     }
     return path
   }

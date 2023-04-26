@@ -4,6 +4,7 @@ export enum ItemType {
   Group,
   Row,
   Matrix,
+  Text,
   Question,
   Section,
   ComplexValueDescription

@@ -16,7 +16,7 @@ export const GroupCard = ({ group }: GroupCardProps): JSX.Element => {
   if (group.description) {
     return (
       <EuiDescribedFormGroup
-          title={(<EuiTitle>
+          title={(<EuiTitle size='xxxs'>
           <h4 title={ctx.i18nContext.render(group.help)}>{ctx.i18nContext.render(group.title)}</h4>
           </EuiTitle>)}
           fullWidth={false}
@@ -27,6 +27,9 @@ export const GroupCard = ({ group }: GroupCardProps): JSX.Element => {
   }
   return (
   <EuiFormFieldset key={group.id}>
+    <EuiTitle size='xxxs'>
+        <h5 title={ctx.i18nContext.render(group.help)}>{ctx.i18nContext.render(group.title)}</h5>
+      </EuiTitle>
     {ctx.childrenForItem(group)}
   </EuiFormFieldset>
   )

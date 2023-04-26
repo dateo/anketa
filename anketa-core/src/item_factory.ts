@@ -1,4 +1,4 @@
-import { Catalog, OpenQuestion, SuggestionsQuestion, type Question, type Item, QuestionType, Group, ItemType, NumericQuestion, OptionsQuestion, ScaleQuestion, DateQuestion, Row, Page, LikertQuestion, type EvaluatorValue, Matrix, ComplexQuestion } from './'
+import { Catalog, OpenQuestion, SuggestionsQuestion, type Question, type Item, Text, QuestionType, Group, ItemType, NumericQuestion, OptionsQuestion, ScaleQuestion, DateQuestion, Row, Page, LikertQuestion, type EvaluatorValue, Matrix, ComplexQuestion } from './'
 import { Section } from './group'
 import { ListQuestion } from './list_question'
 
@@ -98,6 +98,10 @@ export function itemFromAny (src: any): Item {
     case ItemType.Page: {
       const grp = new Page('t_m_p', 'import')
       return grp.read(src)
+    }
+    case ItemType.Text: {
+      const txt = new Text('t_m_p', 'import')
+      return txt.read(src)
     }
     case ItemType.Question: {
       return questionFromAny(src)
