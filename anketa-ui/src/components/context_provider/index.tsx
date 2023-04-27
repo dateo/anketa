@@ -28,7 +28,6 @@ export class AnketaEuiContext extends ExecutionContext {
     super(catalog.loadFacts(localStorage.getItem('anketa-' + catalog.id + '-facts')), new I18nContext(locale))
     this.locale = locale
     this.reevaluate()
-    console.log('UPDATE CATALOG', catalog.id)
   }
 
   public reevaluate (): void {
@@ -113,7 +112,6 @@ export const AnketaContextProvider = ({ catalog, locale, children }: AnketaConte
   }
   const setFocus = (itemPath: string): any => {
     setFocusItem((prevPath: any): any => {
-      console.log('Focus', itemPath)
       return {
         focusItem: itemPath,
         setFocus
@@ -126,7 +124,6 @@ export const AnketaContextProvider = ({ catalog, locale, children }: AnketaConte
   const [focusItem, setFocusItem] = useState({ focusItem: ctx ? ctx.catalog.path : 'bsi2023/index', setFocus })
 
   useEffect(() => {
-    console.log(catalog?.id, ctx?.catalog?.id)
     if (!ctx) {
       setCtx(new AnketaEuiContext(catalog, locale))
     } else {

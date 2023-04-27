@@ -16,12 +16,10 @@ export class ComplexFactory {
   private static readonly instanceid = new Date().getTime()
 
   public static registerClass (info: ComplexTypeRegistrationInfo): void {
-    console.log('registerClass', ComplexFactory.instanceid, info)
     ComplexFactory.registeredClasses.set(info.name, info)
   } 
 
   public static isClassRegistered (name: string): boolean {
-    console.log('isClassRegistered', ComplexFactory.instanceid, name)
     return ComplexFactory.registeredClasses.has(name)
   }
 

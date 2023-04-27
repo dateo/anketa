@@ -87,7 +87,7 @@ export const MatrixCard = ({ matrix, stripes }: MatrixCardProps): JSX.Element =>
     )
   }
 
-  if (matrix.description) {
+  if ((matrix.description) && (matrix.description !== '')) {
     return (
       <EuiDescribedFormGroup
           /* ratio='quarter' */

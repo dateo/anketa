@@ -153,13 +153,13 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
     const bgColor = '#ffffff'
 
     if (header.length === 0) {
-      header.push(<th key={`${q.path}.l${lineNo}`} style={{ backgroundColor: bgColor, borderBottom: 'solid 1px #F5F7FA' }}>&nbsp;</th>)
+      // header.push(<th key={`${q.path}.l${lineNo}`} style={{ backgroundColor: bgColor, borderBottom: 'solid 1px #F5F7FA' }}>&nbsp;</th>)
       opts.forEach((value: TextMessage, key: string) => {
         header.push(<th style={{ borderBottom: 'solid 1px #F5F7FA', padding: '8px', width: cellWidth, textAlign: 'center', verticalAlign: 'top', backgroundColor: bgColor }} key={q.path + '.k' + key}>&nbsp;{ctx.i18nContext.render(value)}&nbsp;</th>)
       })
     }
 
-    line.push((<td align="left" style={{ minWidth: '110px', marginRight: '60px', textAlign: 'left', verticalAlign: 'middle', backgroundColor: bgColor }} key={q.path}><span>{ctx.i18nContext.render(q.title)}</span></td>))
+    // line.push((<td align="left" style={{ minWidth: '110px', marginRight: '60px', textAlign: 'left', verticalAlign: 'middle', backgroundColor: bgColor }} key={q.path}><span>{ctx.i18nContext.render(q.title)}</span></td>))
     opts.forEach((value: TextMessage, key: string) => {
       const selected = (q.fact.toString() === key)
       line.push(<td onClick={ () => {
