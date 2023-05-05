@@ -21,13 +21,13 @@ import { APP_NAME } from './common/constant'
 import { CatalogTree } from './components/catalog_tree'
 import { IsmsCatalog } from './isms'
 import { Bsi2023Catalog } from './bsi2023'
-import { Catalog } from 'anketa-core'
+import { type Catalog, TestCatalog } from 'anketa-core'
 // import { EuiResizablePanel } from '@elastic/eui/src/components/resizable_container/resizable_panel'
 
 function App (): JSX.Element {
   /* Bsi2023Catalog.instance */
   const [language, _setLanguage] = useState('de-de')
-  const [catalog, _setCatalog] = useState(Catalog.default.clone())
+  const [catalog, _setCatalog] = useState(TestCatalog.instance.clone())
   const [toggleIdToSelectedMap, setToggleIdToSelectedMap] = useState({ default: true } as any)
   const [toggleIdToSelectedLanguageMap, setToggleIdToSelectedLanguageMap] = useState({ 'de-de': true } as any)
 
@@ -56,8 +56,8 @@ function App (): JSX.Element {
 
   const catalogButtons = [
     {
-      id: 'default',
-      label: 'Default'
+      id: 'test',
+      label: 'Test'
     },
     {
       id: 'bsi2023',
@@ -87,8 +87,8 @@ function App (): JSX.Element {
     }
     setToggleIdToSelectedMap(newToggleIdToSelectedMap)
     switch (catalogId) {
-      case 'default':
-        setCatalog(Catalog.default.clone())
+      case 'test':
+        setCatalog(TestCatalog.instance.clone())
         break
       case 'bsi2023':
         setCatalog(Bsi2023Catalog.instance.clone())

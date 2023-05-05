@@ -1,8 +1,8 @@
-import { QuestionType } from './types'
-import { Question } from './question'
+import { QuestionType } from './base'
 import type { TextMessage } from './i18n'
+import { QuestionObject } from './question_object'
 
-export class OpenQuestion extends Question<string> {
+export class OpenQuestion extends QuestionObject<string> {
   constructor (id: string, title: TextMessage) {
     super(id, QuestionType.Open, title)
   }

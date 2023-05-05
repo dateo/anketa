@@ -1,16 +1,12 @@
-import { ItemType, QuestionType } from './types'
-import { readTextMessage, saveTextMessage, type TextMessage } from './i18n/text_message'
-import { type I18nContext } from './i18n/context'
+import { FactEvaluator, PropertyEvaluator, type Evaluator, type EvaluatorValue } from './base/evaluator'
 import { Fact } from './base/fact'
-import { type EvaluatorValue, PropertyEvaluator, FactEvaluator, type Evaluator } from './base/evaluator'
-import { type Validator } from './validation/validator'
-import { TextValidator } from './validation/text_validator'
-import { ValidationContext } from './validation/context'
-import { validatorFromAny } from './validation/validator_factory'
-import { type ExecutionContext } from './runtime/execution_context'
-import { Item } from './item'
+import { ItemObject } from './base/item_object'
+import { ItemType, QuestionType, type Question } from './base/types'
+import { readTextMessage, saveTextMessage, type I18nContext, type TextMessage } from './i18n'
+import { type ExecutionContext } from './runtime'
+import { TextValidator, ValidationContext, validatorFromAny, type Validator } from './validation'
 
-export abstract class Question<T extends EvaluatorValue> extends Item {
+export abstract class QuestionObject<T extends EvaluatorValue> extends ItemObject implements Question<T> {
   static readonly DEFAULT_VALIDATOR = new TextValidator()
   questionType: QuestionType
   /** longer description additonally to the title */
@@ -173,7 +169,7 @@ export abstract class Question<T extends EvaluatorValue> extends Item {
   }
 
   public get validator (): Validator {
-    return this._validator ?? Question.DEFAULT_VALIDATOR
+    return this._validator ?? QuestionObject.DEFAULT_VALIDATOR
   }
 
   public set validator (validator: Validator) {
@@ -181,7 +177,7 @@ export abstract class Question<T extends EvaluatorValue> extends Item {
   }
 
   public getValidator<T extends Validator> (): T | undefined {
-    const result = this._validator ?? Question.DEFAULT_VALIDATOR
+    const result = this._validator ?? QuestionObject.DEFAULT_VALIDATOR
     return result as T
   }
 

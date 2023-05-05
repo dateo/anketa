@@ -1,7 +1,6 @@
-import { Catalog, Translation } from 'anketa-core'
+import { CatalogObject, ComplexFactory, Translation, Link, User } from 'anketa-core'
 import { load as ymlLoad } from 'js-yaml'
-
-export class Bsi2023Catalog extends Catalog {
+export class Bsi2023Catalog extends CatalogObject {
   private static _instance: Bsi2023Catalog
 
   constructor () {
@@ -10,6 +9,8 @@ export class Bsi2023Catalog extends Catalog {
 
   public static get instance (): Bsi2023Catalog {
     if (Bsi2023Catalog._instance !== undefined) {
+      ComplexFactory.registerClass({ name: 'Link', Constructor: Link as new (init?: any) => Link, form: Link.getForm })
+      ComplexFactory.registerClass({ name: 'User', Constructor: User as new (init?: any) => User, form: User.getForm })
       return Bsi2023Catalog._instance
     }
     /* eslint-disable no-useless-escape */

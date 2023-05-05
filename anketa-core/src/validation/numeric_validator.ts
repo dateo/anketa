@@ -1,7 +1,8 @@
-import { type EvaluatorValue, type Fact } from '../base'
-import { GlobalMessages, Translation } from '../i18n'
-import { type ExecutionContext } from '../runtime'
-import { ValidatorType } from '../types'
+import { type EvaluatorValue } from '../base/evaluator'
+import { type Fact } from '../base/fact'
+import { ValidatorType } from '../base/types'
+import { MessageCollection, Translation } from '../i18n'
+import { type ExecutionContext } from '../runtime/execution_context'
 import { ValidationContext } from './context'
 import { ValidationError } from './errors'
 import { Validator } from './validator'
@@ -20,9 +21,9 @@ export class NumericValidator extends Validator {
   static readonly numeric_errors_to_high = 'default/validators/numeric/errors/to_long'
   static readonly numeric_errors_nan = 'default/validators/numeric/errors/nan'
   static {
-    GlobalMessages.setTranslations(NumericValidator.numeric_errors_to_low, [new Translation('en', 'Value is to low'), new Translation('de', 'Eingabewert ist gering')])
-    GlobalMessages.setTranslations(NumericValidator.numeric_errors_to_high, [new Translation('en', 'Value is to high'), new Translation('de', 'Eingabewert zu hoch')])
-    GlobalMessages.setTranslations(NumericValidator.numeric_errors_nan, [new Translation('en', 'Value is not a number'), new Translation('de', 'Eingabe ist keien Zahl')])
+    MessageCollection.Global.setTranslations(NumericValidator.numeric_errors_to_low, [new Translation('en', 'Value is to low'), new Translation('de', 'Eingabewert ist gering')])
+    MessageCollection.Global.setTranslations(NumericValidator.numeric_errors_to_high, [new Translation('en', 'Value is to high'), new Translation('de', 'Eingabewert zu hoch')])
+    MessageCollection.Global.setTranslations(NumericValidator.numeric_errors_nan, [new Translation('en', 'Value is not a number'), new Translation('de', 'Eingabe ist keien Zahl')])
   }
 
   public validate (ctx: ExecutionContext, fact: Fact<EvaluatorValue>): ValidationContext {

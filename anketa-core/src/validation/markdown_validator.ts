@@ -1,7 +1,9 @@
-import { type EvaluatorValue, type Fact } from '../base'
-import { GlobalMessages, Translation } from '../i18n'
-import { type ExecutionContext } from '../runtime'
-import { ValidatorType } from '../types'
+import { type EvaluatorValue } from '../base/evaluator'
+import { type Fact } from '../base/fact'
+import { ValidatorType } from '../base/types'
+import { MessageCollection } from '../i18n/message_context'
+import { Translation } from '../i18n/translation'
+import { type ExecutionContext } from '../runtime/execution_context'
 import { ValidationContext } from './context'
 import { ValidationError } from './errors'
 import { Validator } from './validator'
@@ -27,10 +29,10 @@ export class MarkdownValidator extends Validator {
   static readonly text_errors_pattern = 'default/validators/text/errors/pattern'
   static readonly text_errors_multiline = 'default/validators/text/errors/multiline'
   static {
-    GlobalMessages.setTranslations(MarkdownValidator.text_errors_to_short, [new Translation('en', 'Value is to short'), new Translation('de', 'Eingabe zu kurz')])
-    GlobalMessages.setTranslations(MarkdownValidator.text_errors_to_long, [new Translation('en', 'Value is to long'), new Translation('de', 'Eingabe zu lang')])
-    GlobalMessages.setTranslations(MarkdownValidator.text_errors_pattern, [new Translation('en', 'Value does not match required pattern'), new Translation('de', 'Eingabe entspricht nicht dem erforderlichen Muster')])
-    GlobalMessages.setTranslations(MarkdownValidator.text_errors_multiline, [new Translation('en', 'Value must be single line'), new Translation('de', 'Eingabe muss einzeilig sein')])
+    MessageCollection.Global.setTranslations(MarkdownValidator.text_errors_to_short, [new Translation('en', 'Value is to short'), new Translation('de', 'Eingabe zu kurz')])
+    MessageCollection.Global.setTranslations(MarkdownValidator.text_errors_to_long, [new Translation('en', 'Value is to long'), new Translation('de', 'Eingabe zu lang')])
+    MessageCollection.Global.setTranslations(MarkdownValidator.text_errors_pattern, [new Translation('en', 'Value does not match required pattern'), new Translation('de', 'Eingabe entspricht nicht dem erforderlichen Muster')])
+    MessageCollection.Global.setTranslations(MarkdownValidator.text_errors_multiline, [new Translation('en', 'Value must be single line'), new Translation('de', 'Eingabe muss einzeilig sein')])
   }
 
   constructor () {

@@ -1,4 +1,7 @@
-import { Fact, Catalog, ExecutionContext, NumericValidator } from '..'
+import { Fact } from '../base/fact'
+import { DefaultCatalog } from '../default_catalog'
+import { ExecutionContext } from '../runtime/execution_context'
+import { NumericValidator } from './numeric_validator'
 
 describe('testing NumericValidator class', () => {
   test('constructor', () => {
@@ -7,7 +10,7 @@ describe('testing NumericValidator class', () => {
   })
 
   test('validate', () => {
-    const ctx = new ExecutionContext(Catalog.default)
+    const ctx = new ExecutionContext(DefaultCatalog.instance)
     const validator = new NumericValidator()
 
     expect(validator.validate(ctx, new Fact(Number.NaN)).valid).toBe(false)

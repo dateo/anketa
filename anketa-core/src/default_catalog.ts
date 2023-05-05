@@ -1,42 +1,38 @@
-import { Translation } from './i18n/message'
+import { TextValidatorType } from './base'
 import { FactEvaluator, PropertyEvaluator } from './base/evaluator'
-import { Item } from './item'
-import { ItemType, TextValidatorType } from './types'
-import { type TextMessage } from './i18n/text_message'
-import { Group, Matrix, Row } from './group'
-import { OpenQuestion } from './open_question'
-import { ScaleValidator } from './validation/scale_validator'
-import { TextValidator } from './validation/text_validator'
-import { OptionsQuestion } from './options_question'
-import { SuggestionsQuestion } from './suggestions_question'
-import { ComplexQuestion } from './complex_question'
+import { CatalogFactory } from './catalog_factory'
+import { CatalogObject } from './catalog_object'
 import { DateQuestion } from './date_question'
+import { Group, Matrix, Row } from './group'
+import { LikertScale, OptionMap, Translation } from './i18n'
 import { LikertQuestion } from './likert_question'
 import { NumericQuestion } from './numeric_question'
-import { OptionMap } from './i18n/options_map'
-import { LikertScale } from './i18n/likert_scale'
-import { itemFromAny } from './item_factory'
-import { type Fact } from './base/fact'
-import { type Hierarchical } from './base/hierachical'
-import { Question } from './question'
+import { OpenQuestion } from './open_question'
+import { OptionsQuestion } from './options_question'
+import { SuggestionsQuestion } from './suggestions_question'
+import { ScaleValidator, TextValidator } from './validation'
 
-export class Catalog extends Item {
-  private static _default: Catalog
+export class DefaultCatalog extends CatalogObject {
+  private static _instance: DefaultCatalog
 
-  constructor (id: string, title: TextMessage) {
-    super(id, ItemType.Catalog, title)
+  public static get instance (): DefaultCatalog {
+    if (!DefaultCatalog._instance) {
+      DefaultCatalog._instance = new DefaultCatalog()
+    }
+    return DefaultCatalog._instance
   }
 
-  public static get default (): Catalog {
-    if (Catalog._default !== undefined) {
-      return Catalog._default
-    }
-    Catalog._default = new Catalog('default', [new Translation('en', 'Default Catalog'), new Translation('de', 'Default Katalog')])
+  static {
+    CatalogFactory.registerCatalog({ name: 'default', instance: DefaultCatalog.instance })
+  }
+
+  private constructor () {
+    super('default', [new Translation('en', 'Default Catalog'), new Translation('de', 'Default Katalog')])
 
     const gPersonal = new Group('personal', [new Translation('en', 'Personal data'), new Translation('de', 'Persönliche Daten')])
     gPersonal.help = [new Translation('en', 'Basic data about you.'), new Translation('de', 'Persönliche Daten')]
     // gPersonal.description = [new Translation('en', 'Demographic data'), new Translation('de', 'Demographische Daten')]
-    Catalog._default.addChild(gPersonal)
+    this.addChild(gPersonal)
 
     const rName = new Row('name', [new Translation('en', 'Name'), new Translation('de', 'Name')])
     gPersonal.addChild(rName)
@@ -101,7 +97,7 @@ export class Catalog extends Item {
 
     const gSatisfaction = new Matrix('satisfaction', [new Translation('en', 'Satisfaction'), new Translation('de', 'Zufriedenheit')])
     gSatisfaction.help = [new Translation('en', 'Your satisfaction with the service.'), new Translation('de', 'Zufriedenheit mit der Dienstleistung')]
-    Catalog._default.addChild(gSatisfaction)
+    this.addChild(gSatisfaction)
     const qAllCool = new LikertQuestion('all_cool', [new Translation('en', 'Anketa is cool'), new Translation('de', 'Anketa ist töfte')], LikertScale.agreement_5)
     gSatisfaction.addChild(qAllCool)
 
@@ -109,7 +105,7 @@ export class Catalog extends Item {
     gSatisfaction.addChild(qLikeAnswer)
 
     const gTyped = new Group('typed', [new Translation('en', 'Typed Data'), new Translation('de', 'Typisierte Daten')])
-    Catalog._default.addChild(gTyped)
+    this.addChild(gTyped)
     const qUri = new OpenQuestion('uri', [new Translation('en', 'URI'), new Translation('de', 'URI')])
     qUri.validator = new TextValidator(TextValidatorType.Uri)
     qUri.placeholder = [new Translation('en', 'URI'), new Translation('de', 'URI')]
@@ -130,135 +126,6 @@ export class Catalog extends Item {
 
     const gComplex = new Group('complex', [new Translation('en', 'Complex Data'), new Translation('de', 'Komplexe Daten')])
     // gPersonal.description = [new Translation('en', 'Demographic data'), new Translation('de', 'Demographische Daten')]
-    Catalog._default.addChild(gComplex)
-
-    const qLink = new ComplexQuestion('more_info', [new Translation('en', 'extenal link'), new Translation('de', 'Externer Link')], 'Link')
-    gComplex.addChild(qLink)
-    const qUser = new ComplexQuestion('user', [new Translation('en', 'user'), new Translation('de', 'Benutzer')], 'User')
-    gComplex.addChild(qUser)
-
-    return Catalog._default
-  }
-
-  public cloneItem (path: string, includeValue?: boolean): Item {
-    const item = this.item(path)
-    if (!item) {
-      throw new Error('Item "' + path + '" not found')
-    }
-    const ser = item.save()
-    const result = itemFromAny(ser)
-    if ((result instanceof Question) && (includeValue !== true) && (result.fact?.timestamp > 0)) {
-      result.setFactValue(undefined, undefined, 0)
-    }
-    return result
-  }
-
-  public clone (): Catalog {
-    const ser = this.save()
-    const result = new Catalog(this.id, this.title)
-    return result.read(ser)
-  }
-
-  public loadFacts (facts: any, flatten?: boolean): Catalog {
-    if (!facts) {
-      return this
-    }
-    if (typeof facts === 'string') {
-      facts = JSON.parse(facts)
-    }
-    function flattenObject (obj: any, parentKey?: string): any {
-      let result = {} as any
-      if (obj) {
-        Object.keys(obj).forEach((key) => {
-          const value = obj[key]
-          if (!value) {
-            return result
-          }
-          const _key = parentKey ? parentKey + '.' + key : key
-          if (value && typeof value === 'object') {
-            if (Object.prototype.hasOwnProperty.call(value, 'timestamp')) {
-              result[_key] = value
-            } else {
-              result = { ...result, ...flattenObject(value, _key) }
-            }
-          } else {
-            result[_key] = value
-          }
-        })
-        return result
-      }
-    }
-    if (flatten === true) {
-      facts = flattenObject(facts)
-    }
-    if (facts) {
-      Object.keys(facts).forEach((id: string) => {
-        const item = this.item(id)
-        if (!item) {
-          console.warn('Item with id "' + id + '" not found in catalog')
-          return
-        }
-        if (item instanceof Question) {
-          const loadetFact = facts[id]
-          if ((loadetFact?.value !== undefined) && (!item.fact?.timestamp || (item.fact.timestamp < loadetFact.timestamp))) {
-            if (item.fact) {
-              item.setFactValue(loadetFact.value, undefined, loadetFact.timestamp)
-            }
-            console.debug('Item with id "' + id + '" set to new loaded value', item.fact)
-          }
-        }
-      })
-    }
-    return this
-  }
-
-  public saveFacts (root?: Item, deepen?: boolean): any {
-    if (!root) {
-      // eslint-disable-next-line @typescript-eslint/no-this-alias
-      root = this
-    }
-    function convert (obj: any): any {
-      function eachKeyValue (obj: any, fun: any): any {
-        for (const i in obj) {
-          if (Object.prototype.hasOwnProperty.call(obj, i)) {
-            fun(i, obj[i])
-          }
-        }
-      }
-
-      const result = {} as any
-      eachKeyValue(obj, function (namespace: string, value: any) {
-        const parts = namespace.split('.')
-        const last = parts.pop()
-        if (last) {
-          let node = result
-          parts.forEach(function (key: string) {
-            node = node[key] = node[key] || {} as any
-          })
-          node[last] = value
-        }
-      })
-      return result
-    }
-
-    let result = {} as any
-    root.children.forAny((item: Hierarchical) => {
-      let fact: Fact<any> | undefined
-      if (item instanceof Question) {
-        fact = item.fact as Fact<any> | undefined
-      } else if (Object.prototype.hasOwnProperty.call(item, 'fact')) {
-        fact = ((item as any).fact) as Fact<any> | undefined
-      } else if (Object.prototype.hasOwnProperty.call(item, '_fact')) {
-        fact = ((item as any)._fact) as Fact<any> | undefined
-      }
-      if (fact) {
-        result[item.path.substring(this.id.length + 1)] = fact.save()
-      }
-    })
-    if (deepen === true) {
-      result = convert(result)
-    }
-    console.log(JSON.stringify(result))
-    return result
+    this.addChild(gComplex)
   }
 }

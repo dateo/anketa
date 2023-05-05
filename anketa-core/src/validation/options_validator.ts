@@ -1,9 +1,11 @@
+import { PATH_SEPARATOR } from '../base/const'
 import { type EvaluatorValue } from '../base/evaluator'
 import { type Fact } from '../base/fact'
-import { PATH_SEPARATOR } from '../base/hierarchy_item_collection'
-import { GlobalMessages, type Options, type TextMessage, Translation } from '../i18n'
-import { type ExecutionContext } from '../runtime'
-import { ValidatorType } from '../types'
+import { ValidatorType } from '../base/types'
+import { type Options, type TextMessage } from '../i18n'
+import { MessageCollection } from '../i18n/message_context'
+import { Translation } from '../i18n/translation'
+import { type ExecutionContext } from '../runtime/execution_context'
 import { ValidationContext } from './context'
 import { ValidationError } from './errors'
 import { Validator } from './validator'
@@ -20,15 +22,15 @@ export class OptionsValidator extends Validator {
   static readonly options_true_false = 'options' + PATH_SEPARATOR + 'true_false'
 
   static {
-    GlobalMessages.setTranslations(OptionsValidator.errors_not_an_option, [new Translation('en', 'Not a valid option'), new Translation('de', 'Keine gültige Auswahl')])
+    MessageCollection.Global.setTranslations(OptionsValidator.errors_not_an_option, [new Translation('en', 'Not a valid option'), new Translation('de', 'Keine gültige Auswahl')])
 
-    GlobalMessages.setTranslations(OptionsValidator.options_choose, [new Translation('en', 'Please chose'), new Translation('de', 'Treffen Sie eine Auswahl')])
+    MessageCollection.Global.setTranslations(OptionsValidator.options_choose, [new Translation('en', 'Please chose'), new Translation('de', 'Treffen Sie eine Auswahl')])
 
-    GlobalMessages.setTranslations(`${OptionsValidator.options_yes_no}${PATH_SEPARATOR}yes`, [new Translation('en', 'yes'), new Translation('de', 'Ja')])
-    GlobalMessages.setTranslations(`${OptionsValidator.options_yes_no}${PATH_SEPARATOR}no`, [new Translation('en', 'no'), new Translation('de', 'Nein')])
+    MessageCollection.Global.setTranslations(`${OptionsValidator.options_yes_no}${PATH_SEPARATOR}yes`, [new Translation('en', 'yes'), new Translation('de', 'Ja')])
+    MessageCollection.Global.setTranslations(`${OptionsValidator.options_yes_no}${PATH_SEPARATOR}no`, [new Translation('en', 'no'), new Translation('de', 'Nein')])
 
-    GlobalMessages.setTranslations(`${OptionsValidator.options_true_false}${PATH_SEPARATOR}true`, [new Translation('en', 'true'), new Translation('de', 'wahr')])
-    GlobalMessages.setTranslations(`${OptionsValidator.options_true_false}${PATH_SEPARATOR}/false`, [new Translation('en', 'false'), new Translation('de', 'falsch')])
+    MessageCollection.Global.setTranslations(`${OptionsValidator.options_true_false}${PATH_SEPARATOR}true`, [new Translation('en', 'true'), new Translation('de', 'wahr')])
+    MessageCollection.Global.setTranslations(`${OptionsValidator.options_true_false}${PATH_SEPARATOR}/false`, [new Translation('en', 'false'), new Translation('de', 'falsch')])
   }
 
   constructor (options: Options) {

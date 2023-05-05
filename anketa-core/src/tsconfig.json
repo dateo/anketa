@@ -17,11 +17,16 @@
     "noFallthroughCasesInSwitch": true,
     "moduleResolution": "node",
     "resolveJsonModule": true,
-    "isolatedModules": true,
+    "isolatedModules": false,
     "noEmit": false,
     "jsx": "react-jsx",
     "sourceMap": true,
     "outDir": "../dist"
+  },
+  "build": {
+    "commonjsOptions": {
+      "include": []
+    }
   },
   "typedocOptions": {
     "basePath": "src",
@@ -48,8 +53,8 @@
     }
   },
    "exclude": [
-    "node_modules",
-    "**/*.test.ts"
+    "node_modules"
+    // "**/*.test.ts"
   ],
   "references": [      // this is how we declare a dependency from
     { "path": "../" }  // this project to the one at the root dir`

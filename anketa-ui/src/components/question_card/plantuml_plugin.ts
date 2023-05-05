@@ -21,7 +21,7 @@ interface Options {
  *
  * @param {Object} pluginOptions Remark plugin options.
  */
-function remarkSimplePlantumlPlugin (pluginOptions: any): any {
+export function remarkSimplePlantumlPlugin (pluginOptions: any): any {
   const options: Options = { ...DEFAULT_OPTIONS, ...pluginOptions }
 
   function transformer (syntaxTree: any): any {
@@ -42,5 +42,3 @@ function remarkSimplePlantumlPlugin (pluginOptions: any): any {
 
   return transformer
 }
-
-export default remarkSimplePlantumlPlugin

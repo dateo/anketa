@@ -1,6 +1,6 @@
-import { PATH_SEPARATOR } from '../base/hierarchy_item_collection'
-import { MessageCollection, type TextMessage } from './'
-import { Translation } from './message'
+import { PATH_SEPARATOR } from '../base/const'
+import { MessageCollection, type TextMessage } from './message_context'
+import { Translation } from './translation'
 
 export enum OptionsType {
   // yes/no , radio

@@ -1,6 +1,6 @@
-import { MessageCollection, type TextMessage } from '.'
-import { PATH_SEPARATOR } from '../base/hierarchy_item_collection'
-import { Translation, type Translations } from './message'
+import { PATH_SEPARATOR } from '../base/const'
+import { MessageCollection, type TextMessage } from './message_context'
+import { Translation, type Translations } from './translation'
 
 export class LikertScale extends Map<string, TextMessage> {
   static readonly agreement_5 = 'default' + PATH_SEPARATOR + 'options' + PATH_SEPARATOR + 'agreement_5'

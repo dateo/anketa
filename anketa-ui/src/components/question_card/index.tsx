@@ -5,8 +5,8 @@ import { OpenQuestion, OptionsQuestion, DateQuestion, NumericQuestion, Suggestio
 import { SuggestionsQuestionEditor } from './suggestions_question_editor'
 import { DateQuestionEditor } from './date_question_editor'
 
-import remarkMermaidPlugin from './mermaid_plugin'
-import plantUmlRemarkPlugin from './plantuml_plugin'
+import { remarkMermaidPlugin } from '../question_card/mermaid_plugin'
+import { remarkSimplePlantumlPlugin } from '../question_card/plantuml_plugin'
 import { ComplexQuestionEditor } from './complex_question_editor'
 
 export interface QuestionCardProps {
@@ -58,7 +58,7 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
       }
       */
       // parsingList.push(remarkMermaidPlugin)
-      parsingList.unshift([plantUmlRemarkPlugin, {}])
+      parsingList.unshift([remarkSimplePlantumlPlugin, {}])
       parsingList.unshift([remarkMermaidPlugin, { key: question.path.replaceAll('.', '_') }])
 
       return (

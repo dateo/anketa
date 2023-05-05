@@ -1,4 +1,9 @@
-import { OpenQuestion, Group, itemFromAny, Translation, questionFromAny } from '.'
+import { Group } from './group'
+import { Translation } from './i18n/translation'
+import { questionFromAny } from './item_factory'
+import { OpenQuestion } from './open_question'
+
+import { itemFromAny } from './item_factory'
 
 describe('testing ItemFactory ', () => {
   test('invalid question id should be rejected', () => {

@@ -1,6 +1,6 @@
-import { type Options, type TextMessage } from './i18n/text_message'
+import { QuestionType } from './base'
+import { type Options, type TextMessage } from './i18n'
 import { OptionsQuestion } from './options_question'
-import { QuestionType } from './types'
 
 export class SuggestionsQuestion extends OptionsQuestion {
   constructor (id: string, title: TextMessage, options: Options) {

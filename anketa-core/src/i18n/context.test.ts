@@ -1,4 +1,5 @@
-import { I18nContext, type Value } from '../'
+import { type Value } from '../i18n/value'
+import { I18nContext } from './message_context'
 
 describe('testing Base class ', () => {
   test('empty default locale to be en-US', () => {

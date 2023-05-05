@@ -23,7 +23,7 @@ interface Options {
  *
  * @param {Object} pluginOptions Remark plugin options.
  */
-function remarkMermaidPlugin (pluginOptions: any): any {
+export function remarkMermaidPlugin (pluginOptions: any): any {
   const options: Options = { ...DEFAULT_OPTIONS, ...pluginOptions }
 
   function transformer (syntaxTree: any): any {
@@ -69,5 +69,3 @@ function remarkMermaidPlugin (pluginOptions: any): any {
 
   return transformer
 }
-
-export default remarkMermaidPlugin

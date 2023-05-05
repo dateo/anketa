@@ -1,12 +1,13 @@
 import React, { type ReactNode, createContext, useState, useEffect } from 'react'
 import { EuiContext } from '@elastic/eui'
-import { Item, ExecutionContext, I18nContext, Catalog, ItemType, type Hierarchical, Question, type Section, type Row, type Matrix, type Group, type Text } from 'anketa-core'
+import { type Item, ExecutionContext, I18nContext, ItemType, type Hierarchical, type Section, type Row, type Matrix, type Group, type Text, DefaultCatalog, isQuestion } from 'anketa-core'
 import { GroupCard } from '../group_card'
 import { RowCard } from '../row_card'
 import { QuestionCard } from '../question_card'
 import { MatrixCard } from '../matrix_card'
 import { SectionCard } from '../section_card'
 import { TextCard } from '../text_card'
+import { ItemObject } from 'anketa-core'
 
 export const EvaluationContext = createContext({
   evaluationId: 0,
@@ -16,7 +17,7 @@ export const EvaluationContext = createContext({
 })
 
 export interface AnketaContextProviderProps {
-  catalog: Catalog
+  catalog: Item | undefined
   locale: string
   children: ReactNode
 }
@@ -24,9 +25,9 @@ export interface AnketaContextProviderProps {
 export class AnketaEuiContext extends ExecutionContext {
   i18n: any
 
-  constructor (catalog: Catalog, locale: string) {
-    super(catalog.loadFacts(localStorage.getItem('anketa-' + catalog.id + '-facts')), new I18nContext(locale))
-    this.locale = locale
+  constructor (catalog?: Item, locale?: string) {
+    super(catalog ? catalog.loadFacts(localStorage.getItem('anketa-' + catalog.id + '-facts')) : catalog, new I18nContext(locale))
+    this.locale = locale ?? I18nContext.Global.locale.baseName
     this.reevaluate()
   }
 
@@ -35,15 +36,19 @@ export class AnketaEuiContext extends ExecutionContext {
   }
 
   public saveToBrowser (): void {
-    const f = this.catalog.saveFacts(this.catalog)
-    localStorage.setItem('anketa-' + this.catalog.id + '-facts', JSON.stringify(f))
+    if (this.catalog) {
+      const f = this.catalog.saveFacts(this.catalog)
+      localStorage.setItem('anketa-' + this.catalog.id + '-facts', JSON.stringify(f))
+    }
   }
 
   public loadFromBrowser (): void {
-    const storedJSON = localStorage.getItem('anketa-' + this.catalog.id + '-facts')
-    if (storedJSON) {
-      const stored = JSON.parse(storedJSON)
-      this.catalog.loadFacts(stored)
+    if (this.catalog) {
+      const storedJSON = localStorage.getItem('anketa-' + this.catalog.id + '-facts')
+      if (storedJSON) {
+        const stored = JSON.parse(storedJSON)
+        this.catalog.loadFacts(stored)
+      }
     }
   }
 
@@ -70,7 +75,7 @@ export class AnketaEuiContext extends ExecutionContext {
   public childrenForItem (item: Item, rootPath?: string): JSX.Element[] {
     const result = new Array<JSX.Element>()
     item.children.forEach((child: Hierarchical) => {
-      if (child instanceof Item) {
+      if (child instanceof ItemObject) {
         if (child.type === ItemType.Row) {
           result.push(<RowCard key={child.path} row={child as Row}></RowCard>)
         }
@@ -90,10 +95,9 @@ export class AnketaEuiContext extends ExecutionContext {
           }
           result.push(<SectionCard key={child.path} section={child as Section}></SectionCard>)
         }
-        if (child instanceof Question) {
-          if (child.type === ItemType.Question) {
-            result.push(<QuestionCard key={child.path} question={child}></QuestionCard>)
-          }
+        console.log(isQuestion(child), child)
+        if (isQuestion(child)) {
+          result.push(<QuestionCard key={child.path} question={child}></QuestionCard>)
         }
       }
     })
@@ -101,7 +105,7 @@ export class AnketaEuiContext extends ExecutionContext {
   }
 }
 
-export const AnketaContext = createContext<AnketaEuiContext>(new AnketaEuiContext(Catalog.default, 'en'))
+export const AnketaContext = createContext<AnketaEuiContext>(new AnketaEuiContext(DefaultCatalog.instance, 'en'))
 
 export const AnketaContextProvider = ({ catalog, locale, children }: AnketaContextProviderProps): JSX.Element => {
   const nextEvaluationId = (): any => {
@@ -121,7 +125,7 @@ export const AnketaContextProvider = ({ catalog, locale, children }: AnketaConte
 
   const [ctx, setCtx] = useState<AnketaEuiContext | undefined>()
   const [evaluationId, setEvaluationId] = useState({ evaluationId: 0, nextEvaluationId })
-  const [focusItem, setFocusItem] = useState({ focusItem: ctx ? ctx.catalog.path : 'bsi2023/index', setFocus })
+  const [focusItem, setFocusItem] = useState({ focusItem: ctx ? ctx.catalog.path : '/', setFocus })
 
   useEffect(() => {
     if (!ctx) {
@@ -131,7 +135,7 @@ export const AnketaContextProvider = ({ catalog, locale, children }: AnketaConte
         const newCtx = new AnketaEuiContext(catalog, locale)
         newCtx.catalog = ctx.catalog
         setCtx(newCtx)
-      } else if (catalog.id !== ctx.catalog.id) {
+      } else if (catalog?.id !== ctx.catalog.id) {
         setCtx(new AnketaEuiContext(catalog, locale))
       }
     }

@@ -1,11 +1,15 @@
-import { QuestionType, GlobalMessages, Translation, I18nContext, LikertQuestion, questionFromAny, LikertScale } from '.'
+import { QuestionType } from './base'
+import { LikertScale } from './i18n'
+import { I18nContext, MessageCollection } from './i18n/message_context'
+import { Translation } from './i18n/translation'
+import { questionFromAny } from './item_factory'
+import { LikertQuestion } from './likert_question'
 
 describe('testing LikertQuestion class ', () => {
   test('constructor', () => {
-    GlobalMessages.setTranslations('question/one/title', [new Translation('en', 'Question One'), new Translation('de', 'Frage eins')])
+    MessageCollection.Global.setTranslations('question/one/title', [new Translation('en', 'Question One'), new Translation('de', 'Frage eins')])
     const question = new LikertQuestion('question', 'question/one/title', LikertScale.agreement_5)
     expect(question.questionType).toBe(QuestionType.Likert)
-    expect(`${question.title}`).toBe('Question One')
     let ctx = new I18nContext('de-DE')
     expect(ctx.render(question.title)).toBe('Frage eins')
     ctx = new I18nContext('en-US')

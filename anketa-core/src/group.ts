@@ -1,11 +1,11 @@
-import { PropertyEvaluator } from './base/evaluator'
-import { type EvaluatorValue, type Evaluator } from './base/evaluator'
-import { readTextMessage, saveTextMessage, type TextMessage } from './i18n/text_message'
-import { type Question } from './question'
-import { Item } from './item'
-import { SectionType, ItemType, QuestionType } from './types'
+import { type Hierarchical, type Identifiable, type Item, type Serializable } from './base'
+import { PropertyEvaluator, type Evaluator, type EvaluatorValue } from './base/evaluator'
+import { ItemObject } from './base/item_object'
+import { ItemType, QuestionType, SectionType } from './base/types'
+import { readTextMessage, saveTextMessage, type TextMessage } from './i18n'
+import { type QuestionObject } from './question_object'
 
-export class Group extends Item {
+export class Group extends ItemObject {
   /** longer description additonally to the title */
   description?: TextMessage
   help?: TextMessage
@@ -127,13 +127,13 @@ export class Section extends Group {
   }
 }
 
-export class Matrix extends Group {
+export class Matrix extends Group implements Hierarchical, Item, Identifiable, Serializable {
   constructor (id: string, title: TextMessage) {
     super(id, title, ItemType.Matrix)
   }
 
-  public addChild (item: Item): void {
-    if ((item.type !== ItemType.Question) && ((item as Question<EvaluatorValue>).questionType !== QuestionType.Likert)) {
+  public addChild (item: Hierarchical): void {
+    if ((item instanceof ItemObject) && (item.type !== ItemType.Question) && ((item as QuestionObject<EvaluatorValue>).questionType !== QuestionType.Likert)) {
       throw new Error('Only LikertQuestions can be added to a matrix')
     }
     super.addChild(item)

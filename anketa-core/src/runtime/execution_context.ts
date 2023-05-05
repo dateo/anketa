@@ -1,11 +1,17 @@
-import { MessageCollection, I18nContext, Catalog, type Options, type OptionMap, type Hierarchical, Evaluator, Question, type EvaluatorValue } from '..'
-import { type VMScript, VM as VM2 } from 'vm2'
-import { evaluate } from './parser'
 import type jsep from 'jsep'
+import { VM as VM2, type VMScript } from 'vm2'
+import { Evaluator, type EvaluatorValue } from '../base/evaluator'
+import { type Hierarchical, type Item } from '../base/types'
+import { CatalogObject } from '../catalog_object'
+import { type Options } from '../i18n'
+import { I18nContext, MessageCollection } from '../i18n/message_context'
+import { type OptionMap } from '../i18n/options_map'
+import { QuestionObject } from '../question_object'
+import { evaluate } from './parser'
 
 export class ExecutionContext {
   i18nContext: I18nContext
-  catalog: Catalog
+  catalog: Item
   readonly messages: MessageCollection
   cacheToken: number = 0
   evaluationId: number = 0
@@ -14,9 +20,9 @@ export class ExecutionContext {
   // hold what every you additionaly need here
   custom: any
 
-  constructor (catalog?: Catalog, i18nContext?: I18nContext, messages?: MessageCollection) {
+  constructor (catalog?: Item, i18nContext?: I18nContext, messages?: MessageCollection) {
     if (catalog === undefined) {
-      catalog = new Catalog('empty', 'Empty')
+      catalog = new CatalogObject('empty', 'Empty')
     }
     this.catalog = catalog
     if (i18nContext !== undefined) {
@@ -93,7 +99,7 @@ export class ExecutionContext {
 
     items.forEach((item: Hierarchical) => {
       const id = item.path.substring(this.catalog.id.length + 1)
-      if (item instanceof Question) {
+      if (item instanceof QuestionObject) {
         if (item.factEvaluator instanceof Evaluator) {
           toResolveEvaluators[id + '.value'] = item.factEvaluator
           resolved[id + '.value'] = undefined
@@ -144,7 +150,7 @@ export class ExecutionContext {
               result = evaluate(evaluator.script as jsep.Expression, deepened)
             }
           } catch (e) {
-            console.warn('eval', e)
+            console.debug('eval', e)
             result = undefined
           }
           const path = k.split('.')
@@ -168,7 +174,7 @@ export class ExecutionContext {
     // console.trace('toResolve', toResolveEvaluators, resolved)
     this.evaluationId++
     items.forEach((item: Hierarchical) => {
-      if (item instanceof Question) {
+      if (item instanceof QuestionObject) {
         item.evaluationId = this.evaluationId
       }
     })

@@ -2,8 +2,8 @@ import React, { useContext } from 'react'
 import { EuiMarkdownFormat, getDefaultEuiMarkdownParsingPlugins } from '@elastic/eui'
 import { type PluggableList } from 'unified'
 import { AnketaContext } from '../context_provider'
-import remarkMermaidPlugin from '../question_card/mermaid_plugin'
-import plantUmlRemarkPlugin from '../question_card/plantuml_plugin'
+import { remarkMermaidPlugin } from '../question_card/mermaid_plugin'
+import { remarkSimplePlantumlPlugin } from '../question_card/plantuml_plugin'
 import { type TextMessage } from 'anketa-core'
 
 export interface MarkdownTextProps {
@@ -13,7 +13,7 @@ export interface MarkdownTextProps {
 export function getParserPlugins (key: string): PluggableList {
   const parsingList = getDefaultEuiMarkdownParsingPlugins()
   parsingList.splice(2, 1)
-  parsingList.unshift([plantUmlRemarkPlugin, {}])
+  parsingList.unshift([remarkSimplePlantumlPlugin, {}])
   parsingList.unshift([remarkMermaidPlugin, { key }])
   return parsingList
 }

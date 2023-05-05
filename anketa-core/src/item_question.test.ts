@@ -1,5 +1,9 @@
 /* eslint-disable no-new */
-import { OpenQuestion, Catalog, Group, ItemType } from './'
+
+import { ItemType } from './base'
+import { CatalogObject } from './catalog_object'
+import { Group } from './group'
+import { OpenQuestion } from './open_question'
 
 describe('testing Item class ', () => {
   test('empty id should be rejected', () => {
@@ -46,7 +50,7 @@ describe('testing Item class ', () => {
   })
 
   test('double assing child', () => {
-    const item = new Catalog('test', 'test')
+    const item = new CatalogObject('test', 'test')
     const parent = new Group('parent', 'parent')
     const child = new OpenQuestion('child', 'child')
     parent.addChild(child)

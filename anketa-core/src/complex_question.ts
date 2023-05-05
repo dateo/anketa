@@ -1,13 +1,11 @@
-import { type Catalog } from './catalog'
-import { ComplexFactory } from './base/complex/complex_factory'
-import { type ComplexValue } from './base/complex/complex_value'
-import { type TextMessage } from './i18n/text_message'
-import { Question } from './question'
-import { QuestionType } from './types'
+import { ComplexFactory, type ComplexType } from './base/complex'
+import { QuestionType, type Item } from './base/types'
+import { type TextMessage } from './i18n'
+import { QuestionObject } from './question_object'
 
-export class ComplexQuestion extends Question<ComplexValue> {
+export class ComplexQuestion extends QuestionObject<ComplexType> {
   complexType: string
-  private form?: Catalog
+  private form?: Item
 
   constructor (id: string, title: TextMessage, complexType: string) {
     super(id, QuestionType.Complex, title)
@@ -17,9 +15,13 @@ export class ComplexQuestion extends Question<ComplexValue> {
     this.complexType = complexType
   }
 
-  public getForm (): Catalog {
+  public getForm (): Item {
     if (!this.form) {
-      this.form = ComplexFactory.getForm(this.complexType)
+      const form = ComplexFactory.getForm(this.complexType)
+      if ((!form) || (form.children.size === 0)) {
+        throw new Error(`Invalid form for complex type ${this.complexType}`)
+      }
+      this.form = form
     }
     return this.form
   }
@@ -30,7 +32,7 @@ export class ComplexQuestion extends Question<ComplexValue> {
       this.complexType = o.complexType
     }
     if (this.fact?.raw) {
-      this.complexType = (this.fact.raw as ComplexValue)._type
+      this.complexType = (this.fact.raw as ComplexType)._complexType
     }
 
     return this
@@ -44,8 +46,8 @@ export class ComplexQuestion extends Question<ComplexValue> {
     return result
   }
 
-  public newValue (init?: any): ComplexValue {
+  public newValue (init?: any): ComplexType {
     this.setFactValue(ComplexFactory.new(this.complexType, init))
-    return this.fact.raw as ComplexValue
+    return this.fact.raw as ComplexType
   }
 }

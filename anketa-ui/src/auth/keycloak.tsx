@@ -75,7 +75,7 @@ export const KeycloakAuth = ({ children }: KeycloakContextProviderProps): JSX.El
     keycloak
       .loadUserProfile()
       .then((profile) => {
-        console.warn('[Keycloak] Profile values: ', profile)
+        console.debug('[Keycloak] Profile values: ', profile)
         setProfile(profile)
       })
       .catch(function () {
