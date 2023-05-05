@@ -1,4 +1,8 @@
-import { ExecutionContext, Fact, Catalog, ValidatorType, MarkdownValidator } from '..'
+import { ValidatorType } from '../base'
+import { Fact } from '../base/fact'
+import { DefaultCatalog } from '../default_catalog'
+import { ExecutionContext } from '../runtime/execution_context'
+import { MarkdownValidator } from './markdown_validator'
 
 describe('testing MarkdownValidator class', () => {
   test('pattern', () => {
@@ -7,7 +11,7 @@ describe('testing MarkdownValidator class', () => {
   })
 
   test('validate', () => {
-    const ctx = new ExecutionContext(Catalog.default)
+    const ctx = new ExecutionContext(DefaultCatalog.instance)
     const validator = new MarkdownValidator()
     expect(validator.validate(ctx, new Fact(`# Heading 1
 
@@ -22,7 +26,7 @@ describe('testing MarkdownValidator class', () => {
   })
 
   test('invalidate', () => {
-    const ctx = new ExecutionContext(Catalog.default)
+    const ctx = new ExecutionContext(DefaultCatalog.instance)
     const validator = new MarkdownValidator()
     expect(validator.validate(ctx, new Fact(`# Heading 1
 

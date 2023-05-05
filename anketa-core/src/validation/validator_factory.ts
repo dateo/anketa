@@ -1,4 +1,4 @@
-import { ValidatorType } from '../types'
+import { ValidatorType } from '../base/types'
 import { DateValidator } from './date_validator'
 import { MarkdownValidator } from './markdown_validator'
 import { NumericValidator } from './numeric_validator'

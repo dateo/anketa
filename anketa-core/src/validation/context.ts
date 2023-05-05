@@ -1,9 +1,9 @@
-import { Fact, type FactValue } from '../base/fact'
 import { type EvaluatorValue } from '../base/evaluator'
+import { Fact, type FactValue } from '../base/fact'
+import { type I18nContext } from '../i18n/message_context'
+import { type ExecutionContext } from '../runtime'
 import { Severity } from './diagnostic'
 import { Diagnostics } from './diagnostics'
-import { type I18nContext } from '../i18n'
-import { type ExecutionContext } from '../runtime'
 
 export class ValidationContext {
   diagnostics: Diagnostics

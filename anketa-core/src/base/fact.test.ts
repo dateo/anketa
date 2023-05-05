@@ -1,6 +1,7 @@
 import moment from 'moment'
-import { ComplexValue, Fact, I18nContext, Translation } from '..'
-import { NumberFact } from './fact'
+import { I18nContext } from '../i18n/message_context'
+import { Fact } from './fact'
+import { NumberFact } from './typed_facts'
 
 describe('testing Fact', () => {
   test('constructor', () => {
@@ -22,13 +23,18 @@ describe('testing Fact', () => {
     expect(fact.raw).toBe(undefined)
     expect(fact.toString()).toBe('')
 
+    const now = new Date()
+    const factDate = new Fact<Date>(now)
+    expect(factDate.getMomentValue(new I18nContext('en-US')).unix()).toBe(Math.floor(now.getTime() / 1000))
+    expect(factDate.getMomentValue(new I18nContext('de-DE')).unix()).toBe(Math.floor(now.getTime() / 1000))
+
     const factArray = new Fact<string[]>(['1', '2'])
     expect(factArray.toString()).toBe('1, 2')
   })
 
   test('simple serialization', () => {
     {
-      let fact = new Fact('text')
+      const fact = new Fact('text')
       const obj = fact.save()
       const read = new Fact()
       read.read(obj)
@@ -36,22 +42,14 @@ describe('testing Fact', () => {
     }
 
     {
-      let fact = new Fact(1)
+      const fact = new Fact(1)
       const obj = fact.save()
       const read = new Fact()
       read.read(obj)
       expect(read).toEqual(fact)
     }
     {
-      let fact = new Fact(1.5)
-      const obj = fact.save()
-      const read = new Fact()
-      read.read(obj)
-      expect(read).toEqual(fact)
-    }
-
-    {
-      let fact = new Fact(moment().date())
+      const fact = new Fact(1.5)
       const obj = fact.save()
       const read = new Fact()
       read.read(obj)
@@ -59,25 +57,20 @@ describe('testing Fact', () => {
     }
 
     {
-      let fact = new Fact(undefined)
+      const fact = new Fact(moment().date())
       const obj = fact.save()
       const read = new Fact()
       read.read(obj)
       expect(read).toEqual(fact)
     }
 
-  })
-
-  test('complex serialization', () => {
     {
-      let fact = new Fact(new ComplexValue('SomeObject', {
-        value: 123,
-        name: 'name'
-      }))
+      const fact = new Fact(undefined)
       const obj = fact.save()
       const read = new Fact()
       read.read(obj)
       expect(read).toEqual(fact)
     }
   })
+
 })

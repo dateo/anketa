@@ -1,15 +1,20 @@
-import { HierarchyObjectCollection, OpenQuestion, Catalog, Group, Item } from '../'
+import { CatalogObject } from '../catalog_object'
+import { Group } from '../group'
+import { itemFromAny } from '../item_factory'
+import { OpenQuestion } from '../open_question'
+import { HierarchyObject, HierarchyObjectMap } from './hierarchy'
+import { type Item } from './types'
 
-describe('testing HierarchyObjectCollection class ', () => {
+describe('testing HierarchyObjectMap class ', () => {
   test('constructor', () => {
-    const col = new HierarchyObjectCollection<Item>()
-    expect(col).toBeInstanceOf(HierarchyObjectCollection)
+    const col = new HierarchyObjectMap<Item>()
+    expect(col).toBeInstanceOf(HierarchyObjectMap)
   })
 
   test('collection operations', () => {
-    const col = new HierarchyObjectCollection<Item>()
+    const col = new HierarchyObjectMap<Item>()
     expect(col.size).toBe(0)
-    const root = new Catalog('root', 'Catalog')
+    const root = new CatalogObject('root', 'Catalog')
     col.set('root', root)
 
     const group = new Group('group', 'Group')
@@ -33,8 +38,9 @@ describe('testing HierarchyObjectCollection class ', () => {
   })
 
   test('serialization', () => {
-    const col = new HierarchyObjectCollection<Item>()
-    const root = new Catalog('root', 'Catalog')
+    HierarchyObject.resolver = itemFromAny
+    const col = new HierarchyObjectMap<Item>()
+    const root = new CatalogObject('root', 'Catalog')
     col.set('root', root)
     const group = new Group('group', 'Group')
     root.addChild(group)
@@ -51,7 +57,7 @@ describe('testing HierarchyObjectCollection class ', () => {
     expect(col.get('root.item3')).toBeInstanceOf(OpenQuestion)
     expect(item1.path).toBe('root.group.item1')
 
-    expect(() => { HierarchyObjectCollection.load(undefined) }).toThrow()
-    expect(HierarchyObjectCollection.load('{  }')).toBeInstanceOf(HierarchyObjectCollection)
+    expect(() => { HierarchyObjectMap.load(undefined) }).toThrow()
+    expect(HierarchyObjectMap.load('{  }')).toBeInstanceOf(HierarchyObjectMap)
   })
 })

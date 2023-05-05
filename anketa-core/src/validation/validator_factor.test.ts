@@ -1,4 +1,8 @@
-import { validatorFromAny, TextValidator, NumericValidator, ScaleValidator, MarkdownValidator } from '../'
+import { MarkdownValidator } from './markdown_validator'
+import { NumericValidator } from './numeric_validator'
+import { ScaleValidator } from './scale_validator'
+import { TextValidator } from './text_validator'
+import { validatorFromAny } from './validator_factory'
 
 describe('testing ValidatorFactory ', () => {
   test('serialize NumericValidator', () => {

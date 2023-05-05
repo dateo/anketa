@@ -1,4 +1,8 @@
-import { TextValidator, TextValidatorType, ExecutionContext, Fact, Catalog } from '..'
+import { TextValidatorType } from '../base'
+import { Fact } from '../base/fact'
+import { DefaultCatalog } from '../default_catalog'
+import { ExecutionContext } from '../runtime/execution_context'
+import { TextValidator } from './text_validator'
 
 describe('testing TextValidator class', () => {
   test('pattern', () => {
@@ -9,7 +13,7 @@ describe('testing TextValidator class', () => {
   })
 
   test('validate', () => {
-    const ctx = new ExecutionContext(Catalog.default)
+    const ctx = new ExecutionContext(DefaultCatalog.instance)
     const validator = new TextValidator()
     expect(validator.validate(ctx, new Fact('any text ist valid 123?!aüöä')).valid).toBe(true)
     validator.pattern = '^test$'
@@ -32,7 +36,7 @@ describe('testing TextValidator class', () => {
   })
 
   test('validate name', () => {
-    const ctx = new ExecutionContext(Catalog.default)
+    const ctx = new ExecutionContext(DefaultCatalog.instance)
     const validator = new TextValidator(TextValidatorType.Name)
     expect(validator.validate(ctx, new Fact('Arno Nühm')).valid).toBe(true)
     expect(validator.validate(ctx, new Fact('Arno von Nühm')).valid).toBe(true)
@@ -45,7 +49,7 @@ describe('testing TextValidator class', () => {
     expect(validator.validate(ctx, new Fact('')).valid).toBe(false)
   })
   test('validate email', () => {
-    const ctx = new ExecutionContext(Catalog.default)
+    const ctx = new ExecutionContext(DefaultCatalog.instance)
     const validator = new TextValidator(TextValidatorType.EMail)
     expect(validator.validate(ctx, new Fact('arno@nuhem.com')).valid).toBe(true)
     expect(validator.validate(ctx, new Fact('me@te.st')).valid).toBe(true)

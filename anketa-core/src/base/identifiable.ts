@@ -1,11 +1,7 @@
-import { type Serializable } from './serializable'
+import { type Identifiable, type Serializable } from './types'
 
 export const validId = /^[a-zA-Z0-9]+([a-zA-Z0-9\-_]{0,1}[a-zA-Z0-9]+)*$/
 export const validPath = /^([a-zA-Z0-9]+[-_./]?)*[a-zA-Z0-9]+$/
-
-export interface Identifiable {
-  id: string
-}
 
 // Base class for everything that has an ID as part of a path
 // an id must start and end with an charactor or number any may contain. It may be segmented using dashes and underscores.

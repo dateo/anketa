@@ -1,4 +1,8 @@
-import { Fact, Catalog, ExecutionContext, DateValidator, I18nContext } from '..'
+import { Fact } from '../base/fact'
+import { DefaultCatalog } from '../default_catalog'
+import { I18nContext } from '../i18n/message_context'
+import { ExecutionContext } from '../runtime/execution_context'
+import { DateValidator } from './date_validator'
 
 describe('testing DateValidator class', () => {
   test('constructor', () => {
@@ -6,7 +10,7 @@ describe('testing DateValidator class', () => {
   })
 
   test('validate', () => {
-    const ctx = new ExecutionContext(Catalog.default)
+    const ctx = new ExecutionContext(DefaultCatalog.instance)
     const validator = new DateValidator()
 
     expect(validator.validate(ctx, new Fact(new Date(2020, 1, 1))).valid).toBe(true)

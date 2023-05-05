@@ -2,7 +2,7 @@ import React, { useContext } from 'react'
 import { EuiText, OuiMarkdownFormat } from '@elastic/eui'
 import { AnketaContext } from '../context_provider'
 import { Section } from 'anketa-core'
-import { SectionType } from 'anketa-core/types'
+import { SectionType } from 'anketa-core'
 
 export interface SectionCardProps {
   section: Section

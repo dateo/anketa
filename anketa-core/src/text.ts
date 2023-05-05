@@ -1,10 +1,9 @@
-import { PropertyEvaluator } from './base/evaluator'
-import { type Evaluator } from './base/evaluator'
-import { type TextMessage } from './i18n/text_message'
-import { Item } from './item'
-import { ItemType  } from './types'
+import { PropertyEvaluator, type Evaluator } from './base/evaluator'
+import { ItemObject } from './base/item_object'
+import { ItemType } from './base/types'
+import { type TextMessage } from './i18n'
 
-export class Text extends Item {
+export class Text extends ItemObject {
   /** longer description additonally to the title */
   help?: TextMessage
 

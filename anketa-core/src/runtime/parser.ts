@@ -306,11 +306,9 @@ function addBinaryOp (operator: string, precedenceOrFn: number | binaryCallback,
 }
 
 export {
-  jsep as parse,
-  evaluate,
-  // evalAsync,
-  compile,
+  addBinaryOp,
   // compileAsync,
   addUnaryOp,
-  addBinaryOp
+  // evalAsync,
+  compile, evaluate, jsep as parse
 }

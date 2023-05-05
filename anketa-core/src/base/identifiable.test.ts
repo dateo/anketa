@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { PathSegment } from '../'
+import { PathSegment } from '../base/identifiable'
 
 describe('testing Identifyable class ', () => {
   test('empty id should be rejected', () => {

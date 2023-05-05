@@ -1,5 +1,2 @@
-export { ComplexValue } from './complex_value'
 export { ComplexFactory } from './complex_factory'
-export { User } from './user'
-export { Link } from './link'
-export { Generic } from './generic'
+export { ComplexType } from './complex_type'

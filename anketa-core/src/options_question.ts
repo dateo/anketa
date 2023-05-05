@@ -1,11 +1,10 @@
-import { OptionMap } from './i18n/options_map'
-import { type Options, type TextMessage } from './i18n/text_message'
-import { Question } from './question'
-import { type ExecutionContext } from './runtime/execution_context'
-import { QuestionType } from './types'
-import { OptionsValidator } from './validation/options_validator'
+import { QuestionType } from './base'
+import { OptionMap, type Options, type TextMessage } from './i18n'
+import { QuestionObject } from './question_object'
+import { type ExecutionContext } from './runtime'
+import { OptionsValidator } from './validation'
 
-export class OptionsQuestion extends Question<number> {
+export class OptionsQuestion extends QuestionObject<number> {
   private _options: Options
 
   constructor (id: string, title: TextMessage, options: Options, type?: QuestionType) {

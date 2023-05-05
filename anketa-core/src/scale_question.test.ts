@@ -1,8 +1,12 @@
-import { ScaleQuestion, QuestionType, GlobalMessages, Translation, questionFromAny, NumericValidator } from '.'
+import { QuestionType } from './base'
+import { MessageCollection, Translation } from './i18n'
+import { questionFromAny } from './item_factory'
+import { ScaleQuestion } from './scale_question'
+import { NumericValidator } from './validation'
 
 describe('testing ScaleQuestion class ', () => {
   test('constructor', () => {
-    GlobalMessages.setTranslations('question/one/title', [new Translation('en', 'Question One'), new Translation('de', 'Frage eins')])
+    MessageCollection.Global.setTranslations('question/one/title', [new Translation('en', 'Question One'), new Translation('de', 'Frage eins')])
     const val = new NumericValidator()
     val.min = 10
     val.max = 20

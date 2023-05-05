@@ -1,8 +1,12 @@
-import { ListQuestion, QuestionType, GlobalMessages, Translation, I18nContext, questionFromAny } from '.'
+import { QuestionType } from './base'
+import { I18nContext, MessageCollection } from './i18n/message_context'
+import { Translation } from './i18n/translation'
+import { questionFromAny } from './item_factory'
+import { ListQuestion } from './list_question'
 
 describe('testing ListQuestion class ', () => {
   test('constructor', () => {
-    GlobalMessages.setTranslations('question.one.title', [new Translation('en', 'Question One'), new Translation('de', 'Frage eins')])
+    MessageCollection.Global.setTranslations('question.one.title', [new Translation('en', 'Question One'), new Translation('de', 'Frage eins')])
     const question = new ListQuestion('question', 'question.one.title')
     expect(question.questionType).toBe(QuestionType.List)
     // eslint-disable-next-line @typescript-eslint/restrict-template-expressions

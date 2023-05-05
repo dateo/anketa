@@ -1,11 +1,14 @@
-import { QuestionType, GlobalMessages, Translation, I18nContext, NumericQuestion, questionFromAny } from '.'
+import { QuestionType } from './base'
+import { I18nContext, MessageCollection } from './i18n/message_context'
+import { Translation } from './i18n/translation'
+import { questionFromAny } from './item_factory'
+import { NumericQuestion } from './numeric_question'
 
 describe('testing NumericQuestion class ', () => {
   test('constructor', () => {
-    GlobalMessages.setTranslations('question/one/title', [new Translation('en', 'Question One'), new Translation('de', 'Frage eins')])
+    MessageCollection.Global.setTranslations('question/one/title', [new Translation('en', 'Question One'), new Translation('de', 'Frage eins')])
     const question = new NumericQuestion('question', 'question/one/title')
     expect(question.questionType).toBe(QuestionType.Numeric)
-    expect(`${question.title}`).toBe('Question One')
     let ctx = new I18nContext('de-DE')
     expect(ctx.render(question.title)).toBe('Frage eins')
     ctx = new I18nContext('en-US')

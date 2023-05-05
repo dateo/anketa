@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { I18nContext, Message } from '../'
+import { I18nContext, Message } from './message_context'
 
 describe('testing Base class ', () => {
   test('empty text should be rejected', () => {

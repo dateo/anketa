@@ -1,95 +1,75 @@
 export {
-  validId,
-  validPath,
-  isHierarchyObject,
-  ComplexFactory,
-  type EvaluatorValue,
-  type Hierarchical,
-  type Identifiable,
-  type Serializable,
-  type FactValue,
-  PathSegment,
-  HierarchyObjectCollection,
-  HierarchyObject,
-  Evaluator,
-  Fact,
-  ComplexValue,
-  User,
-  Link
+  ComplexFactory, ComplexType, DateFact, Evaluator, Fact, HierarchyObject, IntegerFact, ItemType, NumberFact, OptionsValidatorType, PATH_SEPARATOR, PathSegment, QuestionType, SectionType, TextValidatorType, ValidatorType, isHierarchyObject, isItem, isQuestion, validId,
+  validPath, type EvaluatorValue, type FactValue,
+  type Hierarchical, type HierarchyObjectCollection, type Identifiable, type Item, type Question, type Serializable
 } from './base'
-
-export {
-  ItemType,
-  QuestionType,
-  ValidatorType,
-  OptionsValidatorType,
-  TextValidatorType
-} from './types'
 
 export { ExecutionContext } from './runtime'
 
-export { GlobalMessages } from './i18n/'
-
 export {
-  validText,
-  saveTextMessage,
-  readTextMessage,
-  type TextMessage,
-  type Value,
-  type Translations,
-  type Options,
-  MessageCollection,
-  Translation,
-  Message,
   I18nContext,
-  OptionMap,
   LikertScale,
-  OptionsType
+  Message,
+  MessageCollection,
+  OptionMap,
+  OptionsType,
+  Translation,
+  readTextMessage,
+  saveTextMessage,
+  validText,
+  type Options,
+  type TextMessage,
+  type Translations,
+  type Value
 } from './i18n/'
 
 export {
-  validatorFromAny,
-  type DiagnosticInfo,
-  Diagnostics,
+  DateValidator,
   Diagnostic,
+  Diagnostics,
+  MarkdownValidator,
+  NumericValidator,
+  OptionsValidator,
+  ScaleValidator,
   Severity,
+  TextValidator,
+  ValidationContext,
   ValidationError,
   ValidationInfo,
   ValidationWarning,
   Validator,
-  ValidationContext,
-  MarkdownValidator,
-  TextValidator,
-  OptionsValidator,
-  NumericValidator,
-  DateValidator,
-  ScaleValidator
+  validatorFromAny,
+  type DiagnosticInfo
 } from './validation'
 
-export { Item } from './item'
+// export { Item } from './item'
 export { Text } from './text'
 
 export {
   Group,
+  Matrix,
   Page,
   Row,
-  Matrix,
   Section
 } from './group'
 
-export { Catalog } from './catalog'
-export { Question } from './question'
-export { OpenQuestion } from './open_question'
-export { NumericQuestion } from './numeric_question'
-export { OptionsQuestion } from './options_question'
-export { SuggestionsQuestion } from './suggestions_question'
+export { AuditCatalog } from './audit_catalog'
+export { ItemObject } from './base/item_object'
+export { CatalogObject } from './catalog_object'
+export { Form, Generic, Link, User } from './complex'
+export { ComplexQuestion } from './complex_question'
 export { DateQuestion } from './date_question'
+export { DefaultCatalog } from './default_catalog'
+export { questionFromAny } from './item_factory'
 export { LikertQuestion } from './likert_question'
 export { ListQuestion } from './list_question'
-export { ComplexQuestion } from './complex_question'
+export { NumericQuestion } from './numeric_question'
+export { OpenQuestion } from './open_question'
+export { OptionsQuestion } from './options_question'
+export { QuestionObject } from './question_object'
 export { ScaleQuestion } from './scale_question'
+export { SuggestionsQuestion } from './suggestions_question'
+export { TestCatalog } from './test_catalog'
+export { type Catalog } from './types'
 
-export {
-  itemFromAny,
-  questionFromAny
-} from './item_factory'
+export { cloneItem, itemFromAny } from './item_factory'

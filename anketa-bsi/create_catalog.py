@@ -425,9 +425,9 @@ with open('../bsi2023.yml', 'w') as f:
 
 
 with open('../anketa-ui/src/bsi2023.ts', 'w') as f:
-    f.write('import { Catalog, Translation } from \'anketa-core\'\n')
-    f.write('import { load as ymlLoad } from \'js-yaml\'\n\n')
-    f.write('export class Bsi2023Catalog extends Catalog {\n')
+    f.write('import { CatalogObject, ComplexFactory, Translation, Link, User } from \'anketa-core\'\n')
+    f.write('import { load as ymlLoad } from \'js-yaml\'\n')
+    f.write('export class Bsi2023Catalog extends CatalogObject {\n')
     f.write('  private static _instance: Bsi2023Catalog\n\n')
 
     f.write('  constructor () {\n')
@@ -437,6 +437,8 @@ with open('../anketa-ui/src/bsi2023.ts', 'w') as f:
 
     f.write('  public static get instance (): Bsi2023Catalog {\n')
     f.write('    if (Bsi2023Catalog._instance !== undefined) {\n')
+    f.write('      ComplexFactory.registerClass({ name: \'Link\', Constructor: Link as new (init?: any) => Link, form: Link.getForm })\n')
+    f.write('      ComplexFactory.registerClass({ name: \'User\', Constructor: User as new (init?: any) => User, form: User.getForm })\n')
     f.write('      return Bsi2023Catalog._instance\n')
     f.write('    }\n')
     f.write('    /* eslint-disable no-useless-escape */\n')

@@ -1,5 +1,5 @@
 import { type TextMessage } from '../i18n'
-import { type DiagnosticInfo, Severity } from './diagnostic'
+import { Severity, type DiagnosticInfo } from './diagnostic'
 
 export class ValidationError extends Error implements DiagnosticInfo {
   summary: TextMessage

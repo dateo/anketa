@@ -1,9 +1,9 @@
 import { type EvaluatorValue } from '../base/evaluator'
 import { type Fact } from '../base/fact'
-import { Translation } from '../i18n'
-import { GlobalMessages } from '../i18n/message_collections'
+import { ValidatorType } from '../base/types'
+import { MessageCollection } from '../i18n/message_context'
+import { Translation } from '../i18n/translation'
 import { type ExecutionContext } from '../runtime'
-import { ValidatorType } from '../types'
 import { type ValidationContext } from './context'
 import { ValidationError, ValidationWarning } from './errors'
 import { NumericValidator } from './numeric_validator'
@@ -26,12 +26,12 @@ export class ScaleValidator extends NumericValidator {
 
   static readonly range_errors_out_of_scale = 'default.validators.scale.errors.out_of_scale'
   static {
-    GlobalMessages.setTranslations(ScaleValidator.range_errors_out_of_scale, [new Translation('en', 'Value not on scale'), new Translation('de', 'Eingabewert nicht auf der Skala')])
+    MessageCollection.Global.setTranslations(ScaleValidator.range_errors_out_of_scale, [new Translation('en', 'Value not on scale'), new Translation('de', 'Eingabewert nicht auf der Skala')])
   }
 
   static readonly warning_float_input = 'default.validators.scale.warnings.float_input'
   static {
-    GlobalMessages.setTranslations(ScaleValidator.warning_float_input, [new Translation('en', 'Input not an integer'), new Translation('de', 'Eingabewert ist keine Integer')])
+    MessageCollection.Global.setTranslations(ScaleValidator.warning_float_input, [new Translation('en', 'Input not an integer'), new Translation('de', 'Eingabewert ist keine Integer')])
   }
 
   public validate (ctx: ExecutionContext, fact: Fact<EvaluatorValue>): ValidationContext {

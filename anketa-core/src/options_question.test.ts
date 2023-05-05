@@ -1,8 +1,14 @@
-import { OptionsQuestion, QuestionType, GlobalMessages, Translation, I18nContext, questionFromAny, OptionsValidator } from '.'
+import { QuestionType } from './base'
+import { I18nContext, MessageCollection } from './i18n/message_context'
+import { Translation } from './i18n/translation'
+import { questionFromAny } from './item_factory'
+import { OptionsQuestion } from './options_question'
+import { OptionsValidator } from './validation/options_validator'
+
 
 describe('testing OptionsQuestion class ', () => {
   test('constructor', () => {
-    GlobalMessages.setTranslations('question/one/title', [new Translation('en', 'Question One'), new Translation('de', 'Frage eins')])
+    MessageCollection.Global.setTranslations('question/one/title', [new Translation('en', 'Question One'), new Translation('de', 'Frage eins')])
     const question = new OptionsQuestion('question', 'question/one/title', OptionsValidator.options_yes_no)
     expect(question.questionType).toBe(QuestionType.Options)
     // eslint-disable-next-line @typescript-eslint/restrict-template-expressions

@@ -1,4 +1,5 @@
-import { OpenQuestion, ItemType, QuestionType } from './'
+import { ItemType, QuestionType } from './base'
+import { OpenQuestion } from './open_question'
 
 describe('testing questions class ', () => {
   test('constructor', () => {

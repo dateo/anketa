@@ -1,4 +1,7 @@
-import { OptionsValidator, I18nContext, ExecutionContext, Fact } from '..'
+import { Fact } from '../base/fact'
+import { I18nContext } from '../i18n/message_context'
+import { ExecutionContext } from '../runtime/execution_context'
+import { OptionsValidator } from './options_validator'
 
 describe('testing OptionsValidator class', () => {
   test('constructor', () => {

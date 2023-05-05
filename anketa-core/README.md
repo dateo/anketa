@@ -10,4 +10,5 @@ anketa core functionality.
 
 ```bash
 npx typedoc src/index.ts
+rm -rf dist && tsc --build src && npx madge  --extensions ts,tsx,js,jsx --circular --image docs/graph.svg  ./dist
 ```

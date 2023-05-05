@@ -14,7 +14,7 @@
     "test": "jest",
     "fix-format": "eslint --ignore-pattern *.test.ts --ext js,ts,tsx src --fix",
     "typedoc": "typedoc --plugin typedoc-gitlab-wiki-theme --plugin typedoc-umlclass --plugin typedoc-plugin-extras --plugin typedoc-plugin-coverage --plugin typedoc-plugin-mermaid --plugin typedoc-plugin-mdn-links",
-    "build": "tsc --build src"
+    "build": "set \"GENERATE_SOURCEMAP=true\" && tsc --build src"
   },
   "keywords": [
     "anketa",
@@ -57,7 +57,7 @@
     "@jest/globals": "^29.4.1",
     "@testing-library/jest-dom": "^5.16.5",
     "@types/esprima": "^4.0.3",
-    "@types/jest": "^29.5.0",
+    "@types/jest": "^29.5.1",
     "@types/js-yaml": "^4.0.5",
     "@types/node": "^18.11.18",
     "@typescript-eslint/eslint-plugin": "^5.50.0",
@@ -99,5 +99,21 @@
     "mustache": "^4.2.0",
     "vm2": "^3.9.14",
     "yaml": "^2.2.1"
-  }
+  },
+  "madge": {
+		"fontSize": "10px",
+		"graphVizOptions": {
+			"G": {
+				"rankdir": "LR"
+			}
+		},
+    "detectiveOptions": {
+      "ts": {
+        "mixedImports": true
+      },
+      "es6": {
+        "mixedImports": true
+      }
+    }
+	}
 }

@@ -1,4 +1,5 @@
-import { Diagnostic, Diagnostics, Severity } from '..'
+import { Diagnostic, Severity } from './diagnostic'
+import { Diagnostics } from './diagnostics'
 
 describe('testing Diagnostics', () => {
   test('basic function', () => {

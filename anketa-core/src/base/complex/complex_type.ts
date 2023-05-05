@@ -1,12 +1,10 @@
 import { type Serializable } from '../serializable'
-import { Catalog } from '../../catalog'
-import { Translation } from '../../i18n'
 
-export class ComplexValue implements Serializable {
-  _type: string
+export abstract class ComplexType implements Serializable {
+  _complexType: string
 
   constructor (type: string, init?: any) {
-    this._type = type
+    this._complexType = type
     this.apply(init)
   }
 
@@ -21,13 +19,8 @@ export class ComplexValue implements Serializable {
     }
   }
 
-  getForm (): Catalog {
-    const c = new Catalog(this._type, [new Translation('en', this._type)])
-    return c
-  }
-
   public toString (): string {
-    return '[ComplexValue(' + this._type + ')]'
+    return '[ComplexValue(' + this._complexType + ')]'
   }
 
   public read (o: any): this {
