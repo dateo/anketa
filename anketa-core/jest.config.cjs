@@ -12,10 +12,14 @@ module.exports = {
     '^node_modules/(?!unified/.*)'
   ],
   testRegex: 'src/.*\\.(test|spec)?\\.(js|ts|tsx)$',
+  moduleDirectories: ['node_modules', '<rootDir>'],
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
   modulePathIgnorePatterns: ['dist/', 'node_modules'],
   coveragePathIgnorePatterns: ['dist/'],
   collectCoverage: true,
-  verbose: true
+  verbose: true,
+  setupFilesAfterEnv: [
+    "<rootDir>/src/test/setup-test.ts"
+  ]
 }
 

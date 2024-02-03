@@ -5,7 +5,7 @@ import { NumberFact } from './typed_facts'
 
 describe('testing Fact', () => {
   test('constructor', () => {
-    let fact = new Fact('text')
+    let fact: Fact<any> = new Fact('text')
     expect(fact.raw).toBe('text')
     expect(fact.toString()).toBe('text')
 

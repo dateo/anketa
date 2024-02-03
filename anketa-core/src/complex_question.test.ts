@@ -23,10 +23,8 @@ describe('testing ComplexQuestion class ', () => {
     question.newValue({ id: 'czeumer', firstname: 'Carsten', lastname: 'Zeumer' })
     // roundtrip serialization
     const ser = question.save()
-    console.log('SER', JSON.stringify(ser))
     const read = questionFromAny(ser)
-    console.log('READ', JSON.stringify(read.save()))
     // should be same as source
-    expect(read).toMatchObject(question)
+    expect(question).toMatchQuestion(read)
   })
 })

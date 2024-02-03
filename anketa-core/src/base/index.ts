@@ -1,13 +1,20 @@
 export { ComplexFactory, ComplexType } from './complex'
 export { PATH_SEPARATOR } from './const'
 export { Evaluator, FactEvaluator, PropertyEvaluator, type EvaluatorBaseValue, type EvaluatorValue } from './evaluator'
-export { Fact, type FactValue } from './fact'
+export { Fact, isFact, type FactValue } from './fact'
 export { HierarchyObject, HierarchyObjectMap, isHierarchyObject, isHierarchyObjectCollection } from './hierarchy'
-export { PathSegment, validId, validPath } from './identifiable'
+export { PathSegment, isIdentifiyable, validId, validPath } from './identifiable'
 export {
-  ItemType, OptionsValidatorType, QuestionType, SectionType, TextValidatorType, ValidatorType, isItem,
-  isQuestion, type Hierarchical, type HierarchyObjectCollection,
-  type Identifiable, type Item, type Question, type Serializable
+  type Serializable
+} from './serializable'
+export {
+  ItemType, OptionsValidatorType, QuestionType, SectionType, TextValidatorType, ValidatorType, type Hierarchical, type HierarchyObjectCollection,
+  type Identifiable, type Item, type ChangeEventSource as OnChangeEventSource, type Question,
+  type onChangeCallback
 } from './types'
+
+export {
+  isGroup, isItem, isQuestion, isRow, isSection
+} from './guards'
 
 export { DateFact, IntegerFact, NumberFact } from './typed_facts'

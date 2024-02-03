@@ -21,6 +21,6 @@ describe('testing NumericQuestion class ', () => {
     const ser = question.save()
     const read = questionFromAny(ser)
     // should be same as source
-    expect(read).toMatchObject(question)
+    expect(read).toMatchQuestion(question)
   })
 })

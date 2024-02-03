@@ -21,7 +21,10 @@ import { APP_NAME } from './common/constant'
 import { CatalogTree } from './components/catalog_tree'
 import { IsmsCatalog } from './isms'
 import { Bsi2023Catalog } from './bsi2023'
-import { type Catalog, TestCatalog } from 'anketa-core'
+import { type Catalog } from 'anketa-core'
+import { FallbackComponent } from './auth/keycloak'
+import { TestCatalog } from './test_catalog'
+import { ActionConsumer } from './components/action_consumer'
 // import { EuiResizablePanel } from '@elastic/eui/src/components/resizable_container/resizable_panel'
 
 function App (): JSX.Element {
@@ -46,12 +49,6 @@ function App (): JSX.Element {
     _setLanguage(lang)
     setToggleIdToSelectedLanguageMap({ [lang]: true })
     updateSentryContext()
-  }
-
-  const FallbackComponent = (): JSX.Element => {
-    return (
-      <div>An error has occured</div>
-    )
   }
 
   const catalogButtons = [
@@ -101,11 +98,12 @@ function App (): JSX.Element {
 
   return (
     <EuiPage>
-      <Sentry.ErrorBoundary fallback={FallbackComponent} showDialog>
+     <Sentry.ErrorBoundary fallback={FallbackComponent} showDialog>
       <KeycloakAuth>
         <AnketaContextProvider locale={language} catalog={catalog}>
+          <ActionConsumer/>
           <EuiPageSideBar paddingSize="l" sticky style={{ minWidth: '30em', width: '35em' }}>
-            <CatalogTree></CatalogTree>
+            <CatalogTree showHidden={true} includeLeafs={true}></CatalogTree>
           </EuiPageSideBar>
           <EuiPageBody component="div" className="oui-fullHeight">
             <EuiPageHeader>

@@ -2,12 +2,26 @@ import moment, { type Moment } from 'moment'
 import { type I18nContext } from '../i18n/message_context'
 import { Evaluator, type EvaluatorValue } from './evaluator'
 import { type Serializable } from './serializable'
+import { ChangeAction } from './types'
+import { type Link } from '../complex'
 
-export type FactValue = EvaluatorValue | Evaluator<EvaluatorValue> | undefined
+export type FactValue = EvaluatorValue | Evaluator<EvaluatorValue> | Link | undefined
 
-export class Fact<T extends EvaluatorValue> implements Serializable {
+export type onFactChangeCallback<T extends EvaluatorValue> = (item: Fact<T>, action: ChangeAction) => void
+
+export interface FactChangeEventSource<T extends EvaluatorValue> {
+  addFactChangeListener: (notify: onFactChangeCallback<T>) => void
+  removeFactChangeListener: (notify: onFactChangeCallback<T>) => boolean
+}
+
+export function isFact (object: unknown): object is Fact<any> {
+  return object instanceof Fact || (Object.prototype.hasOwnProperty.call(object, 'raw') && Object.prototype.hasOwnProperty.call(object, 'timestamp'))
+}
+
+export class Fact<T extends EvaluatorValue> implements Serializable, FactChangeEventSource<T> {
   raw: FactValue
   timestamp: number
+  onChangeSubscriptions: Set<onFactChangeCallback<T>> | undefined
 
   constructor (val?: T) {
     if (val && ((val !== Object(val)) || (val instanceof Date) || (Array.isArray(val)) || (Object.prototype.hasOwnProperty.call(val, 'toString') && val.toString() !== ''))) {
@@ -18,10 +32,37 @@ export class Fact<T extends EvaluatorValue> implements Serializable {
     }
   }
 
+  public addFactChangeListener (notify: onFactChangeCallback<T>): void {
+    if (!this.onChangeSubscriptions) {
+      this.onChangeSubscriptions = new Set<onFactChangeCallback<T>>()
+    }
+    this.onChangeSubscriptions.add(notify)
+  }
+
+  public removeFactChangeListener (notify: onFactChangeCallback<T>): boolean {
+    if (!this.onChangeSubscriptions) {
+      return false
+    }
+    return this.onChangeSubscriptions.delete(notify)
+  }
+
+  // set history and value to the other facts values
+  public assign (val: this): void {
+    this.raw = val.raw
+    this.timestamp = val.timestamp
+  }
+
   public setValue (val?: T | string, i18nContext?: I18nContext, timestamp?: number): void {
     if (this.raw !== val) {
       this.raw = val
       this.timestamp = timestamp ?? Date.now()
+      // eslint-disable-next-line @typescript-eslint/no-this-alias
+      const fact = this
+      if (this.onChangeSubscriptions) {
+        this.onChangeSubscriptions.forEach(notify => {
+          notify(fact, ChangeAction.Change)
+        })
+      }
     }
   }
 

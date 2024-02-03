@@ -1,0 +1,54 @@
+{
+  "compilerOptions": {
+    "target": "es5",
+    "module": "commonjs",
+    "rootDir": "./",
+    "allowJs": true,
+    "declaration": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "strict": true,
+    "forceConsistentCasingInFileNames": true,
+    "noFallthroughCasesInSwitch": true,
+    "isolatedModules": false,
+    "noEmit": false,
+    "moduleResolution": "node",
+    "sourceMap": true,
+    "outDir": "../out"
+  },
+  "typedocOptions": {
+    "basePath": "./src",
+    "entryPoints": [
+      "index.ts"
+    ],
+    "out": "../docs",
+    "umlClassDiagram": {
+      "type": "detailed",
+      "umlHierarchy": "alldetail",
+      "umlHierarchyDepthDown": "-1",
+      "umlHierarchyDepthUp": "-1",
+      "location": "local",
+      "format": "svg",
+      "remoteBaseUrl ": "https://kroki.dateo.io",
+      "createPlantUmlFiles": false,
+      "verboseOutput": false
+    },
+    "plantuml": {
+      "umlHierarchy": "alldetail",
+      "umlHierarchyDepthDown": "-1",
+      "umlHierarchyDepthUp": "-1",
+      "umlLocation ": "https://kroki.dateo.io"
+    }
+  },
+   "exclude": [
+    "node_modules"
+    // "**/*.test.ts"
+  ],
+  "references": [      // this is how we declare a dependency from
+    { "path": "../" }  // this project to the one at the root dir`
+  ],
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "display": "Recommended"
+}
