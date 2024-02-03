@@ -1,13 +1,13 @@
 import React, { type ReactNode, createContext, useState, useEffect } from 'react'
-import { EuiContext } from '@elastic/eui'
-import { type Item, ExecutionContext, I18nContext, ItemType, type Hierarchical, type Section, type Row, type Matrix, type Group, type Text, DefaultCatalog, isQuestion } from 'anketa-core'
+import { type Action, ItemObject, type Item, ExecutionContext, I18nContext, ItemType, type Hierarchical, type Section, type Row, type Matrix, type Group, type Text, DefaultCatalog, isQuestion } from 'anketa-core'
 import { GroupCard } from '../group_card'
 import { RowCard } from '../row_card'
 import { QuestionCard } from '../question_card'
 import { MatrixCard } from '../matrix_card'
 import { SectionCard } from '../section_card'
 import { TextCard } from '../text_card'
-import { ItemObject } from 'anketa-core'
+import { ActionButton } from '../action_button'
+import { EuiContext } from '@elastic/eui'
 
 export const EvaluationContext = createContext({
   evaluationId: 0,
@@ -22,22 +22,43 @@ export interface AnketaContextProviderProps {
   children: ReactNode
 }
 
+export type ActionObserver = (action: Action) => void
+// export type FactObserver = (fact: Fact) => void
+
 export class AnketaEuiContext extends ExecutionContext {
   i18n: any
+  private actionObservers: ActionObserver[] = []
 
   constructor (catalog?: Item, locale?: string) {
-    super(catalog ? catalog.loadFacts(localStorage.getItem('anketa-' + catalog.id + '-facts')) : catalog, new I18nContext(locale))
+    super(catalog ? catalog.factsFromObject(localStorage.getItem('anketa-' + catalog.id + '-facts')) : catalog, new I18nContext(locale))
     this.locale = locale ?? I18nContext.Global.locale.baseName
     this.reevaluate()
+  }
+
+  public attachActions (observer: ActionObserver): void {
+    this.actionObservers.push(observer)
+  }
+
+  public detachActions (observerToRemove: ActionObserver): void {
+    this.actionObservers = this.actionObservers.filter(observer => observerToRemove !== observer)
+  }
+
+  private notifyAction (action: Action): void {
+    this.actionObservers.forEach(observer => { observer(action) })
   }
 
   public reevaluate (): void {
     super.evaluate()
   }
 
+  public onAction (action: Action): void {
+    console.debug('Action triggered', action.id)
+    this.notifyAction(action)
+  }
+
   public saveToBrowser (): void {
     if (this.catalog) {
-      const f = this.catalog.saveFacts(this.catalog)
+      const f = this.catalog.factsToObject(this.catalog)
       localStorage.setItem('anketa-' + this.catalog.id + '-facts', JSON.stringify(f))
     }
   }
@@ -47,7 +68,7 @@ export class AnketaEuiContext extends ExecutionContext {
       const storedJSON = localStorage.getItem('anketa-' + this.catalog.id + '-facts')
       if (storedJSON) {
         const stored = JSON.parse(storedJSON)
-        this.catalog.loadFacts(stored)
+        this.catalog.factsFromObject(stored)
       }
     }
   }
@@ -94,6 +115,9 @@ export class AnketaEuiContext extends ExecutionContext {
             return
           }
           result.push(<SectionCard key={child.path} section={child as Section}></SectionCard>)
+        }
+        if (child.type === ItemType.Action) {
+          result.push(<ActionButton key={child.path} action={child as Action}></ActionButton>)
         }
         console.log(isQuestion(child), child)
         if (isQuestion(child)) {

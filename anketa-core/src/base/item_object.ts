@@ -1,11 +1,14 @@
 import { ItemType } from '../base/types'
 import { MessageCollection, readTextMessage, saveTextMessage, validText, type TextMessage } from '../i18n'
+import { type Storage } from '../storage'
 import { PATH_SEPARATOR } from './const'
 import { type Fact } from './fact'
+import { isQuestion } from './guards'
 import { HierarchyObject } from './hierarchy'
-import { type Hierarchical, type Identifiable, type Item, type Serializable } from './types'
+import { type Serializable } from './serializable'
+import { type Hierarchical, type Identifiable, type Item } from './types'
 
-export abstract class ItemObject extends HierarchyObject<Item> implements Hierarchical, Item, Identifiable, Serializable {
+export abstract class ItemObject extends HierarchyObject implements Hierarchical, Item, Identifiable, Serializable {
   private _type: ItemType
   private _title: TextMessage
   readonly attributes: Map<string, any>
@@ -53,6 +56,9 @@ export abstract class ItemObject extends HierarchyObject<Item> implements Hierar
   public read (o: any): this {
     super.read(o)
     this.attributes.clear()
+
+    this.children.addChangeListener(this.boundOnChildrenChanged)
+
     if (Object.prototype.hasOwnProperty.call(o, 'attributes')) {
       Object.entries<Map<string, any>>(o.attributes).forEach((entry: [string, any]) => {
         this.attributes.set(entry[0], entry[1])
@@ -114,10 +120,76 @@ export abstract class ItemObject extends HierarchyObject<Item> implements Hierar
     return result
   }
 
-  public saveFacts (root?: Item, deepen?: boolean): any {
+  public async loadFacts (store: Storage): Promise<void> {
+    if (!store) {
+      return
+    }
+
+    await new Promise<void>((resolve, reject) => {
+      let abort = false
+      this.children.forAny((item: Hierarchical) => {
+        if (abort) {
+          return
+        }
+        let fact: Fact<any> | undefined
+        if (isQuestion(item)) {
+          fact = item.fact as Fact<any> | undefined
+          /*
+        }
+        if ((item instanceof ItemObject) && (item.type === ItemType.Question)) {
+          const question = (item as any)
+          fact = question.fact as Fact<any> | undefined
+        } else if (Object.prototype.hasOwnProperty.call(item, 'fact')) {
+          fact = ((item as any).fact) as Fact<any> | undefined
+        } else if (Object.prototype.hasOwnProperty.call(item, '_fact')) {
+          fact = ((item as any)._fact) as Fact<any> | undefined
+          */
+          if (fact) {
+            store.get(item.path).then((readFact) => {
+              if (readFact !== null) {
+                item.fact.assign(readFact)
+              }
+            }).catch((reason) => {
+              abort = true
+              reject(reason)
+            })
+          }
+        }
+      })
+      resolve()
+    })
+  }
+
+  public async storeFacts (store: Storage): Promise<void> {
+    if (!store) {
+      return
+    }
+
+    let abort = false
+    await new Promise<void>((resolve, reject) => {
+      this.children.forAny((item: Hierarchical) => {
+        if (abort) {
+          return
+        }
+        let fact: Fact<any> | undefined
+        if (isQuestion(item)) {
+          fact = item.fact
+          if (fact) {
+            store.set(item.path, fact).catch((reason) => {
+              abort = true
+              reject(reason)
+            })
+          }
+        }
+      })
+      resolve()
+    })
+  }
+
+  public factsToObject (root?: Item, deepen?: boolean): any {
     if (!root) {
       // eslint-disable-next-line @typescript-eslint/no-this-alias
-      root = this
+      root = this as Item
     }
     function convert (obj: any): any {
       function eachKeyValue (obj: any, fun: any): any {
@@ -165,7 +237,7 @@ export abstract class ItemObject extends HierarchyObject<Item> implements Hierar
     return result
   }
 
-  public loadFacts (facts: any, flatten?: boolean): Item {
+  public factsFromObject (facts: any, flatten?: boolean): Item {
     if (!facts) {
       return this
     }

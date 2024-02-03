@@ -1,3 +1,4 @@
+dist/
 **/*.js.snap
 **/graphql/types.ts
 /.opensearch

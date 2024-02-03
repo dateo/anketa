@@ -1,12 +1,12 @@
 import { FactEvaluator, PropertyEvaluator, type Evaluator, type EvaluatorValue } from './base/evaluator'
-import { Fact } from './base/fact'
+import { Fact, type FactChangeEventSource, type onFactChangeCallback } from './base/fact'
 import { ItemObject } from './base/item_object'
-import { ItemType, QuestionType, type Question } from './base/types'
+import { ChangeAction, ItemType, QuestionType, type Question } from './base/types'
 import { readTextMessage, saveTextMessage, type I18nContext, type TextMessage } from './i18n'
-import { type ExecutionContext } from './runtime'
+import { type ExecutionContext } from './runtime/execution_context'
 import { TextValidator, ValidationContext, validatorFromAny, type Validator } from './validation'
 
-export abstract class QuestionObject<T extends EvaluatorValue> extends ItemObject implements Question<T> {
+export abstract class QuestionObject<T extends EvaluatorValue> extends ItemObject implements Question<T>, FactChangeEventSource<T> {
   static readonly DEFAULT_VALIDATOR = new TextValidator()
   questionType: QuestionType
   /** longer description additonally to the title */
@@ -30,13 +30,46 @@ export abstract class QuestionObject<T extends EvaluatorValue> extends ItemObjec
   _validator?: Validator
 
   factEvaluator?: Evaluator<T>
-  private _fact: Fact<T>
+
+  private _fact!: Fact<T>
+  protected onFactChangeSubscriptions: Set<onFactChangeCallback<T>> | undefined
+  private readonly boundOnChange: onFactChangeCallback<T>
 
   constructor (id: string, type: QuestionType, title: TextMessage) {
     super(id, ItemType.Question, title)
     this.questionType = type
-    this._fact = new Fact<T>()
+    this.boundOnChange = this.onChange.bind(this)
     this.visible = true
+    this.fact = new Fact<T>()
+  }
+
+  public addFactChangeListener (notify: onFactChangeCallback<T>): void {
+    if (!this.onFactChangeSubscriptions) {
+      this.onFactChangeSubscriptions = new Set<onFactChangeCallback<T>>()
+    }
+    this.onFactChangeSubscriptions.add(notify)
+  }
+
+  public removeFactChangeListener (notify: onFactChangeCallback<T>): boolean {
+    if (!this.onFactChangeSubscriptions) {
+      return false
+    }
+    return this.onFactChangeSubscriptions.delete(notify)
+  }
+
+  private onChange (fact: Fact<T>): void {
+    // console.debug('Fact changed', this.path, fact.toString())
+    if (this.onFactChangeSubscriptions) {
+      this.onFactChangeSubscriptions.forEach(notify => {
+        notify(fact, ChangeAction.Change)
+      })
+    }
+
+    if (this.onChangeSubscriptions) {
+      this.onChangeSubscriptions.forEach(notify => {
+        notify(this, ChangeAction.Change)
+      })
+    }
   }
 
   public read (o: any): this {
@@ -108,7 +141,13 @@ export abstract class QuestionObject<T extends EvaluatorValue> extends ItemObjec
         ev.read(o.fact)
         this.factEvaluator = ev
       } else {
-        this._fact = this.fact.read(o.fact)
+        const s = this._fact.onChangeSubscriptions
+        if (s) {
+          this._fact = this.fact.read(o.fact)
+          this._fact.onChangeSubscriptions = s
+        } else {
+          this.fact = this.fact.read(o.fact)
+        }
       }
     }
 
@@ -193,7 +232,16 @@ export abstract class QuestionObject<T extends EvaluatorValue> extends ItemObjec
   }
 
   public set fact (fact: Fact<T>) {
+    if (fact === this._fact) {
+      return
+    }
+    if (this._fact) {
+      this._fact.removeFactChangeListener(this.boundOnChange)
+    }
     this._fact = fact
+    if (this._fact) {
+      fact.addFactChangeListener(this.boundOnChange)
+    }
   }
 
   public setFactValue (val?: T | string, i18nContext?: I18nContext, timestamp?: number): void {

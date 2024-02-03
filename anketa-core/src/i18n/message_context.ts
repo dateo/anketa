@@ -189,12 +189,12 @@ export class I18nContext {
     return false
   }
 
-  forEach (callbackfn: (value: Value, key: string, map: Map<string, Value>) => void, thisArg?: any): void {
+  forEach (notifyfn: (value: Value, key: string, map: Map<string, Value>) => void, thisArg?: any): void {
     const map = new Map<string, Value>()
     for (const key in this.view) {
       map.set(key, this.view[key])
     }
-    map.forEach(callbackfn)
+    map.forEach(notifyfn)
   }
 
   get (key: string): Value | undefined {

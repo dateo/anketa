@@ -5,7 +5,6 @@ import { questionFromAny } from './item_factory'
 import { OptionsQuestion } from './options_question'
 import { OptionsValidator } from './validation/options_validator'
 
-
 describe('testing OptionsQuestion class ', () => {
   test('constructor', () => {
     MessageCollection.Global.setTranslations('question/one/title', [new Translation('en', 'Question One'), new Translation('de', 'Frage eins')])
@@ -25,6 +24,7 @@ describe('testing OptionsQuestion class ', () => {
     const ser = question.save()
     const read = questionFromAny(ser)
     // should be same as source
-    expect(read).toMatchObject(question)
+    read.fact.onChangeSubscriptions = question.fact.onChangeSubscriptions
+    expect(read).toMatchQuestion(question)
   })
 })

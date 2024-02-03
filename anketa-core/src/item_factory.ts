@@ -1,3 +1,4 @@
+import { Action } from './action'
 import { HierarchyObject, isQuestion } from './base'
 import { ComplexFactory } from './base/complex/complex_factory'
 import { type EvaluatorBaseValue } from './base/evaluator'
@@ -60,6 +61,10 @@ export function itemFromAny (src: any): Item {
     case ItemType.Matrix: {
       const grp = new Matrix('t_m_p', 'import')
       return grp.read(src)
+    }
+    case ItemType.Action: {
+      const action = new Action('t_m_p', 'import')
+      return action.read(src)
     }
   }
   throw new Error(`unsupported item type '${typ}'('${ItemType[src.type]}')`)

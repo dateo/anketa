@@ -1,5 +1,5 @@
 import React, { useContext } from 'react'
-import { EuiText, OuiMarkdownFormat } from '@elastic/eui'
+import { EuiText, EuiMarkdownFormat } from '@elastic/eui'
 import { AnketaContext } from '../context_provider'
 import { Section, SectionType } from 'anketa-core'
 
@@ -43,9 +43,9 @@ export const SectionCard = ({ section }: SectionCardProps): JSX.Element => {
     <div>
       <EuiText>
         <a href={'#tree-' + section.path} id={section.path}>{title}</a>
-        <OuiMarkdownFormat>
+        <EuiMarkdownFormat>
           {ctx.i18nContext.render(section.description)}
-        </OuiMarkdownFormat>
+        </EuiMarkdownFormat>
       </EuiText>
       {ctx.childrenForItem(section)}
   </div>

@@ -1,10 +1,23 @@
 import { type I18nContext, type TextMessage } from '../i18n'
 import { type ExecutionContext } from '../runtime'
+import { type Storage } from '../storage'
 import { type ValidationContext, type Validator } from '../validation'
 import { type Evaluator, type EvaluatorValue } from './evaluator'
 import { type Fact } from './fact'
 import { type Serializable } from './serializable'
-export { type Serializable } from './serializable'
+
+export enum ChangeAction {
+  None = 0,
+  Change = 1,
+  Add = 2,
+  Delete = 4
+}
+export type onChangeCallback<T> = (item: T, action: ChangeAction) => void
+
+export interface ChangeEventSource<T> {
+  addChangeListener: (notify: onChangeCallback<T>) => void
+  removeChangeListener: (notify: onChangeCallback<T>) => boolean
+}
 
 // see: https://surveysparrow.com/blog/types-of-survey-questions/
 export enum QuestionType {
@@ -70,13 +83,14 @@ export enum ItemType {
   Question,
   Section,
   Form,
-  ComplexValueDescription
+  ComplexValueDescription,
+  Action
 }
 
 export interface Hierarchical extends Identifiable, Serializable {
   path: string
   parent: Hierarchical | null
-  children: HierarchyObjectCollection<Hierarchical>
+  children: HierarchyObjectCollection
   inPath: (path: string) => boolean
   isHierarchyObject: boolean
   addChild: (item: Hierarchical) => void
@@ -87,11 +101,11 @@ export interface Identifiable {
   id: string
 }
 
-export interface HierarchyObjectCollection<T extends Hierarchical > extends Serializable, Map<string, T> {
+export interface HierarchyObjectCollection extends Serializable, Map<string, Hierarchical>, ChangeEventSource<Hierarchical> {
   getFlatMap: (target?: Map<string, Hierarchical>) => Map<string, Hierarchical>
-  add: (path: string, item: T) => void
-  read: (o: any, parent?: any) => HierarchyObjectCollection<T>
-  forAny: (callbackfn: (value: Hierarchical, key: string, map: Map<string, Hierarchical>) => void, thisArg?: any) => void
+  add: (path: string, item: Hierarchical, parent?: Hierarchical) => void
+  read: (o: any, parent?: any) => HierarchyObjectCollection
+  forAny: (notifyfn: (value: Hierarchical, key: string, map: Map<string, Hierarchical>) => void, thisArg?: any) => void
 }
 
 export type Pathed = Identifiable & Serializable & {
@@ -106,8 +120,10 @@ export interface Item extends Serializable, Hierarchical, Pathed {
   item: itemFunction
   attributes: Map<string, any>
   referenceCopy: () => Item
-  saveFacts: (root?: Item, deepen?: boolean) => any
-  loadFacts: (facts: any, flatten?: boolean) => Item
+  factsToObject: (root?: Item, deepen?: boolean) => any
+  factsFromObject: (facts: any, flatten?: boolean) => Item
+  loadFacts: (store: Storage) => Promise<void>
+  storeFacts: (store: Storage) => Promise<void>
 }
 
 export interface Question<T extends EvaluatorValue> extends Item {
@@ -138,12 +154,4 @@ export interface Question<T extends EvaluatorValue> extends Item {
   getValidator: <T extends Validator>() => T | undefined
   validate: (ctx: ExecutionContext) => ValidationContext
   setFactValue: (val?: T | string, i18nContext?: I18nContext, timestamp?: number) => void
-}
-
-export function isItem (object: unknown): object is Item {
-  return Object.prototype.hasOwnProperty.call(object, 'itemType')
-}
-
-export function isQuestion (object: unknown): object is Question<any> {
-  return Object.prototype.hasOwnProperty.call(object, 'questionType')
 }

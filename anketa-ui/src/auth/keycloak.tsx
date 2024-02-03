@@ -1,7 +1,8 @@
-import React, { type ReactNode, useState, useEffect, useCallback, useMemo, createContext } from 'react'
+import React, { type ReactNode, useState, useEffect, useCallback, createContext } from 'react'
 import Keycloak, { type KeycloakProfile } from 'keycloak-js'
 import * as Sentry from '@sentry/react'
-import { EuiPageTemplate, EuiLoadingSpinner } from '@elastic/eui'
+import { EuiPageTemplate, EuiLoadingSpinner, EuiPageBody, EuiPageHeader, EuiPageHeaderSection, EuiTitle } from '@elastic/eui'
+import { APP_NAME } from '../common/constant'
 export type Profile = KeycloakProfile | undefined
 
 export const KeycloakContext = createContext({
@@ -12,8 +13,35 @@ export interface KeycloakContextProviderProps {
   children: ReactNode
 }
 
+const defaultKeycloakConfig = {
+  url: 'https://keycloak.dateo.io/auth',
+  realm: 'dateo',
+  clientId: 'anketa'
+}
+
+export const FallbackComponent = (error: any): JSX.Element => {
+  console.log('Fallback', error)
+  return (
+    <EuiPageBody component="div" className="oui-fullHeight">
+    <EuiPageHeader>
+      <EuiPageHeaderSection>
+        <EuiTitle size="l">
+          <h1>{APP_NAME}</h1>
+        </EuiTitle>
+      </EuiPageHeaderSection>
+    </EuiPageHeader>
+    <div>An error has occured</div>
+    <hr/>
+    <pre>
+      {error.message}
+    </pre>
+  </EuiPageBody>
+  )
+}
+
 export const KeycloakAuth = ({ children }: KeycloakContextProviderProps): JSX.Element => {
   const [profile, _setProfile] = useState<KeycloakProfile | undefined>()
+  const [keycloak, _setKeycloak] = useState<Keycloak | undefined>()
 
   const setUserInfo = (info: any): void => {
     console.log(info)
@@ -38,73 +66,96 @@ export const KeycloakAuth = ({ children }: KeycloakContextProviderProps): JSX.El
     }
   }, [])
 
-  const keycloak = useMemo(() => {
-    const keycloak = new Keycloak({
-      url: 'https://keycloak.dateo.io/auth',
-      realm: 'dateo',
-      clientId: 'anketa'
-    })
-    keycloak.onAuthSuccess = () => {
-      console.debug('keycloak', 'Auth Success')
+  useEffect(() => {
+    if (profile) {
+      return
     }
 
-    keycloak.onAuthError = (errorData) => {
-      console.warn('keycloak', JSON.stringify(errorData))
-    }
-    keycloak.onTokenExpired = () => {
-      console.debug('keycloak', 'Access token expired.')
-    }
-
-    keycloak.onActionUpdate = (status) => {
-      switch (status) {
-        case 'success':
-          console.debug('keycloak', 'Action completed successfully')
-          break
-        case 'cancelled':
-          console.debug('keycloak', 'Action cancelled by user')
-          break
-        case 'error':
-          console.debug('keycloak', 'Action failed')
-          break
+    function fetchProfile (keycloak: Keycloak): void {
+      if (!profile) {
+        keycloak.loadUserProfile().then((profile) => {
+          console.debug('[Keycloak] Profile values: ', profile)
+          setProfile(profile)
+        }).catch(function () {
+          console.warn('Failed to load profile')
+          setProfile(undefined)
+        })
       }
     }
-    return keycloak
-  }, [])
 
-  const loadProfile = useCallback((): void => {
-    keycloak
-      .loadUserProfile()
-      .then((profile) => {
-        console.debug('[Keycloak] Profile values: ', profile)
-        setProfile(profile)
-      })
-      .catch(function () {
-        console.warn('Failed to load profile')
-        setProfile(undefined)
-        // loadProfile()
-      })
-  }, [keycloak, setProfile])
+    function init (cfg: any): Keycloak {
+      const result = new Keycloak(cfg)
 
-  useEffect(() => {
-    keycloak
-      .init({
+      result.onAuthSuccess = () => {
+        console.debug('keycloak', 'Auth Success')
+      }
+
+      result.onAuthError = (errorData) => {
+        console.warn('keycloak', JSON.stringify(errorData))
+      }
+      result.onTokenExpired = () => {
+        console.debug('keycloak', 'Access token expired.')
+      }
+
+      result.onActionUpdate = (status) => {
+        switch (status) {
+          case 'success':
+            console.debug('keycloak', 'Action completed successfully')
+            break
+          case 'cancelled':
+            console.debug('keycloak', 'Action cancelled by user')
+            break
+          case 'error':
+            console.debug('keycloak', 'Action failed')
+            break
+        }
+      }
+
+      result.init({
         responseMode: 'fragment',
         flow: 'standard',
         enableLogging: true
-      })
-      .then(async (authenticated) => {
-        console.debug('authenticated: ', authenticated)
+      }).then(async (authenticated) => {
         console.debug('Init Success (' + (authenticated ? 'Authenticated' : 'Not Authenticated') + ')')
-        authenticated ? loadProfile() : await keycloak.login()
-      })
-      .catch((err) => {
+        _setKeycloak(result)
+        if (!authenticated) {
+          await result.login()
+        } else {
+          fetchProfile(result)
+        }
+      }).catch((err) => {
         setProfile(undefined)
         console.warn(err)
       })
-  }, [keycloak, loadProfile, setProfile])
+
+      return result
+    }
+    if (!keycloak) {
+      fetch('api/keycloak.json').then(res => {
+        res.json().then(cfg => {
+          return init(cfg)
+        }).catch((e: any) => {
+          return init(defaultKeycloakConfig)
+        })
+      }).catch(() => {
+        return init(defaultKeycloakConfig)
+      })
+    } else {
+      fetchProfile(keycloak)
+    }
+  }, [keycloak, profile, setProfile])
 
   if (profile !== undefined) {
-    return (<KeycloakContext.Provider value={{ profile }}>{ children }</KeycloakContext.Provider>)
+    return (<KeycloakContext.Provider value={{ profile }}>
+      <Sentry.ErrorBoundary fallback={FallbackComponent} showDialog dialogOptions={{
+        user: {
+          email: profile.email,
+          name: profile.username
+        }
+      }}>
+      { children }
+      </Sentry.ErrorBoundary>
+      </KeycloakContext.Provider>)
   }
 
   return (
@@ -115,7 +166,7 @@ export const KeycloakAuth = ({ children }: KeycloakContextProviderProps): JSX.El
         description: 'Redirect to Keycloak...',
         rightSideItems: []
       }}>
-      <EuiLoadingSpinner size="xl"/>
+      <EuiLoadingSpinner size='xl'/>
     </EuiPageTemplate>
 
   )

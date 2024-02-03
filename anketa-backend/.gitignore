@@ -73,3 +73,6 @@ report.asciidoc
 
 *.tgz
 old
+/out
+
+/.ssl

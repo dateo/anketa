@@ -1,21 +1,53 @@
 import { PATH_SEPARATOR } from './const'
 import { PathSegment } from './identifiable'
-import { type Hierarchical, type HierarchyObjectCollection, type Identifiable, type Item, type Pathed, type Serializable } from './types'
+import { type Serializable } from './serializable'
+import { ChangeAction, type ChangeEventSource, type Hierarchical, type HierarchyObjectCollection, type Identifiable, type Pathed, type onChangeCallback } from './types'
 
-export function isHierarchyObject (object: unknown): object is HierarchyObject<Hierarchical> {
-  return Object.prototype.hasOwnProperty.call(object, 'isHierarchyCollection')
+export function isHierarchyObject (object: unknown): object is HierarchyObject {
+  return Object.prototype.hasOwnProperty.call(object, 'isHierarchyObject')
 }
 
 export type resolverFunction = (src: any) => Hierarchical
 
-export class HierarchyObject<T extends Hierarchical> extends PathSegment implements Hierarchical, Identifiable, Serializable, Pathed {
+export class HierarchyObject extends PathSegment implements Hierarchical, Identifiable, Serializable, Pathed, ChangeEventSource<Hierarchical> {
   parent: Hierarchical | null = null
-  children: HierarchyObjectCollection<Hierarchical>
+  children: HierarchyObjectCollection
   readonly isHierarchyObject: boolean = true
+  protected onChangeSubscriptions: Set<onChangeCallback<Hierarchical>> | undefined
+  protected readonly boundOnChildrenChanged: onChangeCallback<Hierarchical>
 
   constructor (id: string) {
     super(id)
     this.children = new HierarchyObjectMap()
+    this.boundOnChildrenChanged = this._onChildrenChanged.bind(this) as onChangeCallback<Hierarchical>
+    this.children.addChangeListener(this.boundOnChildrenChanged)
+  }
+
+  public onChildrenChanged (item: Hierarchical, action: ChangeAction): void {
+  }
+
+  public _onChildrenChanged (item: Hierarchical, action: ChangeAction): void {
+    // console.debug('onChildrenChanged', this.path, this.onChangeSubscriptions)
+    this.onChildrenChanged(item, action)
+    if (this.onChangeSubscriptions) {
+      this.onChangeSubscriptions.forEach(subscription => {
+        subscription(item, action)
+      })
+    }
+  }
+
+  public addChangeListener (notify: onChangeCallback<Hierarchical>): void {
+    if (!this.onChangeSubscriptions) {
+      this.onChangeSubscriptions = new Set<onChangeCallback<Hierarchical>>()
+    }
+    this.onChangeSubscriptions.add(notify)
+  }
+
+  public removeChangeListener (notify: onChangeCallback<Hierarchical>): boolean {
+    if (!this.onChangeSubscriptions) {
+      return false
+    }
+    return this.onChangeSubscriptions.delete(notify)
   }
 
   static resolver: resolverFunction = (src: any) => {
@@ -56,7 +88,7 @@ export class HierarchyObject<T extends Hierarchical> extends PathSegment impleme
     item.parent = this
   }
 
-  public containsChild (child: T | string): boolean {
+  public containsChild (child: Hierarchical | string): boolean {
     let id: string
     if (typeof (child) === 'string') {
       id = child
@@ -70,7 +102,7 @@ export class HierarchyObject<T extends Hierarchical> extends PathSegment impleme
     return ((this.path === path) || (path.startsWith(this.path + PATH_SEPARATOR)))
   }
 
-  public removeChild (child: T | string): void {
+  public removeChild (child: Hierarchical | string): void {
     let id: string
     if (typeof (child) === 'string') {
       id = child
@@ -104,27 +136,56 @@ export class HierarchyObject<T extends Hierarchical> extends PathSegment impleme
     let path = this.id
     while (p != null) {
       path = p.id + PATH_SEPARATOR + path
-      p = p.parent as T | null
+      p = p.parent
     }
     return path
   }
 }
 
-export function isHierarchyObjectCollection (object: unknown): object is HierarchyObjectCollection<Hierarchical> {
+export function isHierarchyObjectCollection (object: unknown): object is HierarchyObjectCollection {
   return Object.prototype.hasOwnProperty.call(object, 'isHierarchyCollection')
 }
 
-export class HierarchyObjectMap<T extends Hierarchical > implements HierarchyObjectCollection<T> {
-  private readonly items: Map<string, T>
+export class HierarchyObjectMap implements HierarchyObjectCollection {
+  private readonly items: Map<string, Hierarchical>
   readonly isHierarchyCollection: boolean = true
-  t!: new() => T
+  private onChangeSubscriptions: Set<onChangeCallback<Hierarchical>> | undefined
+  private readonly boundOnItemChanged: onChangeCallback<Hierarchical>
+  t!: new () => Hierarchical
 
   constructor () {
-    this.items = new Map<string, T>()
+    this.items = new Map<string, Hierarchical>()
+    this.boundOnItemChanged = this.onItemChanged.bind(this)
+  }
+
+  public addChangeListener (notify: onChangeCallback<Hierarchical>): void {
+    if (!this.onChangeSubscriptions) {
+      this.onChangeSubscriptions = new Set<onChangeCallback<Hierarchical>>()
+    }
+    this.onChangeSubscriptions.add(notify)
+  }
+
+  public removeChangeListener (notify: onChangeCallback<Hierarchical>): boolean {
+    if (!this.onChangeSubscriptions) {
+      return false
+    }
+    return this.onChangeSubscriptions.delete(notify)
+  }
+
+  public onItemChanged (item: Hierarchical, action: ChangeAction): void {
+    // console.debug('onChildrenChanged', this.onItemChanged)
+    if (this.onChangeSubscriptions) {
+      this.onChangeSubscriptions.forEach(subscription => {
+        subscription(item, action)
+      })
+    }
   }
 
   read (o: any, parent?: any): this {
     this.items.clear()
+    if (this.onChangeSubscriptions) {
+      this.onChangeSubscriptions.clear()
+    }
     if (typeof (o) === 'string') {
       o = JSON.parse(o)
     }
@@ -138,45 +199,75 @@ export class HierarchyObjectMap<T extends Hierarchical > implements HierarchyObj
       const item = HierarchyObject.resolver(src)
       item.parent = parent
       const unk = item as unknown
-      this.set(item.id, unk as T)
+      this.set(item.id, unk as Hierarchical)
     })
     return this
   }
 
   save (): any {
-    const result = new Array<T>()
+    const result = new Array<Hierarchical>()
     this.items.forEach((item: Hierarchical) => {
       result.push(item.save())
     })
     return result
   }
 
-  static load (o: any): HierarchyObjectCollection<Item> {
+  static load (o: any): HierarchyObjectCollection {
     if (typeof o === 'string') {
       o = JSON.parse(o)
     }
-    const c = new HierarchyObjectMap<Item>()
+    const c = new HierarchyObjectMap()
     c.read(o)
     return c
   }
 
   clear (): void {
+    this.items.forEach((item, key) => {
+      if (isHierarchyObject(item)) {
+        item.removeChangeListener(this.boundOnItemChanged)
+      }
+    })
     this.items.clear()
   }
 
   delete (key: string): boolean {
+    const parts = key.split(PATH_SEPARATOR)
+    if (parts.length > 1) {
+      const item = this.get(parts.slice(0, parts.length - 1).join(PATH_SEPARATOR))
+      if (!item) {
+        return false
+      }
+      const keyToDelete = parts[parts.length - 1]
+      if (this.onChangeSubscriptions) {
+        const itemToDelete = item.children.get(keyToDelete)
+        if (itemToDelete) {
+          this.onChangeSubscriptions.forEach(subscription => {
+            subscription(itemToDelete, ChangeAction.Delete)
+          })
+        }
+      }
+      return (item.children.delete(keyToDelete))
+    }
+    if (!this.items.has(key)) {
+      return false
+    }
+    const item = this.items.get(key)
+    if (isHierarchyObject(item)) {
+      item.removeChangeListener(this.boundOnItemChanged)
+    }
+
     return this.items.delete(key)
   }
 
   getFlatMap (target?: Map<string, Hierarchical>): Map<string, Hierarchical> {
     if (target == null) {
-      target = new Map<string, T>()
+      target = new Map<string, Hierarchical>()
     }
     this.items.forEach((value: Hierarchical, key: string, map: Map<string, Hierarchical>) => {
       if (isHierarchyObjectCollection(value)) {
         value.children.getFlatMap(target)
       } else {
-        const item = value as T
+        const item = value
         if (target != null) {
           target.set(item.path, item)
         }
@@ -186,16 +277,16 @@ export class HierarchyObjectMap<T extends Hierarchical > implements HierarchyObj
     return target
   }
 
-  forAny (callbackfn: (value: Hierarchical, key: string, map: Map<string, Hierarchical>) => void, thisArg?: any): void {
+  forAny (notifyfn: (value: Hierarchical, key: string, map: Map<string, Hierarchical>) => void, thisArg?: any): void {
     const map = this.getFlatMap()
-    map.forEach(callbackfn, thisArg)
+    map.forEach(notifyfn, thisArg)
   }
 
-  forEach (callbackfn: (value: T, key: string, map: Map<string, T>) => void, thisArg?: any): void {
-    this.items.forEach(callbackfn, thisArg)
+  forEach (notifyfn: (value: Hierarchical, key: string, map: Map<string, Hierarchical>) => void, thisArg?: any): void {
+    this.items.forEach(notifyfn, thisArg)
   }
 
-  get (key: string): T | undefined {
+  get (key: string): Hierarchical | undefined {
     let path = ''
     const i = key.indexOf(PATH_SEPARATOR)
     if (i > -1) {
@@ -206,14 +297,14 @@ export class HierarchyObjectMap<T extends Hierarchical > implements HierarchyObj
     if ((r != null) && path !== '') {
       const v = r.children.get(path)
       if (v != null) {
-        return v as T
+        return v
       }
       return undefined
     }
-    return r as T
+    return r
   }
 
-  add (key: string, item: T): void {
+  add (key: string, item: Hierarchical, parent?: Hierarchical): void {
     let path = ''
     const i = key.indexOf(PATH_SEPARATOR)
     if (i > -1) {
@@ -224,15 +315,27 @@ export class HierarchyObjectMap<T extends Hierarchical > implements HierarchyObj
       let r: Hierarchical | undefined
       if (!this.items.has(key)) {
         r = new HierarchyObject(key)
-        this.items.set(key, r as T)
+        this.items.set(key, r)
+        if (parent) {
+          r.parent = parent
+        }
       }
       r = this.items.get(key)
       if ((r != null) && path !== '') {
-        r.children.add(path, item)
+        r.children.add(path, item, r)
       }
       return
     }
+    if (parent) {
+      item.parent = parent
+    }
+    const action = this.items.has(key) ? ChangeAction.Change : ChangeAction.Add
     this.items.set(key, item)
+    if (this.onChangeSubscriptions) {
+      this.onChangeSubscriptions.forEach(subscription => {
+        subscription(item, action)
+      })
+    }
   }
 
   has (key: string): boolean {
@@ -249,11 +352,23 @@ export class HierarchyObjectMap<T extends Hierarchical > implements HierarchyObj
     return this.items.has(key)
   }
 
-  set (key: string, value: T): this {
+  set (key: string, value: Hierarchical): this {
     if (key.includes(PATH_SEPARATOR)) {
       throw new Error('set can not be used with pathes ("' + key + '")')
     }
+
+    if (isHierarchyObject(value)) {
+      value.addChangeListener(this.boundOnItemChanged)
+    }
+
+    const action = this.items.has(key) ? ChangeAction.Change : ChangeAction.Add
     this.items.set(key, value)
+    // console.debug('set', key, this.onChangeSubscriptions)
+    if (this.onChangeSubscriptions) {
+      this.onChangeSubscriptions.forEach(subscription => {
+        subscription(value, action)
+      })
+    }
     return this
   }
 
@@ -265,7 +380,7 @@ export class HierarchyObjectMap<T extends Hierarchical > implements HierarchyObj
     return this.getFlatMap().size
   }
 
-  entries (): IterableIterator<[string, T]> {
+  entries (): IterableIterator<[string, Hierarchical]> {
     return this.items.entries()
   }
 
@@ -277,11 +392,11 @@ export class HierarchyObjectMap<T extends Hierarchical > implements HierarchyObj
     return this.getFlatMap().keys()
   }
 
-  values (): IterableIterator<T> {
+  values (): IterableIterator<Hierarchical> {
     return this.items.values()
   }
 
-  [Symbol.iterator] (): IterableIterator<[string, T]> {
+  [Symbol.iterator] (): IterableIterator<[string, Hierarchical]> {
     return this.items[Symbol.iterator]()
   }
 

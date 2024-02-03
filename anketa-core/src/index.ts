@@ -1,6 +1,7 @@
 export {
-  ComplexFactory, ComplexType, DateFact, Evaluator, Fact, HierarchyObject, IntegerFact, ItemType, NumberFact, OptionsValidatorType, PATH_SEPARATOR, PathSegment, QuestionType, SectionType, TextValidatorType, ValidatorType, isHierarchyObject, isItem, isQuestion, validId,
+  ComplexFactory, ComplexType, DateFact, Evaluator, Fact, HierarchyObject, IntegerFact, ItemType, NumberFact, OptionsValidatorType, PATH_SEPARATOR, PathSegment, QuestionType, SectionType, TextValidatorType, ValidatorType, isGroup, isHierarchyObject, isItem, isQuestion, isRow, isSection, validId,
   validPath, type EvaluatorValue, type FactValue,
+  FactEvaluator, PropertyEvaluator, 
   type Hierarchical, type HierarchyObjectCollection, type Identifiable, type Item, type Question, type Serializable
 } from './base'
 
@@ -53,6 +54,10 @@ export {
   Section
 } from './group'
 
+export {
+  Action
+} from './action'
+
 export { AuditCatalog } from './audit_catalog'
 export { ItemObject } from './base/item_object'
 export { CatalogObject } from './catalog_object'
@@ -69,7 +74,8 @@ export { OptionsQuestion } from './options_question'
 export { QuestionObject } from './question_object'
 export { ScaleQuestion } from './scale_question'
 export { SuggestionsQuestion } from './suggestions_question'
-export { TestCatalog } from './test_catalog'
 export { type Catalog } from './types'
 
 export { cloneItem, itemFromAny } from './item_factory'
+
+export { type subscriptionFunction, type PushMessage, type StorageSettings, type Storage, RE_FIXED_PREFIX, InMemoryStore } from './storage'
