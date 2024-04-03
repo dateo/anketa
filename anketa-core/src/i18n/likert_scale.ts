@@ -11,7 +11,7 @@ export class LikertScale extends Map<string, TextMessage> {
 
   static readonly yes_no = 'default' + PATH_SEPARATOR + 'options' + PATH_SEPARATOR + 'yes_no'
 
-  static addScaleOption(baseId: string, translations: Translations): void {
+  static addScaleOption (baseId: string, translations: Translations): void {
     let id = 0
     while (MessageCollection.Global.has(baseId + PATH_SEPARATOR + `${id}`)) {
       id++

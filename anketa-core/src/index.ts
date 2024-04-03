@@ -1,7 +1,7 @@
 export {
   ComplexFactory, ComplexType, DateFact, Evaluator, Fact, HierarchyObject, IntegerFact, ItemType, NumberFact, OptionsValidatorType, PATH_SEPARATOR, PathSegment, QuestionType, SectionType, TextValidatorType, ValidatorType, isGroup, isHierarchyObject, isItem, isQuestion, isRow, isSection, validId,
   validPath, type EvaluatorValue, type FactValue,
-  FactEvaluator, PropertyEvaluator, 
+  FactEvaluator, PropertyEvaluator,
   type Hierarchical, type HierarchyObjectCollection, type Identifiable, type Item, type Question, type Serializable
 } from './base'
 
@@ -61,7 +61,7 @@ export {
 export { AuditCatalog } from './audit_catalog'
 export { ItemObject } from './base/item_object'
 export { CatalogObject } from './catalog_object'
-export { Form, Generic, Link, User } from './complex'
+export { Form, Generic, Link, User, Location } from './complex'
 export { ComplexQuestion } from './complex_question'
 export { DateQuestion } from './date_question'
 export { DefaultCatalog } from './default_catalog'
