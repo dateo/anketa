@@ -2,7 +2,7 @@ import { type Item } from '../base'
 import { ComplexType } from '../base/complex'
 import { Form } from '../complex/form'
 import { DefaultCatalog } from '../default_catalog'
-import { Translation } from '../i18n'
+import { I18nContext, Translation } from '../i18n'
 import { cloneItem } from '../item_factory'
 
 export class User extends ComplexType {
@@ -10,11 +10,11 @@ export class User extends ComplexType {
   firstname?: string
   surname?: string
 
-  constructor (init?: any) {
+  constructor(init?: any) {
     super('User', init)
   }
 
-  static getForm (): Item {
+  static getForm(): Item {
     const c = new Form('User', [new Translation('en', 'User'), new Translation('de', 'Benutzer')])
     c.addChild(cloneItem(DefaultCatalog.instance, 'personal.email'))
     c.addChild(cloneItem(DefaultCatalog.instance, 'personal.name.firstname'))
@@ -25,7 +25,7 @@ export class User extends ComplexType {
     return c
   }
 
-  public get fullname (): string {
+  public get fullname(): string {
     if (this.firstname && this.surname) {
       return this.firstname + ' ' + this.surname
     }
@@ -38,3 +38,4 @@ export class User extends ComplexType {
     return '<? ?>'
   }
 }
+
