@@ -4,6 +4,7 @@ import { Form } from '../complex/form'
 import { DefaultCatalog } from '../default_catalog'
 import { I18nContext, Translation } from '../i18n'
 import { cloneItem } from '../item_factory'
+import { OpenQuestion } from '../open_question'
 
 export class User extends ComplexType {
   userid!: string
@@ -17,6 +18,8 @@ export class User extends ComplexType {
   static getForm(): Item {
     const c = new Form('User', [new Translation('en', 'User'), new Translation('de', 'Benutzer')])
     c.addChild(cloneItem(DefaultCatalog.instance, 'personal.email'))
+    c.addChild(new OpenQuestion('phone', [new Translation('en', 'Phone number'), new Translation('de', 'Telefonnummer')]))
+    c.addChild(cloneItem(DefaultCatalog.instance, 'personal.gender'))
     c.addChild(cloneItem(DefaultCatalog.instance, 'personal.name.firstname'))
     c.addChild(cloneItem(DefaultCatalog.instance, 'personal.name.surname'))
     c.addChild(cloneItem(DefaultCatalog.instance, 'personal.name.title'))
