@@ -273,7 +273,7 @@ export abstract class ItemObject extends HierarchyObject implements Hierarchical
       Object.keys(facts).forEach((id: string) => {
         const item = this.item(id)
         if (!item) {
-          console.warn('Item with id "' + id + '" not found in catalog')
+          // console.warn('Item with id "' + id + '" not found in catalog')
           return
         }
         if (item.type === ItemType.Question) {

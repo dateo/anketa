@@ -14,6 +14,8 @@ const namePattern = /^(\p{L}+([ .,-]?\p{L}+)*)+$/ui
 const wordPattern = /^(\p{L}+)$/ui
 const uriPattern = /^\w+:(\/?\/?)[^\s]+$/
 const webUrlPattern = /^https?:\/\/(?:www\.)?[-a-zA-Z0-9@:%._+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b(?:[-a-zA-Z0-9()@:%_+.~#?&/=]*)$/
+const ipPattern = /^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$/
+const cidrPattern = /^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\/(3[0-2]|[1-2]?[0-9])$/
 
 const DEFAULT_MAX_TEXT_LENGTH = 512
 const DEFAULT_MAX_EMAIL_LENGTH = 320
@@ -39,14 +41,14 @@ export class TextValidator extends Validator {
     MessageCollection.Global.setTranslations(TextValidator.text_errors_multiline, [new Translation('en', 'Value must be single line'), new Translation('de', 'Eingabe muss einzeilig sein')])
   }
 
-  constructor (subType?: TextValidatorType) {
+  constructor(subType?: TextValidatorType) {
     super(ValidatorType.Text)
     if (subType !== undefined) {
       this.subType = subType
     }
   }
 
-  public validate (ctx: ExecutionContext, fact: Fact<EvaluatorValue>): ValidationContext {
+  public validate(ctx: ExecutionContext, fact: Fact<EvaluatorValue>): ValidationContext {
     const result = new ValidationContext(fact)
     const val = fact.getStrValue(ctx.i18nContext)
     if (val.length < this.minLength) {
@@ -68,7 +70,7 @@ export class TextValidator extends Validator {
     return result
   }
 
-  public read (o: any): this {
+  public read(o: any): this {
     super.read(o)
 
     if (Object.prototype.hasOwnProperty.call(o, 'subType')) {
@@ -96,7 +98,7 @@ export class TextValidator extends Validator {
     return this
   }
 
-  public save (): any {
+  public save(): any {
     const result = super.save()
     if (this._subType !== TextValidatorType.Generic) {
       result.subType = TextValidatorType[this._subType]
@@ -117,11 +119,11 @@ export class TextValidator extends Validator {
     return result
   }
 
-  public get subType (): TextValidatorType {
+  public get subType(): TextValidatorType {
     return this._subType
   }
 
-  public set subType (subType: TextValidatorType) {
+  public set subType(subType: TextValidatorType) {
     this._subType = subType
     switch (subType) {
       case TextValidatorType.EMail: {
@@ -159,14 +161,28 @@ export class TextValidator extends Validator {
         this.multiLine = false
         break
       }
+      case TextValidatorType.IP: {
+        this._pattern = ipPattern
+        this.minLength = 7
+        this.maxLength = 15
+        this.multiLine = false
+        break
+      }
+      case TextValidatorType.CIDR: {
+        this._pattern = cidrPattern
+        this.minLength = 9
+        this.maxLength = 18
+        this.multiLine = false
+        break
+      }
     }
   }
 
-  public get pattern (): RegExp | undefined {
+  public get pattern(): RegExp | undefined {
     return this._pattern
   }
 
-  public set pattern (val: string | RegExp | undefined) {
+  public set pattern(val: string | RegExp | undefined) {
     if (val === undefined || val === '') {
       this._pattern = undefined
       return
