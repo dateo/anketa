@@ -57,7 +57,8 @@ export enum TextValidatorType {
   Uri,
   WebUrl,
   IP,
-  CIDR
+  CIDR,
+  VLAN
 }
 
 export enum OptionsValidatorType {

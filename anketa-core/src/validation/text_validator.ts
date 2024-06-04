@@ -16,6 +16,7 @@ const uriPattern = /^\w+:(\/?\/?)[^\s]+$/
 const webUrlPattern = /^https?:\/\/(?:www\.)?[-a-zA-Z0-9@:%._+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b(?:[-a-zA-Z0-9()@:%_+.~#?&/=]*)$/
 const ipPattern = /^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$/
 const cidrPattern = /^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\/(3[0-2]|[1-2]?[0-9])$/
+const vlanPattern = /^(40[0-9][0-4]|[1-3]?[0-9]{1,3})$/
 
 const DEFAULT_MAX_TEXT_LENGTH = 512
 const DEFAULT_MAX_EMAIL_LENGTH = 320
@@ -172,6 +173,13 @@ export class TextValidator extends Validator {
         this._pattern = cidrPattern
         this.minLength = 9
         this.maxLength = 18
+        this.multiLine = false
+        break
+      }
+      case TextValidatorType.VLAN: {
+        this._pattern = vlanPattern
+        this.minLength = 1
+        this.maxLength = 4
         this.multiLine = false
         break
       }
