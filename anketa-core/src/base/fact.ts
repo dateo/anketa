@@ -14,7 +14,7 @@ export interface FactChangeEventSource<T extends EvaluatorValue> {
   removeFactChangeListener: (notify: onFactChangeCallback<T>) => boolean
 }
 
-export function isFact (object: unknown): object is Fact<any> {
+export function isFact(object: unknown): object is Fact<any> {
   return object instanceof Fact || (Object.prototype.hasOwnProperty.call(object, 'raw') && Object.prototype.hasOwnProperty.call(object, 'timestamp'))
 }
 
@@ -23,7 +23,7 @@ export class Fact<T extends EvaluatorValue> implements Serializable, FactChangeE
   timestamp: number
   onChangeSubscriptions: Set<onFactChangeCallback<T>> | undefined
 
-  constructor (val?: T) {
+  constructor(val?: T) {
     if (val && ((val !== Object(val)) || (val instanceof Date) || (Array.isArray(val)) || (Object.prototype.hasOwnProperty.call(val, 'toString') && val.toString() !== ''))) {
       this.raw = val
       this.timestamp = Date.now()
@@ -32,14 +32,14 @@ export class Fact<T extends EvaluatorValue> implements Serializable, FactChangeE
     }
   }
 
-  public addFactChangeListener (notify: onFactChangeCallback<T>): void {
+  public addFactChangeListener(notify: onFactChangeCallback<T>): void {
     if (!this.onChangeSubscriptions) {
       this.onChangeSubscriptions = new Set<onFactChangeCallback<T>>()
     }
     this.onChangeSubscriptions.add(notify)
   }
 
-  public removeFactChangeListener (notify: onFactChangeCallback<T>): boolean {
+  public removeFactChangeListener(notify: onFactChangeCallback<T>): boolean {
     if (!this.onChangeSubscriptions) {
       return false
     }
@@ -47,12 +47,12 @@ export class Fact<T extends EvaluatorValue> implements Serializable, FactChangeE
   }
 
   // set history and value to the other facts values
-  public assign (val: this): void {
+  public assign(val: this): void {
     this.raw = val.raw
     this.timestamp = val.timestamp
   }
 
-  public setValue (val?: T | string, i18nContext?: I18nContext, timestamp?: number): void {
+  public setValue(val?: T | string, i18nContext?: I18nContext, timestamp?: number): void {
     if (this.raw !== val) {
       this.raw = val
       this.timestamp = timestamp ?? Date.now()
@@ -66,7 +66,7 @@ export class Fact<T extends EvaluatorValue> implements Serializable, FactChangeE
     }
   }
 
-  public read (o: any): this {
+  public read(o: any): this {
     if (o === null || o === undefined) {
       return this
     }
@@ -92,11 +92,12 @@ export class Fact<T extends EvaluatorValue> implements Serializable, FactChangeE
     return this
   }
 
-  public save (): any {
+  public save(): any {
     if (this.raw === undefined) {
       return null
     }
     let val = this.raw
+    console.log("[anketa-core/facts/save] Fact found for item:", val);
     if (val instanceof Date) {
       val = '' + val.toISOString()
     }
@@ -106,7 +107,7 @@ export class Fact<T extends EvaluatorValue> implements Serializable, FactChangeE
     }
   }
 
-  public toString (): string {
+  public toString(): string {
     if ((this.raw === undefined) || (this.raw === null)) {
       return ''
     }
@@ -132,30 +133,30 @@ export class Fact<T extends EvaluatorValue> implements Serializable, FactChangeE
     return 'N/A'
   }
 
-  public getDateValue (i18nContext: I18nContext): Date {
+  public getDateValue(i18nContext: I18nContext): Date {
     return i18nContext.parseDate(this.render(i18nContext))
   }
 
-  public getMomentValue (i18nContext: I18nContext): Moment {
+  public getMomentValue(i18nContext: I18nContext): Moment {
     if (this.raw instanceof Date) {
       return moment(this.raw)
     }
     return i18nContext.parseMoment(this.render(i18nContext))
   }
 
-  public getFloatValue (i18nContext: I18nContext): number {
+  public getFloatValue(i18nContext: I18nContext): number {
     return i18nContext.parseFloat(this.render(i18nContext))
   }
 
-  public getIntValue (i18nContext: I18nContext): number {
+  public getIntValue(i18nContext: I18nContext): number {
     return i18nContext.parseInt(this.render(i18nContext))
   }
 
-  public getStrValue (i18nContext: I18nContext): string {
+  public getStrValue(i18nContext: I18nContext): string {
     return this.render(i18nContext)
   }
 
-  render (ctx: I18nContext): string {
+  render(ctx: I18nContext): string {
     return ctx.render(this.raw)
   }
 }

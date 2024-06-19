@@ -4,7 +4,7 @@ import { type Serializable } from './serializable'
 export const validId = /^[a-zA-Z0-9]+([a-zA-Z0-9\-_]{0,1}[a-zA-Z0-9]+)*$/
 export const validPath = /^([a-zA-Z0-9]+[-_./]?)*[a-zA-Z0-9]+$/
 
-export function isIdentifiyable (object: unknown): object is Identifiable {
+export function isIdentifiyable(object: unknown): object is Identifiable {
   return Object.prototype.hasOwnProperty.call(object, 'id')
 }
 
@@ -14,11 +14,11 @@ export function isIdentifiyable (object: unknown): object is Identifiable {
 export class PathSegment implements Identifiable, Serializable {
   _id!: string
 
-  constructor (id: string) {
+  constructor(id: string) {
     this.id = id
   }
 
-  public read (o: any): this {
+  public read(o: any): this {
     if (!Object.prototype.hasOwnProperty.call(o, 'id')) {
       throw new Error("attribute 'id' is missing")
     } else {
@@ -27,17 +27,17 @@ export class PathSegment implements Identifiable, Serializable {
     return this
   }
 
-  public save (): any {
+  public save(): any {
     return {
       id: this.id
     }
   }
 
-  get id (): string {
+  get id(): string {
     return this._id
   }
 
-  set id (id: string) {
+  set id(id: string) {
     if (id === '') {
       throw new Error('id must not be empty')
     }
@@ -45,7 +45,7 @@ export class PathSegment implements Identifiable, Serializable {
       throw new Error('not a valid id.')
     }
     if (id.length > 32) {
-      throw new Error('id is too long.')
+      throw new Error(`id ${id} is with a length of ${id.length} too long.`)
     }
     this._id = id
   }
@@ -56,11 +56,11 @@ export class PathSegment implements Identifiable, Serializable {
 export class Path implements Identifiable, Serializable {
   _id!: string
 
-  constructor (id: string) {
+  constructor(id: string) {
     this.id = id
   }
 
-  public read (o: any): this {
+  public read(o: any): this {
     if (!Object.prototype.hasOwnProperty.call(o, 'id')) {
       if (this._id === '') {
         throw new Error("attribute 'id' is missing")
@@ -71,17 +71,17 @@ export class Path implements Identifiable, Serializable {
     return this
   }
 
-  public save (): any {
+  public save(): any {
     return {
       id: this.id
     }
   }
 
-  get id (): string {
+  get id(): string {
     return this._id
   }
 
-  set id (id: string) {
+  set id(id: string) {
     if (id === '') {
       throw new Error('id must not be empty')
     }
@@ -95,7 +95,7 @@ export class Path implements Identifiable, Serializable {
   }
 
   // path is also always the id
-  get path (): string {
+  get path(): string {
     return this._id
   }
 }
