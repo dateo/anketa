@@ -11,6 +11,7 @@ import { DateQuestion } from './date_question'
 import { Group, Matrix, Page, Row, Section } from './group'
 import { LikertQuestion } from './likert_question'
 import { ListQuestion } from './list_question'
+import { MultiSelectOptionsQuestion } from './multiselect_options_question'
 import { NumericQuestion } from './numeric_question'
 import { OpenQuestion } from './open_question'
 import { OptionsQuestion } from './options_question'
@@ -26,7 +27,7 @@ export function itemFromAny (src: any): Item {
   }
   let typ: ItemType
   if (typeof src.type === 'string') {
-    typ = (ItemType[src.type] as any) as ItemType
+    typ = ItemType[src.type] as any as ItemType
   } else {
     typ = src.type as ItemType
   }
@@ -81,7 +82,7 @@ export function cloneItem (item: Item, path?: string, includeValue?: boolean): I
   const ser = item.save()
   const result = itemFromAny(ser)
   // result.read(ser)
-  if (isQuestion(result) && (includeValue !== false)) {
+  if (isQuestion(result) && includeValue !== false) {
     if (result.fact?.timestamp > 0) {
       result.setFactValue(undefined, undefined, 0)
     }
@@ -95,8 +96,8 @@ export function questionFromAny (src: any): QuestionObject<EvaluatorBaseValue> {
   }
 
   let qt: QuestionType
-  if (typeof (src.questionType) === 'string') {
-    qt = (QuestionType[src.questionType] as any) as QuestionType
+  if (typeof src.questionType === 'string') {
+    qt = QuestionType[src.questionType] as any as QuestionType
   } else {
     qt = src.questionType as QuestionType
   }
@@ -121,6 +122,11 @@ export function questionFromAny (src: any): QuestionObject<EvaluatorBaseValue> {
       q.read(src)
       return q
     }
+    case QuestionType.MultiSelectOptions as QuestionType: {
+      const q = new MultiSelectOptionsQuestion('t_m_p', 'tmp', '')
+      q.read(src)
+      return q
+    }
     case QuestionType.Scale as QuestionType: {
       const q = new ScaleQuestion('t_m_p', 'tmp')
       q.read(src)
@@ -142,7 +148,11 @@ export function questionFromAny (src: any): QuestionObject<EvaluatorBaseValue> {
       return q
     }
     case QuestionType.Complex as QuestionType: {
-      ComplexFactory.registerClass({ name: 'Generic', Constructor: Generic as new (init?: any) => Generic, form: Generic.getForm })
+      ComplexFactory.registerClass({
+        name: 'Generic',
+        Constructor: Generic as new (init?: any) => Generic,
+        form: Generic.getForm
+      })
       const q = new ComplexQuestion('t_m_p', 'tmp', 'Generic')
       q.read(src)
       return q

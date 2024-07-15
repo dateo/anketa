@@ -42,14 +42,14 @@ export class TextValidator extends Validator {
     MessageCollection.Global.setTranslations(TextValidator.text_errors_multiline, [new Translation('en', 'Value must be single line'), new Translation('de', 'Eingabe muss einzeilig sein')])
   }
 
-  constructor(subType?: TextValidatorType) {
+  constructor (subType?: TextValidatorType) {
     super(ValidatorType.Text)
     if (subType !== undefined) {
       this.subType = subType
     }
   }
 
-  public validate(ctx: ExecutionContext, fact: Fact<EvaluatorValue>): ValidationContext {
+  public validate (ctx: ExecutionContext, fact: Fact<EvaluatorValue>): ValidationContext {
     const result = new ValidationContext(fact)
     const val = fact.getStrValue(ctx.i18nContext)
     if (val.length < this.minLength) {
@@ -71,7 +71,7 @@ export class TextValidator extends Validator {
     return result
   }
 
-  public read(o: any): this {
+  public read (o: any): this {
     super.read(o)
 
     if (Object.prototype.hasOwnProperty.call(o, 'subType')) {
@@ -99,7 +99,7 @@ export class TextValidator extends Validator {
     return this
   }
 
-  public save(): any {
+  public save (): any {
     const result = super.save()
     if (this._subType !== TextValidatorType.Generic) {
       result.subType = TextValidatorType[this._subType]
@@ -120,11 +120,11 @@ export class TextValidator extends Validator {
     return result
   }
 
-  public get subType(): TextValidatorType {
+  public get subType (): TextValidatorType {
     return this._subType
   }
 
-  public set subType(subType: TextValidatorType) {
+  public set subType (subType: TextValidatorType) {
     this._subType = subType
     switch (subType) {
       case TextValidatorType.EMail: {
@@ -186,11 +186,11 @@ export class TextValidator extends Validator {
     }
   }
 
-  public get pattern(): RegExp | undefined {
+  public get pattern (): RegExp | undefined {
     return this._pattern
   }
 
-  public set pattern(val: string | RegExp | undefined) {
+  public set pattern (val: string | RegExp | undefined) {
     if (val === undefined || val === '') {
       this._pattern = undefined
       return

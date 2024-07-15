@@ -1,8 +1,38 @@
 export {
-  ComplexFactory, ComplexType, DateFact, Evaluator, Fact, HierarchyObject, IntegerFact, ItemType, NumberFact, OptionsValidatorType, PATH_SEPARATOR, PathSegment, QuestionType, SectionType, TextValidatorType, ValidatorType, isGroup, isHierarchyObject, isItem, isQuestion, isRow, isSection, validId,
-  validPath, type EvaluatorValue, type FactValue,
-  FactEvaluator, PropertyEvaluator,
-  type Hierarchical, type HierarchyObjectCollection, type Identifiable, type Item, type Question, type Serializable
+  ComplexFactory,
+  ComplexType,
+  DateFact,
+  Evaluator,
+  Fact,
+  HierarchyObject,
+  IntegerFact,
+  ItemType,
+  NumberFact,
+  OptionsValidatorType,
+  PATH_SEPARATOR,
+  PathSegment,
+  QuestionType,
+  SectionType,
+  TextValidatorType,
+  ValidatorType,
+  isGroup,
+  isHierarchyObject,
+  isItem,
+  isQuestion,
+  isRow,
+  isSection,
+  validId,
+  validPath,
+  type EvaluatorValue,
+  type FactValue,
+  FactEvaluator,
+  PropertyEvaluator,
+  type Hierarchical,
+  type HierarchyObjectCollection,
+  type Identifiable,
+  type Item,
+  type Question,
+  type Serializable
 } from './base'
 
 export { ExecutionContext } from './runtime'
@@ -46,17 +76,9 @@ export {
 // export { Item } from './item'
 export { Text } from './text'
 
-export {
-  Group,
-  Matrix,
-  Page,
-  Row,
-  Section
-} from './group'
+export { Group, Matrix, Page, Row, Section } from './group'
 
-export {
-  Action
-} from './action'
+export { Action } from './action'
 
 export { AuditCatalog } from './audit_catalog'
 export { ItemObject } from './base/item_object'
@@ -75,7 +97,15 @@ export { QuestionObject } from './question_object'
 export { ScaleQuestion } from './scale_question'
 export { SuggestionsQuestion } from './suggestions_question'
 export { type Catalog } from './types'
+export { MultiSelectOptionsQuestion } from './multiselect_options_question'
 
 export { cloneItem, itemFromAny } from './item_factory'
 
-export { type subscriptionFunction, type PushMessage, type StorageSettings, type Storage, RE_FIXED_PREFIX, InMemoryStore } from './storage'
+export {
+  type subscriptionFunction,
+  type PushMessage,
+  type StorageSettings,
+  type Storage,
+  RE_FIXED_PREFIX,
+  InMemoryStore
+} from './storage'

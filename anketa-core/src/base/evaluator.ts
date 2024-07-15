@@ -9,7 +9,14 @@ import { PATH_SEPARATOR } from './const'
 import { type Fact } from './fact'
 import { type Serializable } from './serializable'
 
-export type EvaluatorBaseValue = boolean | string | number | Date | ComplexType
+export type EvaluatorBaseValue =
+  | boolean
+  | string
+  | number
+  | Date
+  | ComplexType
+  | number[]
+  | string[]
 export type EvaluatorValue = EvaluatorBaseValue | EvaluatorBaseValue[] | undefined
 
 export type getter<T extends EvaluatorValue> = () => T | undefined
@@ -40,7 +47,7 @@ export class Evaluator<T extends EvaluatorValue> implements Serializable {
     if (val === undefined) {
       return true
     }
-    if (['number', 'boolean', 'string'].includes(typeof val) || (val instanceof Date)) {
+    if (['number', 'boolean', 'string'].includes(typeof val) || val instanceof Date) {
       return true
     }
     return false
@@ -50,7 +57,7 @@ export class Evaluator<T extends EvaluatorValue> implements Serializable {
     if (val === undefined) {
       return true
     }
-    if (['number', 'boolean', 'string'].includes(typeof val) || (val instanceof Date)) {
+    if (['number', 'boolean', 'string'].includes(typeof val) || val instanceof Date) {
       return val
     }
     return undefined
@@ -118,7 +125,7 @@ export class Evaluator<T extends EvaluatorValue> implements Serializable {
   public read (o: any): this {
     // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
     o = `${o}`
-    if ((o.length > 1) && (o[0] === '{') && (o[o.length - 1] === '}')) {
+    if (o.length > 1 && o[0] === '{' && o[o.length - 1] === '}') {
       o = o.substring(1, o.length - 1)
     }
     this.formula = o.trim()
@@ -134,9 +141,12 @@ export class Evaluator<T extends EvaluatorValue> implements Serializable {
       return this.formula || ''
     }
     switch (typeof this._result) {
-      case 'string': return this._result
-      case 'boolean': return this._result ? 'true' : 'false'
-      case 'number': return this._result.toString()
+      case 'string':
+        return this._result
+      case 'boolean':
+        return this._result ? 'true' : 'false'
+      case 'number':
+        return this._result.toString()
     }
     if (this._result instanceof Date) {
       return this._result.toISOString()

@@ -5,7 +5,11 @@ import { type Action } from 'anketa-core'
 export const ActionConsumer = (): JSX.Element => {
   const ctx = useContext(AnketaContext)
   const actionObserver = (action: Action): void => {
-    alert('Action triggered:' + action.path)
+    if (action.id === 'save') {
+      console.warn('Current Catalog values:', ctx.catalog.factsToObject())
+    } else {
+      alert('Action triggered:' + action._id)
+    }
   }
 
   useEffect(() => {
@@ -15,5 +19,5 @@ export const ActionConsumer = (): JSX.Element => {
     }
   }, [ctx])
 
-  return (<></>)
+  return <></>
 }

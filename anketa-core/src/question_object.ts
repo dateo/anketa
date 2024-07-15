@@ -35,7 +35,7 @@ export abstract class QuestionObject<T extends EvaluatorValue> extends ItemObjec
   protected onFactChangeSubscriptions: Set<onFactChangeCallback<T>> | undefined
   private readonly boundOnChange: onFactChangeCallback<T>
 
-  constructor(id: string, type: QuestionType, title: TextMessage) {
+  constructor (id: string, type: QuestionType, title: TextMessage) {
     super(id, ItemType.Question, title)
     this.questionType = type
     this.boundOnChange = this.onChange.bind(this)
@@ -43,21 +43,21 @@ export abstract class QuestionObject<T extends EvaluatorValue> extends ItemObjec
     this.fact = new Fact<T>()
   }
 
-  public addFactChangeListener(notify: onFactChangeCallback<T>): void {
+  public addFactChangeListener (notify: onFactChangeCallback<T>): void {
     if (!this.onFactChangeSubscriptions) {
       this.onFactChangeSubscriptions = new Set<onFactChangeCallback<T>>()
     }
     this.onFactChangeSubscriptions.add(notify)
   }
 
-  public removeFactChangeListener(notify: onFactChangeCallback<T>): boolean {
+  public removeFactChangeListener (notify: onFactChangeCallback<T>): boolean {
     if (!this.onFactChangeSubscriptions) {
       return false
     }
     return this.onFactChangeSubscriptions.delete(notify)
   }
 
-  private onChange(fact: Fact<T>): void {
+  private onChange (fact: Fact<T>): void {
     // console.debug('Fact changed', this.path, fact.toString())
     if (this.onFactChangeSubscriptions) {
       this.onFactChangeSubscriptions.forEach(notify => {
@@ -72,7 +72,7 @@ export abstract class QuestionObject<T extends EvaluatorValue> extends ItemObjec
     }
   }
 
-  public read(o: any): this {
+  public read (o: any): this {
     if (!o) {
       throw new Error('cann not read question from undefined')
     }
@@ -161,7 +161,7 @@ export abstract class QuestionObject<T extends EvaluatorValue> extends ItemObjec
     return this
   }
 
-  public save(): any {
+  public save (): any {
     const result = super.save()
     result.questionType = QuestionType[this.questionType]
     if (this.help !== undefined) {
@@ -207,11 +207,11 @@ export abstract class QuestionObject<T extends EvaluatorValue> extends ItemObjec
     return result
   }
 
-  public get validator(): Validator {
+  public get validator (): Validator {
     return this._validator ?? QuestionObject.DEFAULT_VALIDATOR
   }
 
-  public set validator(validator: Validator) {
+  public set validator (validator: Validator) {
     this._validator = validator
   }
 
@@ -220,18 +220,18 @@ export abstract class QuestionObject<T extends EvaluatorValue> extends ItemObjec
     return result as T
   }
 
-  public validate(ctx: ExecutionContext): ValidationContext {
+  public validate (ctx: ExecutionContext): ValidationContext {
     if (this.validator === undefined) {
       return new ValidationContext(this.fact)
     }
     return this.validator.validate(ctx, this.fact)
   }
 
-  public get fact(): Fact<T> {
+  public get fact (): Fact<T> {
     return this._fact
   }
 
-  public set fact(fact: Fact<T>) {
+  public set fact (fact: Fact<T>) {
     if (fact === this._fact) {
       return
     }
@@ -244,8 +244,7 @@ export abstract class QuestionObject<T extends EvaluatorValue> extends ItemObjec
     }
   }
 
-
-  public setFactValue(val?: T | string, i18nContext?: I18nContext, timestamp?: number): void {
+  public setFactValue (val?: T | string, i18nContext?: I18nContext, timestamp?: number): void {
     if (this._fact) {
       this._fact.setValue(val, i18nContext, timestamp)
     } else {

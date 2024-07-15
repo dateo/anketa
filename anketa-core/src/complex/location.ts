@@ -12,11 +12,11 @@ export class Location extends ComplexType {
   firstname?: string
   surname?: string
 
-  constructor(init?: any) {
+  constructor (init?: any) {
     super('Location', init)
   }
 
-  static getForm(): Item {
+  static getForm (): Item {
     const c = new Form('User', [new Translation('en', 'Location'), new Translation('de', 'Standort')])
 
     const locationCompanyName = new OpenQuestion('name', [new Translation('en', 'Company Name'), new Translation('de', 'Firmenname')])

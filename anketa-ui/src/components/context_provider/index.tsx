@@ -119,7 +119,7 @@ export class AnketaEuiContext extends ExecutionContext {
         if (child.type === ItemType.Action) {
           result.push(<ActionButton key={child.path} action={child as Action}></ActionButton>)
         }
-        console.log(isQuestion(child), child)
+        // console.log(isQuestion(child), child)
         if (isQuestion(child)) {
           result.push(<QuestionCard key={child.path} question={child}></QuestionCard>)
         }

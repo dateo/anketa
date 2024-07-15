@@ -10,7 +10,7 @@ export enum ChangeAction {
   None = 0,
   Change = 1,
   Add = 2,
-  Delete = 4
+  Delete = 4,
 }
 export type onChangeCallback<T> = (item: T, action: ChangeAction) => void
 
@@ -36,6 +36,7 @@ export enum QuestionType {
   DateTime,
   List,
   Complex,
+  MultiSelectOptions,
 }
 
 export enum ValidatorType {
@@ -58,7 +59,7 @@ export enum TextValidatorType {
   WebUrl,
   IP,
   CIDR,
-  VLAN
+  VLAN,
 }
 
 export enum OptionsValidatorType {
@@ -87,7 +88,7 @@ export enum ItemType {
   Section,
   Form,
   ComplexValueDescription,
-  Action
+  Action,
 }
 
 export interface Hierarchical extends Identifiable, Serializable {
@@ -104,18 +105,25 @@ export interface Identifiable {
   id: string
 }
 
-export interface HierarchyObjectCollection extends Serializable, Map<string, Hierarchical>, ChangeEventSource<Hierarchical> {
+export interface HierarchyObjectCollection
+  extends Serializable,
+  Map<string, Hierarchical>,
+  ChangeEventSource<Hierarchical> {
   getFlatMap: (target?: Map<string, Hierarchical>) => Map<string, Hierarchical>
   add: (path: string, item: Hierarchical, parent?: Hierarchical) => void
   read: (o: any, parent?: any) => HierarchyObjectCollection
-  forAny: (notifyfn: (value: Hierarchical, key: string, map: Map<string, Hierarchical>) => void, thisArg?: any) => void
+  forAny: (
+    notifyfn: (value: Hierarchical, key: string, map: Map<string, Hierarchical>) => void,
+    thisArg?: any
+  ) => void
 }
 
-export type Pathed = Identifiable & Serializable & {
+export type Pathed = Identifiable &
+Serializable & {
   path: string
 }
 
-type itemFunction = <T extends Item> (key: string) => T | undefined
+type itemFunction = <T extends Item>(key: string) => T | undefined
 
 export interface Item extends Serializable, Hierarchical, Pathed {
   title: TextMessage

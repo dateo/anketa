@@ -1,161 +1,201 @@
-import React, { type ReactNode, useState, useEffect, useCallback, createContext } from 'react'
-import Keycloak, { type KeycloakProfile } from 'keycloak-js'
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+  createContext,
+  useContext,
+  useMemo,
+  type ReactNode
+} from 'react'
+import Keycloak, {
+  type KeycloakConfig,
+  type KeycloakInstance,
+  type KeycloakProfile
+} from 'keycloak-js'
 import * as Sentry from '@sentry/react'
-import { EuiPageTemplate, EuiLoadingSpinner, EuiPageBody, EuiPageHeader, EuiPageHeaderSection, EuiTitle } from '@elastic/eui'
-import { APP_NAME } from '../common/constant'
-export type Profile = KeycloakProfile | undefined
+import { EuiLoadingSpinner, EuiPageTemplate } from '@elastic/eui'
 
-export const KeycloakContext = createContext({
-  profile: undefined as Profile
-})
+export interface TKeycloakContext {
+  profile: Profile | undefined
+  keycloak: KeycloakInstance | undefined
+}
+
+type Profile = KeycloakProfile | undefined
 
 export interface KeycloakContextProviderProps {
   children: ReactNode
 }
 
-const defaultKeycloakConfig = {
+export const KeycloakContext = createContext<TKeycloakContext>({
+  profile: undefined,
+  keycloak: undefined
+})
+
+const defaultKeycloakConfig: KeycloakConfig = {
   url: 'https://keycloak.dateo.io/auth',
   realm: 'dateo',
   clientId: 'anketa'
 }
 
-export const FallbackComponent = (error: any): JSX.Element => {
-  console.log('Fallback', error)
-  return (
-    <EuiPageBody component="div" className="oui-fullHeight">
-    <EuiPageHeader>
-      <EuiPageHeaderSection>
-        <EuiTitle size="l">
-          <h1>{APP_NAME}</h1>
-        </EuiTitle>
-      </EuiPageHeaderSection>
-    </EuiPageHeader>
-    <div>An error has occured</div>
-    <hr/>
-    <pre>
-      {error.message}
-    </pre>
-  </EuiPageBody>
-  )
+export const useKeycloak = (): TKeycloakContext => {
+  const context = useContext(KeycloakContext)
+  if (!context) {
+    throw new Error('useKeycloakContext must be used within a KeycloakProvider')
+  }
+  return context
 }
 
-export const KeycloakAuth = ({ children }: KeycloakContextProviderProps): JSX.Element => {
-  const [profile, _setProfile] = useState<KeycloakProfile | undefined>()
-  const [keycloak, _setKeycloak] = useState<Keycloak | undefined>()
+const useKeycloakAuth = (): TKeycloakContext => {
+  const [profile, setProfile] = useState<Profile | undefined>()
+  const [keycloak, setKeycloak] = useState<Keycloak | undefined>()
 
-  const setUserInfo = (info: any): void => {
-    console.log(info)
+  const setUserInfo = useCallback((info: Profile | null): void => {
     if (info) {
-      Sentry.setUser(info)
+      Sentry.setUser(info as any)
       Sentry.captureMessage('Session started')
-      console.log('userInfo', info)
-      _setProfile(info)
+      setProfile(info)
     } else {
       Sentry.setUser(null)
-      _setProfile(undefined)
-    }
-  }
-  const setProfile = useCallback((profile: Profile): void => {
-    const merged = profile ? { ...profile } as any : null
-    if (merged) {
-      delete merged.userProfileMetadata
-      delete merged.attributes
-      setUserInfo(merged)
-    } else {
-      setUserInfo(undefined)
+      setProfile(undefined)
     }
   }, [])
 
-  useEffect(() => {
-    if (profile) {
-      return
-    }
+  const handleSetProfile = useCallback(
+    (profile: Profile | null): void => {
+      const merged = profile ? ({ ...profile } as any) : null
+      if (merged) {
+        delete merged.userProfileMetadata
+        delete merged.attributes
+        setUserInfo(merged)
+      } else {
+        setUserInfo(null)
+      }
+    },
+    [setUserInfo]
+  )
 
-    function fetchProfile (keycloak: Keycloak): void {
-      if (!profile) {
-        keycloak.loadUserProfile().then((profile) => {
-          console.debug('[Keycloak] Profile values: ', profile)
-          setProfile(profile)
-        }).catch(function () {
-          console.warn('Failed to load profile')
-          setProfile(undefined)
+  const fetchProfile = useCallback(
+    (keycloak: Keycloak): void => {
+      keycloak
+        .loadUserProfile()
+        .then((profile) => {
+          handleSetProfile(profile)
         })
-      }
-    }
+        .catch(() => {
+          console.log('[Keycloak] Failed to load profile')
+          handleSetProfile(null)
+        })
+    },
+    [handleSetProfile]
+  )
 
-    function init (cfg: any): Keycloak {
-      const result = new Keycloak(cfg)
+  const initKeycloak = useCallback(
+    (cfg: any): Keycloak => {
+      const kc = new Keycloak(cfg)
 
-      result.onAuthSuccess = () => {
+      kc.onAuthSuccess = () => {
         console.debug('keycloak', 'Auth Success')
+        kc.updateToken(30)
+          .then(() => {
+            console.log('[Keycloak] keycloak Access successfully set')
+          })
+          .catch((err: any) => {
+            console.error('[Keycloak]', err)
+          })
       }
 
-      result.onAuthError = (errorData) => {
-        console.warn('keycloak', JSON.stringify(errorData))
-      }
-      result.onTokenExpired = () => {
-        console.debug('keycloak', 'Access token expired.')
+      kc.onAuthError = (errorData) => {
+        console.warn('[Keycloak] auth error', JSON.stringify(errorData))
       }
 
-      result.onActionUpdate = (status) => {
+      kc.onTokenExpired = () => {
+        console.debug('[Keycloak] keycloak Access token expired.', kc.token)
+        kc.updateToken(30)
+          .then(() => {
+            console.log('[Keycloak] keycloak Access successfully get updated', kc.token)
+          })
+          .catch((err) => {
+            console.error('[Keycloak] Token error', err)
+          })
+      }
+
+      kc.onActionUpdate = (status) => {
         switch (status) {
           case 'success':
-            console.debug('keycloak', 'Action completed successfully')
+            console.log('[Keycloak]', 'Action completed successfully')
             break
           case 'cancelled':
-            console.debug('keycloak', 'Action cancelled by user')
+            console.log('[Keycloak]', 'Action cancelled by user')
             break
           case 'error':
-            console.debug('keycloak', 'Action failed')
+            console.log('[Keycloak]', 'Action failed')
             break
         }
       }
 
-      result.init({
+      kc.init({
         responseMode: 'fragment',
         flow: 'standard',
         enableLogging: true
-      }).then(async (authenticated) => {
-        console.debug('Init Success (' + (authenticated ? 'Authenticated' : 'Not Authenticated') + ')')
-        _setKeycloak(result)
-        if (!authenticated) {
-          await result.login()
-        } else {
-          fetchProfile(result)
-        }
-      }).catch((err) => {
-        setProfile(undefined)
-        console.warn(err)
       })
-
-      return result
-    }
-    if (!keycloak) {
-      fetch('api/keycloak.json').then(res => {
-        res.json().then(cfg => {
-          return init(cfg)
-        }).catch((e: any) => {
-          return init(defaultKeycloakConfig)
+        .then(async (authenticated) => {
+          console.log(
+            '[Keycloak] Init Success (' +
+              (authenticated ? 'Authenticated' : 'Not Authenticated') +
+              ')'
+          )
+          setKeycloak(kc)
+          if (!authenticated) {
+            await kc.login()
+          } else {
+            fetchProfile(kc)
+          }
         })
-      }).catch(() => {
-        return init(defaultKeycloakConfig)
-      })
-    } else {
+        .catch((err: any) => {
+          handleSetProfile(null)
+          console.warn('[Keycloak] profile error', err)
+        })
+
+      return kc
+    },
+    [fetchProfile, handleSetProfile]
+  )
+
+  useEffect(() => {
+    if (!keycloak) {
+      fetch('api/keycloak.json')
+        .then(async (res) => await res.json())
+        .then((cfg) => initKeycloak(cfg))
+        .catch(() => initKeycloak(defaultKeycloakConfig))
+    } else if (!profile) {
       fetchProfile(keycloak)
     }
-  }, [keycloak, profile, setProfile])
+  }, [keycloak, profile, fetchProfile, initKeycloak])
+
+  return { profile, keycloak }
+}
+
+export const KeycloakAuth = ({ children }: KeycloakContextProviderProps): JSX.Element => {
+  const { profile, keycloak } = useKeycloakAuth()
+
+  const contextValue = useMemo(() => ({ profile, keycloak }), [profile, keycloak])
 
   if (profile !== undefined) {
-    return (<KeycloakContext.Provider value={{ profile }}>
-      <Sentry.ErrorBoundary fallback={FallbackComponent} showDialog dialogOptions={{
-        user: {
-          email: profile.email,
-          name: profile.username
-        }
-      }}>
-      { children }
-      </Sentry.ErrorBoundary>
-      </KeycloakContext.Provider>)
+    return (
+      <KeycloakContext.Provider value={contextValue}>
+        <Sentry.ErrorBoundary
+          showDialog
+          dialogOptions={{
+            user: {
+              email: profile.email,
+              name: profile.username
+            }
+          }}
+        >
+          {children}
+        </Sentry.ErrorBoundary>
+      </KeycloakContext.Provider>
+    )
   }
 
   return (
@@ -165,36 +205,9 @@ export const KeycloakAuth = ({ children }: KeycloakContextProviderProps): JSX.El
         pageTitle: 'Authentication required',
         description: 'Redirect to Keycloak...',
         rightSideItems: []
-      }}>
-      <EuiLoadingSpinner size='xl'/>
+      }}
+    >
+      <EuiLoadingSpinner size="xl" />
     </EuiPageTemplate>
-
   )
 }
-
-/**
-     <div style={{ display: 'block' }}>
-      <button
-        /* eslint-disable @typescript-eslint/no-floating-promises * /
-        onClick={() => {
-          keycloak.login()
-        }}
-        /* eslint-enable @typescript-eslint/no-floating-promises * /
-      >
-        Login
-      </button>
-      <br />
-      <button
-        onClick={() => {
-          loadProfile()
-        }}
-      >
-        Get Profile
-      </button>
-      <h2>Result</h2>
-      <pre id='output'></pre>
-
-      <h2>Events</h2>
-      <pre id='events'></pre>
-    </div>
- */
