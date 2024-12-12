@@ -31,7 +31,9 @@ function App (): JSX.Element {
   const [language, _setLanguage] = useState('de-de')
   const [catalog, _setCatalog] = useState(TestCatalog.instance.clone())
   const [toggleIdToSelectedMap, setToggleIdToSelectedMap] = useState({ default: true } as any)
-  const [toggleIdToSelectedLanguageMap, setToggleIdToSelectedLanguageMap] = useState({ 'de-de': true } as any)
+  const [toggleIdToSelectedLanguageMap, setToggleIdToSelectedLanguageMap] = useState({
+    'de-de': true
+  } as any)
 
   const updateSentryContext = (): void => {
     Sentry.setContext('anketa', {
@@ -133,8 +135,8 @@ function App (): JSX.Element {
                         idToSelectedMap={toggleIdToSelectedLanguageMap}
                         onChange={(id: string) => {
                           setLanguage(id)
-                        }}>
-                      </EuiButtonGroup>
+                        }}
+                      ></EuiButtonGroup>
                     </EuiFlexItem>
                     <EuiFlexItem>
                       <Avatar></Avatar>

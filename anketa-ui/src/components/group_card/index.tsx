@@ -16,15 +16,15 @@ export const GroupCard = ({ group }: GroupCardProps): JSX.Element => {
   }
   let description
   if (group.description) {
-    description = <MarkdownText text={group.description}/>
+    description = <MarkdownText text={group.description} />
   }
   return (
-  <EuiFormFieldset key={group.id}>
-    <EuiTitle size='xxxs'>
+    <EuiFormFieldset key={group.id}>
+      <EuiTitle size="xxxs">
         <h5 title={ctx.i18nContext.render(group.help)}>{ctx.i18nContext.render(group.title)}</h5>
       </EuiTitle>
-    {description}
-    {ctx.childrenForItem(group)}
-  </EuiFormFieldset>
+      {description}
+      {ctx.childrenForItem(group)}
+    </EuiFormFieldset>
   )
 }

@@ -1,7 +1,25 @@
 import React, { useCallback, useContext, useState, useEffect } from 'react'
 import { AnketaContext, AnketaContextProvider } from '../context_provider'
-import { MessageCollection, type ComplexQuestion, type EvaluatorValue, type Hierarchical, isQuestion, type Link, type Item } from 'anketa-core'
-import { EuiButtonEmpty, EuiButtonIcon, EuiDescriptionList, EuiModal, EuiModalBody, EuiModalFooter, EuiModalHeader, EuiModalHeaderTitle, EuiPanel } from '@elastic/eui'
+import {
+  MessageCollection,
+  type ComplexQuestion,
+  type EvaluatorValue,
+  type Hierarchical,
+  isQuestion,
+  type Link,
+  type Item
+} from 'anketa-core'
+import {
+  EuiButtonEmpty,
+  EuiButtonIcon,
+  EuiDescriptionList,
+  EuiModal,
+  EuiModalBody,
+  EuiModalFooter,
+  EuiModalHeader,
+  EuiModalHeaderTitle,
+  EuiPanel
+} from '@elastic/eui'
 import { CatalogCard } from '../catalog_card'
 import { CatalogSubmitButton } from '../catalog_submit_button'
 import { ComplexFactory } from 'anketa-core'
@@ -12,12 +30,18 @@ export interface ComplexQuestionEditorProps {
   invalid: boolean
 }
 
-export const ComplexQuestionEditor = ({ question, setValue, invalid }: ComplexQuestionEditorProps): JSX.Element => {
+export const ComplexQuestionEditor = ({
+  question,
+  setValue,
+  invalid
+}: ComplexQuestionEditorProps): JSX.Element => {
   const [subCatalog, setSubCatalog] = useState<Item>()
   const ctx = useContext(AnketaContext)
   //   let locale = ctx.i18nContext.language
   const [isModalVisible, setIsModalVisible] = useState(false)
-  const closeModal = useCallback((): void => { setIsModalVisible(false) }, [])
+  const closeModal = useCallback((): void => {
+    setIsModalVisible(false)
+  }, [])
   const saveModal = useCallback((): void => {
     if (!subCatalog) {
       return
@@ -55,7 +79,9 @@ export const ComplexQuestionEditor = ({ question, setValue, invalid }: ComplexQu
         </EuiModalBody>
 
         <EuiModalFooter>
-          <EuiButtonEmpty onClick={closeModal}>{ctx.i18nContext.render(ctx.messages.get(MessageCollection.cancel))}</EuiButtonEmpty>
+          <EuiButtonEmpty onClick={closeModal}>
+            {ctx.i18nContext.render(ctx.messages.get(MessageCollection.cancel))}
+          </EuiButtonEmpty>
           <CatalogSubmitButton onClick={saveModal}></CatalogSubmitButton>
         </EuiModalFooter>
       </EuiModal>
@@ -67,12 +93,12 @@ export const ComplexQuestionEditor = ({ question, setValue, invalid }: ComplexQu
   if (question.complexType === 'Link') {
     if (question.fact.raw) {
       control = (
-        <span><a href={(question.fact.raw as Link).url}>{(question.fact.raw as Link).description}</a></span>
+        <span>
+          <a href={(question.fact.raw as Link).url}>{(question.fact.raw as Link).description}</a>
+        </span>
       )
     } else {
-      control = (
-        <span>{(ctx.i18nContext.render(question.placeholder))}</span>
-      )
+      control = <span>{ctx.i18nContext.render(question.placeholder)}</span>
     }
   } else {
     control = (
@@ -83,7 +109,12 @@ export const ComplexQuestionEditor = ({ question, setValue, invalid }: ComplexQu
           }
           return (
             <EuiDescriptionList
-              listItems={[{ title: ctx.i18nContext.render(key).toUpperCase().replaceAll('_', ' '), description: ctx.i18nContext.render(value) }]}
+              listItems={[
+                {
+                  title: ctx.i18nContext.render(key).toUpperCase().replaceAll('_', ' '),
+                  description: ctx.i18nContext.render(value)
+                }
+              ]}
               compressed
               type="column"
               key={key}
@@ -94,17 +125,26 @@ export const ComplexQuestionEditor = ({ question, setValue, invalid }: ComplexQu
     )
   }
 
-  let modal = (<></>)
+  let modal = <></>
   if (isModalVisible) {
     modal = getModalEditor()
   }
 
   return (
     <AnketaContextProvider locale={ctx.i18nContext.language} catalog={subCatalog}>
-      <div className='euiFieldText'>
+      <div className="euiFieldText">
         {modal}
         {control}
-        <EuiButtonIcon iconType="documentEdit" display="base" color='text' aria-label={ctx.i18nContext.render(ctx.messages.get(MessageCollection.edit))} onClick={() => { setIsModalVisible(true) }} style={{ float: 'right' }}></EuiButtonIcon>
+        <EuiButtonIcon
+          iconType="documentEdit"
+          display="base"
+          color="text"
+          aria-label={ctx.i18nContext.render(ctx.messages.get(MessageCollection.edit))}
+          onClick={() => {
+            setIsModalVisible(true)
+          }}
+          style={{ float: 'right' }}
+        ></EuiButtonIcon>
       </div>
     </AnketaContextProvider>
   )

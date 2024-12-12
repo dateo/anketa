@@ -35,8 +35,8 @@ export const MarkdownText = ({ text }: MarkdownTextProps): JSX.Element => {
   const id = makeid(32)
 
   return (
-        <EuiMarkdownFormat parsingPluginList={getParserPlugins(id)} key={id}>
-            {ctx.i18nContext.render(text)}
-        </EuiMarkdownFormat>
+    <EuiMarkdownFormat parsingPluginList={getParserPlugins(id)} key={id}>
+      {ctx.i18nContext.render(text)}
+    </EuiMarkdownFormat>
   )
 }

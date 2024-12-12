@@ -62,7 +62,7 @@ const useKeycloakAuth = (): TKeycloakContext => {
 
   const handleSetProfile = useCallback(
     (profile: Profile | null): void => {
-      const merged = profile ? ({ ...profile } as any) : null
+      const merged = profile ? { ...profile } : null
       if (merged) {
         delete merged.userProfileMetadata
         delete merged.attributes

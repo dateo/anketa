@@ -10,7 +10,11 @@ export interface DateQuestionEditorProps {
   invalid: boolean
 }
 
-export const DateQuestionEditor = ({ question, setValue, invalid }: DateQuestionEditorProps): JSX.Element => {
+export const DateQuestionEditor = ({
+  question,
+  setValue,
+  invalid
+}: DateQuestionEditorProps): JSX.Element => {
   const ctx = useContext(AnketaContext)
   let locale = ctx.i18nContext.language
   const dfAny = ctx.i18nContext.dateFormat as any
@@ -18,9 +22,13 @@ export const DateQuestionEditor = ({ question, setValue, invalid }: DateQuestion
     locale = dfAny._abbr
   }
   const validator = question.getValidator<DateValidator>()
-  const min = (validator?.min) ? moment(question.getValidator<DateValidator>()?.min) : undefined
-  const max = (validator?.max) ? moment(question.getValidator<DateValidator>()?.max) : undefined
-  const val = question.fact.getMomentValue(ctx.i18nContext).isValid() ? question.fact.getMomentValue(ctx.i18nContext).format(ctx.i18nContext.dateFormat.longDateFormat('L')) : undefined
+  const min = validator?.min ? moment(question.getValidator<DateValidator>()?.min) : undefined
+  const max = validator?.max ? moment(question.getValidator<DateValidator>()?.max) : undefined
+  const val = question.fact.getMomentValue(ctx.i18nContext).isValid()
+    ? question.fact
+      .getMomentValue(ctx.i18nContext)
+      .format(ctx.i18nContext.dateFormat.longDateFormat('L'))
+    : undefined
   const [curDate, setCurDate] = useState(val)
 
   return (
@@ -33,8 +41,13 @@ export const DateQuestionEditor = ({ question, setValue, invalid }: DateQuestion
       minDate={min}
       maxDate={max}
       value={val}
-      onChange={(date: Moment, event?: SyntheticEvent<any, Event>) => { setCurDate(date.format(ctx.i18nContext.dateFormat.longDateFormat('L'))); setValue(date.toDate()) }}
-      onBlur={() => { setValue(curDate, true) }}
+      onChange={(date: Moment, event?: SyntheticEvent<any, Event>) => {
+        setCurDate(date.format(ctx.i18nContext.dateFormat.longDateFormat('L')))
+        setValue(date.toDate())
+      }}
+      onBlur={() => {
+        setValue(curDate, true)
+      }}
     />
   )
 }

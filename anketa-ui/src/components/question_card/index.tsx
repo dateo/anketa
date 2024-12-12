@@ -269,8 +269,9 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
           placeholder={ctx.i18nContext.render(question.placeholder)}
           options={opts}
           selectedOptions={selectedOptions}
-          onChange={(selectedOptions) => { this.handleOnChange(selectedOptions as Array<{ value: string, label: string }>) }
-          }
+          onChange={(selectedOptions) => {
+            this.handleOnChange(selectedOptions as Array<{ value: string, label: string }>)
+          }}
           isClearable={true}
           fullWidth={false}
         />

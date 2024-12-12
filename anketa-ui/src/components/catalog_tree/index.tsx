@@ -1,47 +1,47 @@
-import React, { useContext } from 'react';
-import { EuiTreeView } from '@elastic/eui';
-import { type Node } from '@elastic/eui/src/components/tree_view/tree_view';
-import { AnketaContext, EvaluationContext } from '../context_provider';
-import { type Hierarchical, type Item, ItemType, type Section } from 'anketa-core';
-import { ItemObject } from 'anketa-core';
-import { GroupCard } from '../group_card';
+import React, { useContext } from 'react'
+import { EuiTreeView } from '@elastic/eui'
+import { type Node } from '@elastic/eui/src/components/tree_view/tree_view'
+import { AnketaContext, EvaluationContext } from '../context_provider'
+import { type Group, type Hierarchical, type Item, ItemType, type Section } from 'anketa-core'
+import { ItemObject } from 'anketa-core'
+import { GroupCard } from '../group_card'
 
 export const CatalogTree = (props: any): JSX.Element => {
-  const ctx = useContext(AnketaContext);
-  const evalCtx = useContext(EvaluationContext);
+  const ctx = useContext(AnketaContext)
+  const evalCtx = useContext(EvaluationContext)
 
   const childrenForItem = (item: Item): Node[] => {
-    const result = new Array<Node>();
+    const result = new Array<Node>()
     item.children.forEach((child: Hierarchical) => {
       if (child instanceof ItemObject) {
         if (child.type === ItemType.Group) {
-          result.push(<GroupCard key={child.path} group={child as Group}></GroupCard>);
+          result.push(<GroupCard key={child.path} group={child as Group}></GroupCard>)
         }
         if (child.type === ItemType.Section) {
-          const section = child as Section;
+          const section = child as Section
           if (!section.visible || (section.navVisible !== undefined && !section.navVisible)) {
-            return;
+            return
           }
           const node: Node = {
             id: 'tree-' + section.path,
             label: ctx.i18nContext.render(section.title),
             isExpanded: section.expanded,
             callback: (): string => {
-              evalCtx.setFocus(child.path);
-              window.location.href = '#' + child.path;
-              return child.path;
-            },
-          };
-          const children = childrenForItem(section);
-          if (children.length > 0) {
-            node.children = children;
+              evalCtx.setFocus(child.path)
+              window.location.href = '#' + child.path
+              return child.path
+            }
           }
-          result.push(node);
+          const children = childrenForItem(section)
+          if (children.length > 0) {
+            node.children = children
+          }
+          result.push(node)
         }
       }
-    });
-    return result;
-  };
+    })
+    return result
+  }
 
   return (
     <EuiTreeView
@@ -51,5 +51,5 @@ export const CatalogTree = (props: any): JSX.Element => {
       aria-label={ctx.i18nContext.render(ctx.catalog.title)}
       items={childrenForItem(ctx.catalog)}
     />
-  );
-};
+  )
+}
