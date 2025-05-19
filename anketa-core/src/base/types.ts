@@ -1,10 +1,10 @@
-import { type I18nContext, type TextMessage } from '../i18n'
-import { type ExecutionContext } from '../runtime'
-import { type Storage } from '../storage'
-import { type ValidationContext, type Validator } from '../validation'
-import { type Evaluator, type EvaluatorValue } from './evaluator'
-import { type Fact } from './fact'
-import { type Serializable } from './serializable'
+import { type I18nContext, type TextMessage } from '../i18n';
+import { type ExecutionContext } from '../runtime';
+import { type Storage } from '../storage';
+import { type ValidationContext, type Validator } from '../validation';
+import { type Evaluator, type EvaluatorValue } from './evaluator';
+import { type Fact } from './fact';
+import { type Serializable } from './serializable';
 
 export enum ChangeAction {
   None = 0,
@@ -12,11 +12,11 @@ export enum ChangeAction {
   Add = 2,
   Delete = 4,
 }
-export type onChangeCallback<T> = (item: T, action: ChangeAction) => void
+export type onChangeCallback<T> = (item: T, action: ChangeAction) => void;
 
 export interface ChangeEventSource<T> {
-  addChangeListener: (notify: onChangeCallback<T>) => void
-  removeChangeListener: (notify: onChangeCallback<T>) => boolean
+  addChangeListener: (notify: onChangeCallback<T>) => void;
+  removeChangeListener: (notify: onChangeCallback<T>) => boolean;
 }
 
 // see: https://surveysparrow.com/blog/types-of-survey-questions/
@@ -60,6 +60,7 @@ export enum TextValidatorType {
   IP,
   CIDR,
   VLAN,
+  PRIVATE_IP,
 }
 
 export enum OptionsValidatorType {
@@ -92,77 +93,77 @@ export enum ItemType {
 }
 
 export interface Hierarchical extends Identifiable, Serializable {
-  path: string
-  parent: Hierarchical | null
-  children: HierarchyObjectCollection
-  inPath: (path: string) => boolean
-  isHierarchyObject: boolean
-  addChild: (item: Hierarchical) => void
-  referenceId?: string
+  path: string;
+  parent: Hierarchical | null;
+  children: HierarchyObjectCollection;
+  inPath: (path: string) => boolean;
+  isHierarchyObject: boolean;
+  addChild: (item: Hierarchical) => void;
+  referenceId?: string;
 }
 
 export interface Identifiable {
-  id: string
+  id: string;
 }
 
 export interface HierarchyObjectCollection
   extends Serializable,
-  Map<string, Hierarchical>,
-  ChangeEventSource<Hierarchical> {
-  getFlatMap: (target?: Map<string, Hierarchical>) => Map<string, Hierarchical>
-  add: (path: string, item: Hierarchical, parent?: Hierarchical) => void
-  read: (o: any, parent?: any) => HierarchyObjectCollection
+    Map<string, Hierarchical>,
+    ChangeEventSource<Hierarchical> {
+  getFlatMap: (target?: Map<string, Hierarchical>) => Map<string, Hierarchical>;
+  add: (path: string, item: Hierarchical, parent?: Hierarchical) => void;
+  read: (o: any, parent?: any) => HierarchyObjectCollection;
   forAny: (
     notifyfn: (value: Hierarchical, key: string, map: Map<string, Hierarchical>) => void,
     thisArg?: any
-  ) => void
+  ) => void;
 }
 
 export type Pathed = Identifiable &
-Serializable & {
-  path: string
-}
+  Serializable & {
+    path: string;
+  };
 
-type itemFunction = <T extends Item>(key: string) => T | undefined
+type itemFunction = <T extends Item>(key: string) => T | undefined;
 
 export interface Item extends Serializable, Hierarchical, Pathed {
-  title: TextMessage
-  type: ItemType
-  item: itemFunction
-  attributes: Map<string, any>
-  referenceCopy: () => Item
-  factsToObject: (root?: Item, deepen?: boolean) => any
-  factsFromObject: (facts: any, flatten?: boolean) => Item
-  loadFacts: (store: Storage) => Promise<void>
-  storeFacts: (store: Storage) => Promise<void>
+  title: TextMessage;
+  type: ItemType;
+  item: itemFunction;
+  attributes: Map<string, any>;
+  referenceCopy: () => Item;
+  factsToObject: (root?: Item, deepen?: boolean) => any;
+  factsFromObject: (facts: any, flatten?: boolean) => Item;
+  loadFacts: (store: Storage) => Promise<void>;
+  storeFacts: (store: Storage) => Promise<void>;
 }
 
 export interface Question<T extends EvaluatorValue> extends Item {
-  questionType: QuestionType
+  questionType: QuestionType;
   /** longer description additonally to the title */
-  description?: TextMessage
+  description?: TextMessage;
   /** optional help message  */
-  help?: TextMessage
+  help?: TextMessage;
   /** optional placeholder message  */
-  placeholder?: TextMessage
+  placeholder?: TextMessage;
 
-  visibleEvaluator?: Evaluator<boolean>
-  visible: boolean
+  visibleEvaluator?: Evaluator<boolean>;
+  visible: boolean;
 
-  requiredEvaluator?: Evaluator<boolean>
-  required: boolean
+  requiredEvaluator?: Evaluator<boolean>;
+  required: boolean;
 
-  readonlyEvaluator?: Evaluator<boolean>
-  readonly: boolean
+  readonlyEvaluator?: Evaluator<boolean>;
+  readonly: boolean;
 
-  evaluationId: number
+  evaluationId: number;
   // a validator to check the given fact
-  validator?: Validator
+  validator?: Validator;
 
-  factEvaluator?: Evaluator<EvaluatorValue>
-  fact: Fact<EvaluatorValue>
+  factEvaluator?: Evaluator<EvaluatorValue>;
+  fact: Fact<EvaluatorValue>;
 
-  getValidator: <T extends Validator>() => T | undefined
-  validate: (ctx: ExecutionContext) => ValidationContext
-  setFactValue: (val?: T | string, i18nContext?: I18nContext, timestamp?: number) => void
+  getValidator: <T extends Validator>() => T | undefined;
+  validate: (ctx: ExecutionContext) => ValidationContext;
+  setFactValue: (val?: T | string, i18nContext?: I18nContext, timestamp?: number) => void;
 }
