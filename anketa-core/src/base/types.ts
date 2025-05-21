@@ -62,6 +62,7 @@ export enum TextValidatorType {
   VLAN,
   PRIVATE_IP,
   PRIVATE_IP_CIDR,
+  PRIVATE_IPV4_NETWORK_CIDR,
 }
 
 export enum OptionsValidatorType {

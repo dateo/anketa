@@ -20,8 +20,12 @@ const ipPattern =
   /^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$/;
 const privateIPv4Regex =
   /^(?:10\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])|172\.(?:1[6-9]|2[0-9]|3[0-1])|192\.168)\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$/;
-const ipv4NetworkCIDRRegex =
+const ipv4HostCIDRRegex =
   /^(?:10\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])|172\.(?:1[6-9]|2[0-9]|3[0-1])|192\.168)\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\/(?:[0-9]|[1-2][0-9]|3[0-2])$/;
+
+const ipv4NetworkCIDRRegex =
+  /^(?:10\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])|172\.(?:1[6-9]|2[0-9]|3[0-1])|192\.168)\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.0\/(?:[0-9]|[1-2][0-9]|3[0-2])$/;
+
 const cidrPattern =
   /^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\/(3[0-2]|[1-2]?[0-9])$/;
 const vlanPattern = /^(40[0-9][0-4]|[1-3]?[0-9]{1,3})$/;
@@ -199,15 +203,22 @@ export class TextValidator extends Validator {
       }
       case TextValidatorType.PRIVATE_IP: {
         this._pattern = privateIPv4Regex;
-        this.minLength = 7;
+        this.minLength = 10;
         this.maxLength = 15;
         this.multiLine = false;
         break;
       }
       case TextValidatorType.PRIVATE_IP_CIDR: {
-        this._pattern = ipv4NetworkCIDRRegex;
-        this.minLength = 10;
+        this._pattern = ipv4HostCIDRRegex;
+        this.minLength = 13;
         this.maxLength = 18;
+        this.multiLine = false;
+        break;
+      }
+      case TextValidatorType.PRIVATE_IPV4_NETWORK_CIDR: {
+        this._pattern = ipv4NetworkCIDRRegex;
+        this.minLength = 13;
+        this.maxLength = 16;
         this.multiLine = false;
         break;
       }
