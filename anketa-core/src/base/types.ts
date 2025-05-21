@@ -48,6 +48,7 @@ export enum ValidatorType {
   Time,
   DateTime,
   Markdown,
+  IpComparison,
 }
 
 export enum TextValidatorType {
