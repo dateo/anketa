@@ -1,15 +1,18 @@
 import { EvaluatorValue, Fact, ValidatorType } from '../base';
+import { MessageCollection, TextMessage, Translation } from '../i18n';
 import { ExecutionContext } from '../runtime';
 import { ValidationContext } from './context';
 import { ValidationError } from './errors';
 import { Validator } from './validator';
 
 export class NetworksNoOverlapValidator extends Validator {
-  cidrA?: string;
-  cidrB?: string;
+  cidr?: string;
+  compareWith?: string;
+  cidrName: TextMessage = [new Translation('en', `CIDR A`), new Translation('de', `CIDR A`)];
+  compareWithName: TextMessage = [new Translation('en', `CIDR B`), new Translation('de', `CIDR B`)];
 
-  static readonly error_overlap = 'default/validators/networks/errors/overlap';
-  static readonly error_invalid_cidr = 'default/validators/networks/errors/invalid_cidr';
+  static readonly error_overlap_long = 'default/validators/networks/errors/overlap/long';
+  static readonly error_invalid_cidr_long = 'default/validators/networks/errors/invalid_cidr/long';
 
   constructor(type?: ValidatorType) {
     super(type !== undefined ? type : ValidatorType.IpComparison);
@@ -17,49 +20,120 @@ export class NetworksNoOverlapValidator extends Validator {
 
   public validate(ctx: ExecutionContext, fact: Fact<EvaluatorValue>): ValidationContext {
     const result = new ValidationContext(fact);
+    MessageCollection.Global.setTranslations(NetworksNoOverlapValidator.error_overlap_long, [
+      new Translation(
+        'en',
+        `The ${this.cidrName} have overlap IP Range with  ${this.compareWithName}`
+      ),
+      new Translation(
+        'de',
+        `Der ${this.cidrName} hat einen überlappenden IP-Bereich mit ${this.compareWithName}`
+      ),
+    ]);
 
-    if (!this.cidrA || !this.cidrB) {
+    MessageCollection.Global.setTranslations(NetworksNoOverlapValidator.error_invalid_cidr_long, [
+      new Translation(
+        'en',
+        `${this.cidrName} or ${this.compareWithName} is not a Valid IPv4 Network CIDR`
+      ),
+      new Translation(
+        'de',
+        `${this.cidrName} oder ${this.compareWithName} ist keine gültige IPv4-Netzwerk-CIDR`
+      ),
+    ]);
+
+    if (!this.cidr) {
       result.diagnostics.push(
-        new ValidationError(NetworksNoOverlapValidator.error_invalid_cidr, undefined, this)
+        new ValidationError(
+          NetworksNoOverlapValidator.error_invalid_cidr_long,
+          'cidrA missing or empty',
+          this
+        )
       );
-      return result;
+    }
+    if (!this.compareWith) {
+      result.diagnostics.push(
+        new ValidationError(
+          NetworksNoOverlapValidator.error_invalid_cidr_long,
+          'cidrB missing or empty',
+          this
+        )
+      );
     }
 
-    try {
-      if (!networksDoNotOverlap(this.cidrA, this.cidrB)) {
+    if (this.cidr && !isValidCidr(this.cidr)) {
+      result.diagnostics.push(
+        new ValidationError(
+          NetworksNoOverlapValidator.error_invalid_cidr_long,
+          `cidrA "${this.cidr}" is not a valid CIDR`,
+          this
+        )
+      );
+    }
+    if (this.compareWith && !isValidCidr(this.compareWith)) {
+      result.diagnostics.push(
+        new ValidationError(
+          NetworksNoOverlapValidator.error_invalid_cidr_long,
+          `cidrB "${this.compareWith}" is not a valid CIDR`,
+          this
+        )
+      );
+    }
+
+    if (this.cidr && this.compareWith && isValidCidr(this.cidr) && isValidCidr(this.compareWith)) {
+      try {
+        if (!networksDoNotOverlap(this.cidr, this.compareWith)) {
+          result.diagnostics.push(
+            new ValidationError(
+              NetworksNoOverlapValidator.error_overlap_long,
+              'CIDRs overlap',
+              this
+            )
+          );
+        }
+      } catch (e) {
         result.diagnostics.push(
-          new ValidationError(NetworksNoOverlapValidator.error_overlap, undefined, this)
+          new ValidationError(
+            NetworksNoOverlapValidator.error_overlap_long,
+            'Error during overlap check',
+            this,
+            e
+          )
         );
       }
-    } catch (e) {
-      result.diagnostics.push(
-        new ValidationError(NetworksNoOverlapValidator.error_invalid_cidr, undefined, this, e)
-      );
     }
+
     return result;
   }
 
   public read(o: any): this {
     super.read(o);
     if (Object.prototype.hasOwnProperty.call(o, 'cidrA')) {
-      this.cidrA = o.cidrA;
+      this.cidr = o.cidrA;
     }
     if (Object.prototype.hasOwnProperty.call(o, 'cidrB')) {
-      this.cidrB = o.cidrB;
+      this.compareWith = o.cidrB;
     }
     return this;
   }
 
   public save(): any {
     const result = super.save();
-    if (this.cidrA) {
-      result.cidrA = this.cidrA;
+    if (this.cidr) {
+      result.cidrA = this.cidr;
     }
-    if (this.cidrB) {
-      result.cidrB = this.cidrB;
+    if (this.compareWith) {
+      result.cidrB = this.compareWith;
     }
     return result;
   }
+}
+
+const cidrRegex =
+  /^(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\/([0-9]|[1-2][0-9]|3[0-2])$/;
+
+function isValidCidr(cidr: string): boolean {
+  return cidrRegex.test(cidr);
 }
 
 const ipToInt = (ip: string): number => {
@@ -77,17 +151,12 @@ function networksDoNotOverlap(cidrA: string, cidrB: string): boolean {
     return { network, broadcast };
   };
 
-  const cidrRegex =
-    /^(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\/([0-9]|[1-2][0-9]|3[0-2])$/;
-  if (!cidrRegex.test(cidrA) || !cidrRegex.test(cidrB)) {
-    throw new Error('Invalid CIDR format');
+  if (!isValidCidr(cidrA) || !isValidCidr(cidrB)) {
+    return !isValidCidr(cidrA) || !isValidCidr(cidrB);
   }
 
   const a = parseCidr(cidrA);
   const b = parseCidr(cidrB);
 
-  if (a.broadcast < b.network || b.broadcast < a.network) {
-    return true;
-  }
-  return false;
+  return a.broadcast < b.network || b.broadcast < a.network;
 }
