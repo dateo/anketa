@@ -37,6 +37,7 @@ export enum QuestionType {
   List,
   Complex,
   MultiSelectOptions,
+  Comment,
 }
 
 export enum ValidatorType {
