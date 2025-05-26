@@ -98,7 +98,7 @@ export { ScaleQuestion } from './scale_question';
 export { SuggestionsQuestion } from './suggestions_question';
 export { type Catalog } from './types';
 export { MultiSelectOptionsQuestion } from './multiselect_options_question';
-export { CommentQuestion } from './command_question';
+export { CommentQuestion, CommentTypes } from './command_question';
 
 export { cloneItem, itemFromAny } from './item_factory';
 

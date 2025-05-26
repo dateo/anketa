@@ -149,7 +149,7 @@ export function questionFromAny(src: any): QuestionObject<EvaluatorBaseValue> {
       return q;
     }
     case QuestionType.Comment as QuestionType: {
-      const q = new CommentQuestion('t_m_p', 'tmp', 'tmp');
+      const q = new CommentQuestion('t_m_p', 'tmp');
       q.read(src);
       return q;
     }
