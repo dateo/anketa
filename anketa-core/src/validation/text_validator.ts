@@ -242,7 +242,7 @@ export class TextValidator extends Validator {
       case TextValidatorType.MacAddress: {
         this._pattern = macAddressPattern;
         this.minLength = 12;
-        this.maxLength = 12;
+        this.maxLength = 17;
         this.multiLine = false;
         break;
       }
