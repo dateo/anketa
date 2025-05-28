@@ -30,6 +30,9 @@ const cidrPattern =
   /^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\/(3[0-2]|[1-2]?[0-9])$/;
 const vlanPattern = /^(40[0-9][0-4]|[1-3]?[0-9]{1,3})$/;
 
+const macAddressPattern =
+  /^([0-9A-Fa-f]{2}([-:])){5}[0-9A-Fa-f]{2}$|^[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4}$/;
+
 const DEFAULT_MAX_TEXT_LENGTH = 512;
 const DEFAULT_MAX_EMAIL_LENGTH = 320;
 const DEFAULT_MAX_URI_LENGTH = 2048;
@@ -233,6 +236,13 @@ export class TextValidator extends Validator {
         this._pattern = vlanPattern;
         this.minLength = 1;
         this.maxLength = 4;
+        this.multiLine = false;
+        break;
+      }
+      case TextValidatorType.MacAddress: {
+        this._pattern = macAddressPattern;
+        this.minLength = 12;
+        this.maxLength = 12;
         this.multiLine = false;
         break;
       }
