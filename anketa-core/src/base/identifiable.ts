@@ -44,7 +44,7 @@ export class PathSegment implements Identifiable, Serializable {
     if (!validId.test(id)) {
       throw new Error('not a valid id.');
     }
-    if (id.length > 36) {
+    if (id.length > 46) {
       throw new Error(`id ${id} is with a length of ${id.length} too long.`);
     }
     this._id = id;

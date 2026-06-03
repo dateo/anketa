@@ -33,6 +33,11 @@ const vlanPattern = /^(40[0-9][0-4]|[1-3]?[0-9]{1,3})$/;
 const macAddressPattern =
   /^([0-9A-Fa-f]{2}([-:])){5}[0-9A-Fa-f]{2}$|^[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4}$/;
 
+// E.164-ish phone numbers: optional leading "+", digits, and common
+// separators (spaces, dashes, dots, parentheses, slash). Requires 6-15 digits.
+const phonePattern =
+  /^\+?(?:[0-9][\s.\-/()]?){6,15}[0-9]$/;
+
 const DEFAULT_MAX_TEXT_LENGTH = 512;
 const DEFAULT_MAX_EMAIL_LENGTH = 320;
 const DEFAULT_MAX_URI_LENGTH = 2048;
@@ -243,6 +248,22 @@ export class TextValidator extends Validator {
         this._pattern = macAddressPattern;
         this.minLength = 12;
         this.maxLength = 17;
+        this.multiLine = false;
+        break;
+      }
+      case TextValidatorType.PhoneNumber: {
+        this._pattern = phonePattern;
+        this.minLength = 6;
+        this.maxLength = 32;
+        this.multiLine = false;
+        break;
+      }
+      case TextValidatorType.CustomerEmail: {
+        // Same shape as EMail; the dedicated subtype lets the UI render a
+        // domain-restricted customer e-mail input (local part + org domain).
+        this._pattern = emailPattern;
+        this.minLength = 4;
+        this.maxLength = DEFAULT_MAX_EMAIL_LENGTH;
         this.multiLine = false;
         break;
       }

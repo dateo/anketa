@@ -66,6 +66,8 @@ export enum TextValidatorType {
   PRIVATE_IP_CIDR,
   PRIVATE_IPV4_NETWORK_CIDR,
   MacAddress,
+  PhoneNumber,
+  CustomerEmail,
 }
 
 export enum OptionsValidatorType {
