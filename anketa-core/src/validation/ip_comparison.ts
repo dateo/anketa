@@ -8,8 +8,13 @@ import { Validator } from './validator';
 export class NetworksNoOverlapValidator extends Validator {
   cidr?: string;
   compareWith?: string;
-  cidrName: TextMessage = [new Translation('en', `CIDR A`), new Translation('de', `CIDR A`)];
-  compareWithName: TextMessage = [new Translation('en', `CIDR B`), new Translation('de', `CIDR B`)];
+  // Shown in the messages; callers should set the question titles. The
+  // defaults read naturally when they don't ("The value is not a valid ...").
+  cidrName: TextMessage = [new Translation('en', 'The value'), new Translation('de', 'Der Wert')];
+  compareWithName: TextMessage = [
+    new Translation('en', 'the other network'),
+    new Translation('de', 'dem anderen Netzwerk'),
+  ];
 
   static readonly error_overlap_long = 'default/validators/networks/errors/overlap/long';
   static readonly error_invalid_cidr_long = 'default/validators/networks/errors/invalid_cidr/long';
@@ -20,69 +25,49 @@ export class NetworksNoOverlapValidator extends Validator {
 
   public validate(ctx: ExecutionContext, fact: Fact<EvaluatorValue>): ValidationContext {
     const result = new ValidationContext(fact);
+    // The names are TextMessages (usually Translation[]); interpolating them
+    // directly printed "CIDR A,CIDR A". Pick the text for each language.
+    const nameA = (lang: string): string => textFor(this.cidrName, lang);
+    const nameB = (lang: string): string => textFor(this.compareWithName, lang);
     MessageCollection.Global.setTranslations(NetworksNoOverlapValidator.error_overlap_long, [
-      new Translation(
-        'en',
-        `The ${this.cidrName} have overlap IP Range with  ${this.compareWithName}`
-      ),
+      new Translation('en', `${nameA('en')} overlaps the IP range of ${nameB('en')}`),
       new Translation(
         'de',
-        `Der ${this.cidrName} hat einen überlappenden IP-Bereich mit ${this.compareWithName}`
+        `${nameA('de')} hat einen überlappenden IP-Bereich mit ${nameB('de')}`
       ),
     ]);
 
     MessageCollection.Global.setTranslations(NetworksNoOverlapValidator.error_invalid_cidr_long, [
-      new Translation(
-        'en',
-        `${this.cidrName} or ${this.compareWithName} is not a Valid IPv4 Network CIDR`
-      ),
-      new Translation(
-        'de',
-        `${this.cidrName} oder ${this.compareWithName} ist keine gültige IPv4-Netzwerk-CIDR`
-      ),
+      new Translation('en', `${nameA('en')} is not a valid IPv4 network CIDR`),
+      new Translation('de', `${nameA('de')} ist keine gültige IPv4-Netzwerk-CIDR`),
     ]);
 
-    if (!this.cidr) {
-      result.diagnostics.push(
-        new ValidationError(
-          NetworksNoOverlapValidator.error_invalid_cidr_long,
-          'cidrA missing or empty',
-          this
-        )
-      );
+    // The network being checked is the question's own answer, unless a caller
+    // pinned `cidr` explicitly. Before, only `cidr`/`compareWith` were read -
+    // and nothing set them (the catalog wiring is disabled) - so every answer,
+    // valid or not, was reported as an invalid CIDR.
+    const own = (this.cidr ?? factText(fact)).trim();
+    const other = (this.compareWith ?? '').trim();
+
+    // Empty is not "invalid": whether an answer is required is decided
+    // elsewhere. Nothing to compare against means only the format is checked.
+    if (own === '') {
+      return result;
     }
-    if (!this.compareWith) {
+    if (!isValidCidr(own)) {
       result.diagnostics.push(
         new ValidationError(
           NetworksNoOverlapValidator.error_invalid_cidr_long,
-          'cidrB missing or empty',
+          `cidr "${own}" is not a valid CIDR`,
           this
         )
       );
+      return result;
     }
 
-    if (this.cidr && !isValidCidr(this.cidr)) {
-      result.diagnostics.push(
-        new ValidationError(
-          NetworksNoOverlapValidator.error_invalid_cidr_long,
-          `cidrA "${this.cidr}" is not a valid CIDR`,
-          this
-        )
-      );
-    }
-    if (this.compareWith && !isValidCidr(this.compareWith)) {
-      result.diagnostics.push(
-        new ValidationError(
-          NetworksNoOverlapValidator.error_invalid_cidr_long,
-          `cidrB "${this.compareWith}" is not a valid CIDR`,
-          this
-        )
-      );
-    }
-
-    if (this.cidr && this.compareWith && isValidCidr(this.cidr) && isValidCidr(this.compareWith)) {
+    if (other !== '' && isValidCidr(other)) {
       try {
-        if (!networksDoNotOverlap(this.cidr, this.compareWith)) {
+        if (!networksDoNotOverlap(own, other)) {
           result.diagnostics.push(
             new ValidationError(
               NetworksNoOverlapValidator.error_overlap_long,
@@ -128,6 +113,25 @@ export class NetworksNoOverlapValidator extends Validator {
     return result;
   }
 }
+
+const textFor = (msg: TextMessage, lang: string): string => {
+  if (typeof msg === 'string') {
+    return msg;
+  }
+  if (Array.isArray(msg)) {
+    const hit = msg.find((t) => t.language === lang) ?? msg[0];
+    return hit ? hit.message : '';
+  }
+  if (msg instanceof Translation) {
+    return msg.message;
+  }
+  return String(msg);
+};
+
+const factText = (fact: Fact<EvaluatorValue> | undefined): string => {
+  const raw = (fact as { raw?: unknown } | undefined)?.raw;
+  return raw === undefined || raw === null ? '' : String(raw);
+};
 
 const cidrRegex =
   /^(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\/([0-9]|[1-2][0-9]|3[0-2])$/;

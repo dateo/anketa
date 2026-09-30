@@ -8,7 +8,9 @@ import { ValidationContext } from './context';
 import { ValidationError } from './errors';
 import { Validator } from './validator';
 
-const hasLineBreaks = /[',\n'\r]+/;
+// Only CR/LF make a value multi-line. (This was a character class that also
+// matched `'` and `,`, so "Street 1, City" or "O'Brien" failed as "multi-line".)
+const hasLineBreaks = /[\r\n]/;
 const emailPattern =
   /[a-z0-9!#$%&'*+/=?^_‘{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_‘{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?/i;
 const namePattern = /^(\p{L}+([ .,-]?\p{L}+)*)+$/iu;
