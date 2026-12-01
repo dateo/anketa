@@ -143,4 +143,4 @@ Next:
 
 ## License
 
-LICENSE_PLACEHOLDER
+[Apache License 2.0](LICENSE)

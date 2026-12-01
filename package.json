@@ -2,7 +2,7 @@
   "name": "anketa",
   "private": true,
   "description": "Questionnaire and audit catalog engine (core library, web UI, backend)",
-  "license": "ISC",
+  "license": "Apache-2.0",
   "type": "module",
   "engines": {
     "node": ">=22.12"

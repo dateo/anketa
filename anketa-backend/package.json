@@ -2,7 +2,7 @@
   "name": "anketa-backend",
   "version": "1.0.0",
   "private": true,
-  "license": "ISC",
+  "license": "Apache-2.0",
   "type": "module",
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
