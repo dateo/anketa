@@ -1,5 +1,5 @@
 import React, { useContext } from 'react'
-import { EuiForm, EuiPanel, EuiTitle } from '@elastic/eui'
+import { EuiForm, EuiPanel, EuiTitle } from '@opensearch-project/oui'
 import { AnketaContext, EvaluationContext } from '../context_provider'
 
 export interface CatalogCardProps {

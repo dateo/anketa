@@ -1,5 +1,5 @@
 import React, { useContext } from 'react'
-import { EuiFormFieldset, EuiTitle } from '@elastic/eui'
+import { EuiFormFieldset, EuiTitle } from '@opensearch-project/oui'
 import { AnketaContext } from '../context_provider'
 import { type Group } from 'anketa-core'
 import { MarkdownText } from '../markdown_text'

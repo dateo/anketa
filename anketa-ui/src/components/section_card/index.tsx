@@ -1,5 +1,5 @@
 import React, { useContext } from 'react'
-import { EuiText, EuiMarkdownFormat } from '@elastic/eui'
+import { EuiText, EuiMarkdownFormat } from '@opensearch-project/oui'
 import { AnketaContext } from '../context_provider'
 import { Section, SectionType } from 'anketa-core'
 

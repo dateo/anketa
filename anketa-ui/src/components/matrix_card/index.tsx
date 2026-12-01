@@ -1,5 +1,5 @@
 import React, { useContext } from 'react'
-import { EuiDescribedFormGroup, EuiFormFieldset, EuiFormRow, EuiTitle } from '@elastic/eui'
+import { EuiDescribedFormGroup, EuiFormFieldset, EuiFormRow, EuiTitle } from '@opensearch-project/oui'
 import { AnketaContext, EvaluationContext } from '../context_provider'
 import { type LikertQuestion, type TextMessage, type Matrix, type Hierarchical } from 'anketa-core'
 

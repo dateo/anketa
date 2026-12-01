@@ -19,7 +19,7 @@ import {
   EuiModalHeader,
   EuiModalHeaderTitle,
   EuiPanel
-} from '@elastic/eui'
+} from '@opensearch-project/oui'
 import { CatalogCard } from '../catalog_card'
 import { CatalogSubmitButton } from '../catalog_submit_button'
 import { ComplexFactory } from 'anketa-core'

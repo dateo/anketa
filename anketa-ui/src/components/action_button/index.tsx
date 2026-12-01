@@ -1,5 +1,5 @@
 import React, { useContext } from 'react'
-import { EuiButton } from '@elastic/eui'
+import { EuiButton } from '@opensearch-project/oui'
 import { AnketaContext } from '../context_provider'
 import { type Action } from 'anketa-core'
 

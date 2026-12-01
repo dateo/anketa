@@ -1,5 +1,5 @@
 import React, { useContext } from 'react'
-import { EuiFlexGroup } from '@elastic/eui'
+import { EuiFlexGroup } from '@opensearch-project/oui'
 import { AnketaContext } from '../context_provider'
 import { type Row } from 'anketa-core'
 

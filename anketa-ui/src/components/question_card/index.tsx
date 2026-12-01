@@ -15,7 +15,7 @@ import {
   EuiTextArea,
   EuiMarkdownEditor,
   getDefaultEuiMarkdownParsingPlugins
-} from '@elastic/eui'
+} from '@opensearch-project/oui'
 import { AnketaContext, EvaluationContext } from '../context_provider'
 import {
   OpenQuestion,
@@ -73,7 +73,6 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
     setErrors(errorList)
     setInvalid(evaluationResult.hasProblems)
     evalCtx.nextEvaluationId()
-    console.debug('setValue', question.path, val, question.fact)
     if (!evaluationResult.diagnostics.hasError && revaluate) {
       ctx.saveToBrowser()
     }
@@ -193,94 +192,33 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
     return getOptionsQuestionSelect(question)
   }
 
-  interface MultiQuestionSelectProps {
-    question: MultiSelectOptionsQuestion
-  }
-
-  interface MultiQuestionSelectState {
-    selectedOptions: Array<{ value: string | undefined, label: string }>
-  }
-
-  class MultiQuestionSelect extends React.Component<
-  MultiQuestionSelectProps,
-  MultiQuestionSelectState
-  > {
-    constructor (props: MultiQuestionSelectProps) {
-      super(props)
-      this.state = {
-        selectedOptions: this.initialSelectedOptions(props.question)
-      }
-    }
-
-    initialSelectedOptions (
-      question: MultiSelectOptionsQuestion
-    ): Array<{ value: string | undefined, label: string }> {
-      const opts: Array<EuiComboBoxOptionOption<string>> = []
-
-      const factValues = question.fact.raw as string[] | undefined
-
-      question.getOptions(ctx).forEach((v: TextMessage, k: string): void => {
-        const option: EuiComboBoxOptionOption<string> = {
-          value: k,
-          label: ctx.i18nContext.render(v)
-        }
-        opts.push(option)
-      })
-
-      return factValues
-        ? factValues.map((value) => {
-          const option = opts.find((opt) => opt.value === value)
-          return option ? { value: option.value, label: option.label } : { value, label: value }
-        })
-        : []
-    }
-
-    handleOnChange = (selectedOptions: Array<{ value: string, label: string }>): void => {
-      this.setState({ selectedOptions })
-      const values = selectedOptions.map((option) => option.value)
-      this.props.question.setFactValues(values)
-    }
-
-    render (): JSX.Element {
-      const { question } = this.props
-      const { selectedOptions } = this.state
-
-      const opts: Array<EuiComboBoxOptionOption<string>> = []
-
-      if (!question.required || !question.fact.raw) {
-        const chooseOption: EuiComboBoxOptionOption<string> = {
-          value: OptionsValidator.options_choose,
-          label: ctx.i18nContext.render(ctx.messages.get(OptionsValidator.options_choose))
-        }
-        opts.push(chooseOption)
-      }
-
-      question.getOptions(ctx).forEach((v: TextMessage, k: string) => {
-        const option: EuiComboBoxOptionOption<string> = {
-          value: k,
-          label: ctx.i18nContext.render(v)
-        }
-        opts.push(option)
-      })
-
-      return (
-        <EuiComboBox
-          key={question.path}
-          placeholder={ctx.i18nContext.render(question.placeholder)}
-          options={opts}
-          selectedOptions={selectedOptions}
-          onChange={(selectedOptions) => {
-            this.handleOnChange(selectedOptions as Array<{ value: string, label: string }>)
-          }}
-          isClearable={true}
-          fullWidth={false}
-        />
-      )
-    }
-  }
-
+  // The selection is read from the fact on every render (it is the single
+  // source of truth) and changes go through setValue, so they are validated,
+  // re-evaluated and saved like every other answer.
   function getMultiQuestionEditor (question: MultiSelectOptionsQuestion): JSX.Element {
-    return <MultiQuestionSelect question={question} />
+    const options: Array<EuiComboBoxOptionOption<string>> = []
+    question.getOptions(ctx).forEach((v: TextMessage, k: string) => {
+      options.push({ value: k, label: ctx.i18nContext.render(v) })
+    })
+    const raw = question.fact.raw
+    const selected = (Array.isArray(raw) ? (raw as string[]) : []).map(
+      (value) => options.find((o) => o.value === value) ?? { value, label: value }
+    )
+    return (
+      <EuiComboBox
+        key={question.path}
+        placeholder={ctx.i18nContext.render(question.placeholder)}
+        options={options}
+        selectedOptions={selected}
+        isInvalid={invalid}
+        isDisabled={question.readonly}
+        onChange={(selection: Array<EuiComboBoxOptionOption<string>>) => {
+          setValue(selection.map((o) => o.value ?? o.label), true)
+        }}
+        isClearable={true}
+        fullWidth={false}
+      />
+    )
   }
 
   function getTable (q: OptionsQuestion): JSX.Element {

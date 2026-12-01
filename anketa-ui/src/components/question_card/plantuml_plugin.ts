@@ -1,9 +1,12 @@
 import { visit } from 'unist-util-visit'
-// eslint-disable-next-line  @typescript-eslint/no-var-requires
-const plantumlEncoder = require('plantuml-encoder')
+import plantumlEncoder from 'plantuml-encoder'
 
+// Rendering sends the diagram source to the PlantUML server, so there is no
+// public default: set VITE_PLANTUML_URL (e.g. a self-hosted
+// https://plantuml.example.org/svg) to render plantuml/puml code blocks.
+// Without it they stay code blocks.
 const DEFAULT_OPTIONS = {
-  baseUrl: 'https://www.plantuml.com/plantuml/svg'
+  baseUrl: import.meta.env.VITE_PLANTUML_URL ?? ''
 }
 
 interface Options {
@@ -26,10 +29,9 @@ export function remarkSimplePlantumlPlugin (pluginOptions: any): any {
   function transformer (syntaxTree: any): any {
     visit(syntaxTree, 'code', node => {
       const { lang, value, meta } = node
-      if (!lang || !value || (lang !== 'plantuml' && lang !== 'puml')) {
+      if (!lang || !value || (lang !== 'plantuml' && lang !== 'puml') || options.baseUrl === '') {
         return
       }
-      console.log('plantUML code', node)
 
       node.type = 'image'
       node.url = `${options.baseUrl.replace(/\/$/, '')}/${(plantumlEncoder.encode(value) as string)}`

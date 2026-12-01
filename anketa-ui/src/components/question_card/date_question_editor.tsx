@@ -1,5 +1,5 @@
 import React, { type SyntheticEvent, useContext, useState } from 'react'
-import { EuiDatePicker } from '@elastic/eui'
+import { EuiDatePicker } from '@opensearch-project/oui'
 import { AnketaContext } from '../context_provider'
 import { type DateValidator, type DateQuestion, type EvaluatorValue } from 'anketa-core'
 import moment, { type Moment } from 'moment'

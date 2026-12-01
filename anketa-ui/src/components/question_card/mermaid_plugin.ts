@@ -1,14 +1,13 @@
 import { visit } from 'unist-util-visit'
-// eslint-disable-next-line  @typescript-eslint/no-var-requires
-import mermaid from 'mermaid'
+import mermaid, { type MermaidConfig } from 'mermaid'
 
 const DEFAULT_OPTIONS = {
-  theme: 'default',
+  theme: 'default' as MermaidConfig['theme'],
   key: 'mermaid_'
 }
 
 interface Options {
-  theme?: string
+  theme?: MermaidConfig['theme']
   key: string
 }
 

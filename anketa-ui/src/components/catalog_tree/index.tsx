@@ -1,6 +1,6 @@
 import React, { useContext } from 'react'
-import { EuiTreeView } from '@elastic/eui'
-import { type Node } from '@elastic/eui/src/components/tree_view/tree_view'
+import { EuiTreeView } from '@opensearch-project/oui'
+import { type Node } from '@opensearch-project/oui/src/components/tree_view/tree_view'
 import { AnketaContext, EvaluationContext } from '../context_provider'
 import { type Group, type Hierarchical, type Item, ItemType, type Section } from 'anketa-core'
 import { ItemObject } from 'anketa-core'
@@ -15,7 +15,10 @@ export const CatalogTree = (props: any): JSX.Element => {
     item.children.forEach((child: Hierarchical) => {
       if (child instanceof ItemObject) {
         if (child.type === ItemType.Group) {
-          result.push(<GroupCard key={child.path} group={child as Group}></GroupCard>)
+          result.push({
+            id: 'tree-' + child.path,
+            label: <GroupCard key={child.path} group={child as Group}></GroupCard>,
+          })
         }
         if (child.type === ItemType.Section) {
           const section = child as Section

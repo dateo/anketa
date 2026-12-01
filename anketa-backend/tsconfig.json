@@ -1,59 +1,7 @@
 {
-  "defaultSeverity": "error",
+  "extends": "../tsconfig.base.json",
   "compilerOptions": {
-    "rootDir": "src",
-    "target": "es5",
-    "module": "commonjs",    
-    "composite": true,
-    "esModuleInterop": true,
-    "allowJs": true,
-    "declaration": true,
-    "skipLibCheck": true,
-    "resolveJsonModule": true,
-    "allowSyntheticDefaultImports": true,
-    "strict": true,
-    "forceConsistentCasingInFileNames": true,
-    "noFallthroughCasesInSwitch": true,
-    "isolatedModules": false,
-    "noEmit": false,
-    "sourceMap": true,
-    "outDir": "./out"
+    "types": ["node"]
   },
-  "jsRules": {},
-  "rules": {
-      "trailing-comma": [ false ]
-  },
-  "include": ["src/**/*"],
-  "rulesDirectory": [],
-  "typedocOptions": {
-    "basePath": "./src",
-    "entryPoints": [
-      "src/index.ts"
-    ],
-    "out": "../docs",
-    "umlClassDiagram": {
-      "type": "detailed",
-      "umlHierarchy": "alldetail",
-      "umlHierarchyDepthDown": "-1",
-      "umlHierarchyDepthUp": "-1",
-      "location": "local",
-      "format": "svg",
-      "remoteBaseUrl ": "https://kroki.dateo.io",
-      "createPlantUmlFiles": false,
-      "verboseOutput": false
-    },
-    "plantuml": {
-      "umlHierarchy": "alldetail",
-      "umlHierarchyDepthDown": "-1",
-      "umlHierarchyDepthUp": "-1",
-      "umlLocation ": "https://kroki.dateo.io"
-    }
-  },
-   "exclude": [
-    "node_modules"
-    // "**/*.test.ts"
-  ],
- 
-  "$schema": "https://json.schemastore.org/tsconfig",
-  "display": "Recommended"
+  "include": ["src"]
 }

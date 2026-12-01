@@ -1,5 +1,5 @@
 import React, { useContext, useState, useEffect, type FocusEvent } from 'react'
-import { EuiComboBox, type EuiComboBoxOptionOption } from '@elastic/eui'
+import { EuiComboBox, type EuiComboBoxOptionOption } from '@opensearch-project/oui'
 import { AnketaContext } from '../context_provider'
 import { type SuggestionsQuestion, type TextMessage } from 'anketa-core'
 

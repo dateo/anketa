@@ -22,7 +22,7 @@ import { MatrixCard } from '../matrix_card'
 import { SectionCard } from '../section_card'
 import { TextCard } from '../text_card'
 import { ActionButton } from '../action_button'
-import { EuiContext } from '@elastic/eui'
+import { EuiContext } from '@opensearch-project/oui'
 
 export const EvaluationContext = createContext({
   evaluationId: 0,
