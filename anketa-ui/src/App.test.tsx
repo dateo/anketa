@@ -38,5 +38,6 @@ describe('App in demo mode (no backend)', () => {
     });
     expect(screen.getAllByText(/BSI Katalog 2023 Edition/).length).toBeGreaterThan(0);
     expect(window.location.search).toContain('catalog=bsi2023');
+    expect(document.title).toBe('anketa · BSI 2023');
   });
 });

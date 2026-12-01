@@ -64,6 +64,8 @@ function App(): React.JSX.Element {
 
   useEffect(() => {
     Sentry.setContext('anketa', { locale: language, catalog: catalogId });
+    const label = CATALOGS.find((c) => c.id === catalogId)?.label;
+    document.title = label !== undefined ? `${APP_NAME} · ${label}` : APP_NAME;
     const url = new URL(window.location.href);
     url.searchParams.set('catalog', catalogId);
     window.history.replaceState(null, '', url);
@@ -98,9 +100,16 @@ function App(): React.JSX.Element {
                 <DemoNotice />
                 <EuiPageHeader>
                   <EuiPageHeaderSection>
-                    <EuiTitle size="l">
-                      <h1>{APP_NAME}</h1>
-                    </EuiTitle>
+                    <EuiFlexGroup gutterSize="s" alignItems="center" responsive={false}>
+                      <EuiFlexItem grow={false}>
+                        <img src="/anketa.svg" alt="" width={36} height={36} />
+                      </EuiFlexItem>
+                      <EuiFlexItem grow={false}>
+                        <EuiTitle size="l">
+                          <h1>{APP_NAME}</h1>
+                        </EuiTitle>
+                      </EuiFlexItem>
+                    </EuiFlexGroup>
                   </EuiPageHeaderSection>
                   <EuiPageHeaderSection>
                     <EuiFlexGroup gutterSize="s" alignItems="center">
