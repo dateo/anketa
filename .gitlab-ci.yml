@@ -1,0 +1,53 @@
+# Staging pipeline (GitLab). It runs the same checks as GitHub Actions
+# (.github/workflows/ci.yml); a push mirror publishes to GitHub.
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+
+stages:
+  - check
+  - build
+
+default:
+  image: node:24-alpine
+  cache:
+    key:
+      files: [package-lock.json]
+    paths: [.npm/]
+
+variables:
+  npm_config_cache: $CI_PROJECT_DIR/.npm
+
+check:
+  stage: check
+  script:
+    - npm ci
+    - npm run check
+
+audit:
+  stage: check
+  script:
+    - npm audit --omit=dev --audit-level=high
+
+generator:
+  stage: check
+  image: python:3.12-alpine
+  cache: []
+  script:
+    - python -m py_compile anketa-bsi/create_catalog.py
+
+build:
+  stage: build
+  needs: [check]
+  script:
+    - npm ci
+    - npm run build
+  artifacts:
+    paths:
+      - anketa-ui/dist/
+      - anketa-backend/dist/
+    expire_in: 1 week

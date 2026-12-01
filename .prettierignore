@@ -6,6 +6,7 @@ package-lock.json
 *.yml
 *.yaml
 *.md
+.gitlab-ci.yml
 anketa-bsi
 data
 catalogs
