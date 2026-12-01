@@ -15,20 +15,28 @@ export const TreeItem = ({ item }: TreeItemProps): JSX.Element => {
 
   if (Number.isNaN(item.treeIndex)) {
     console.error('missing treeIndex', item.path)
-    return (<></>)
+    return <></>
   }
   return (
-    <EuiDraggable customDragHandle={false} key={item.path} index={item.treeIndex} draggableId={item.path} spacing="s">
-    {(provided, state) => {
-      return (
-        <li key={'li-' + item.path}
-          ref={provided.innerRef}
-          {...provided.draggableProps}
-          {...provided.dragHandleProps}>
-          {ctx.i18nContext.render(item.title)}
-        </li>
-      )
-    }}
+    <EuiDraggable
+      customDragHandle={false}
+      key={item.path}
+      index={item.treeIndex}
+      draggableId={item.path}
+      spacing="s"
+    >
+      {(provided, state) => {
+        return (
+          <li
+            key={'li-' + item.path}
+            ref={provided.innerRef}
+            {...provided.draggableProps}
+            {...provided.dragHandleProps}
+          >
+            {ctx.i18nContext.render(item.title)}
+          </li>
+        )
+      }}
     </EuiDraggable>
   )
 }

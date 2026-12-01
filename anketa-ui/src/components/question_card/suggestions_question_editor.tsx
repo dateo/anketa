@@ -9,11 +9,16 @@ export interface SuggestionsQuestionEditorProps {
   invalid: boolean
 }
 
-function sortUnique (arr: Array<EuiComboBoxOptionOption<string>>, locales?: string): Array<EuiComboBoxOptionOption<string>> {
+function sortUnique (
+  arr: Array<EuiComboBoxOptionOption<string>>,
+  locales?: string
+): Array<EuiComboBoxOptionOption<string>> {
   if (arr.length === 0) return arr
   const map = {} as any
 
-  arr = arr.sort(function (a: EuiComboBoxOptionOption<string>, b: EuiComboBoxOptionOption<string>) { return a.label.localeCompare(b.label, locales) })
+  arr = arr.sort(function (a: EuiComboBoxOptionOption<string>, b: EuiComboBoxOptionOption<string>) {
+    return a.label.localeCompare(b.label, locales)
+  })
   const ret = [arr[0]]
   for (let i = 1; i < arr.length; i++) {
     if (!Object.prototype.hasOwnProperty.call(map, arr[i].label)) {
@@ -24,7 +29,11 @@ function sortUnique (arr: Array<EuiComboBoxOptionOption<string>>, locales?: stri
   return ret
 }
 
-export const SuggestionsQuestionEditor = ({ question, setValue, invalid }: SuggestionsQuestionEditorProps): JSX.Element => {
+export const SuggestionsQuestionEditor = ({
+  question,
+  setValue,
+  invalid
+}: SuggestionsQuestionEditorProps): JSX.Element => {
   const ctx = useContext(AnketaContext)
 
   const [options, setOptions] = useState(new Array<EuiComboBoxOptionOption<string>>())
@@ -47,7 +56,7 @@ export const SuggestionsQuestionEditor = ({ question, setValue, invalid }: Sugge
       }
       opts.push(option)
     })
-    if ((sel.length === 0) && (question.fact.raw?.toString()) && (question.fact.raw?.toString() !== '')) {
+    if (sel.length === 0 && question.fact.raw?.toString() && question.fact.raw?.toString() !== '') {
       const option: EuiComboBoxOptionOption<string> = {
         key: question.fact.raw?.toString() ?? '?',
         label: question.fact.raw?.toString() ?? '?'
@@ -59,7 +68,10 @@ export const SuggestionsQuestionEditor = ({ question, setValue, invalid }: Sugge
     setOptions(sortUnique(opts, ctx.i18nContext.locale.baseName))
   }, [ctx, question, question.fact.raw, ctx.locale])
 
-  const onCreateOption = (searchValue: string, flattenedOptions: EuiComboBoxOptionOption[] = []): void => {
+  const onCreateOption = (
+    searchValue: string,
+    flattenedOptions: EuiComboBoxOptionOption[] = []
+  ): void => {
     if (!searchValue) {
       return
     }
@@ -97,7 +109,7 @@ export const SuggestionsQuestionEditor = ({ question, setValue, invalid }: Sugge
       singleSelection={{ asPlainText: true }}
       onCreateOption={onCreateOption}
       onChange={(options: Array<EuiComboBoxOptionOption<string>>) => {
-        if ((options.length > 0) && (options[0].label !== undefined)) {
+        if (options.length > 0 && options[0].label !== undefined) {
           console.log('Suggest On Change', options[0])
           setValue(options[0].label)
         } else {
@@ -105,7 +117,9 @@ export const SuggestionsQuestionEditor = ({ question, setValue, invalid }: Sugge
           setValue('')
         }
       }}
-      onBlur={(e: FocusEvent<HTMLDivElement>) => { setValue(e.currentTarget.innerText, true) }}
+      onBlur={(e: FocusEvent<HTMLDivElement>) => {
+        setValue(e.currentTarget.innerText, true)
+      }}
     />
   )
 }

@@ -1,7 +1,7 @@
 import { ComplexFactory } from './base'
 import { CatalogFactory } from './catalog_factory'
 import { CatalogObject } from './catalog_object'
-import { Link, User } from './complex'
+import { Link, Location, User } from './complex'
 import { ComplexQuestion } from './complex_question'
 import { Translation } from './i18n'
 import { LikertQuestion } from './likert_question'
@@ -27,6 +27,7 @@ export class AuditCatalog extends CatalogObject {
     // register needed complex classes
     ComplexFactory.registerClass({ name: 'Link', Constructor: Link as new (init?: any) => Link, form: Link.getForm })
     ComplexFactory.registerClass({ name: 'User', Constructor: User as new (init?: any) => User, form: User.getForm })
+    ComplexFactory.registerClass({ name: 'Location', Constructor: Location as new (init?: any) => Location, form: Location.getForm })
     const qReferenceDocuments = new ComplexQuestion('reference_documents', [new Translation('en', 'reference documents'), new Translation('de', 'Referenz Dokumente')], 'Link')
     this.addChild(qReferenceDocuments)
 

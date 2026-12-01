@@ -23,7 +23,7 @@ export class NumericValidator extends Validator {
   static {
     MessageCollection.Global.setTranslations(NumericValidator.numeric_errors_to_low, [new Translation('en', 'Value is to low'), new Translation('de', 'Eingabewert ist gering')])
     MessageCollection.Global.setTranslations(NumericValidator.numeric_errors_to_high, [new Translation('en', 'Value is to high'), new Translation('de', 'Eingabewert zu hoch')])
-    MessageCollection.Global.setTranslations(NumericValidator.numeric_errors_nan, [new Translation('en', 'Value is not a number'), new Translation('de', 'Eingabe ist keien Zahl')])
+    MessageCollection.Global.setTranslations(NumericValidator.numeric_errors_nan, [new Translation('en', 'Value is not a number'), new Translation('de', 'Eingabe ist keine Zahl')])
   }
 
   public validate (ctx: ExecutionContext, fact: Fact<EvaluatorValue>): ValidationContext {

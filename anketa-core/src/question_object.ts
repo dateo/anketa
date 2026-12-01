@@ -215,7 +215,7 @@ export abstract class QuestionObject<T extends EvaluatorValue> extends ItemObjec
     this._validator = validator
   }
 
-  public getValidator<T extends Validator> (): T | undefined {
+  public getValidator<T extends Validator>(): T | undefined {
     const result = this._validator ?? QuestionObject.DEFAULT_VALIDATOR
     return result as T
   }

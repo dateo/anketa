@@ -28,8 +28,8 @@ export const CatalogSubmitButton = ({ onClick }: CatalogSubmitButtonProps): JSX.
   }, [ctx, ctx.catalog.children, valid, evalCtx.evaluationId])
 
   return (
-  <EuiButton disabled={!valid} onClick={onClick} fill>
-    { ctx.i18nContext.render(ctx.messages.get(MessageCollection.save)) }
-  </EuiButton>
+    <EuiButton disabled={!valid} onClick={onClick} fill>
+      {ctx.i18nContext.render(ctx.messages.get(MessageCollection.save))}
+    </EuiButton>
   )
 }

@@ -1,4 +1,3 @@
-
 import React, { useContext } from 'react'
 import { EuiFlexGroup } from '@elastic/eui'
 import { AnketaContext } from '../context_provider'

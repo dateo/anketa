@@ -31,6 +31,11 @@ describe('testing TextValidator class', () => {
     validator.minLength = 1
     validator.maxLength = 100
     expect(validator.validate(ctx, new Fact('line1\nline2')).valid).toBe(false)
+    expect(validator.validate(ctx, new Fact('line1\r\nline2')).valid).toBe(false)
+    // Regression: commas and apostrophes are not line breaks.
+    expect(validator.validate(ctx, new Fact('Musterstraße 1, 12345 Berlin')).valid).toBe(true)
+    expect(validator.validate(ctx, new Fact("O'Brien")).valid).toBe(true)
+    expect(validator.validate(ctx, new Fact('a@kunde.de,b@kunde.de')).valid).toBe(true)
     validator.multiLine = true
     expect(validator.validate(ctx, new Fact('line1\nline2')).valid).toBe(true)
   })

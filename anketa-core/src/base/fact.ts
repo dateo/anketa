@@ -97,6 +97,7 @@ export class Fact<T extends EvaluatorValue> implements Serializable, FactChangeE
       return null
     }
     let val = this.raw
+    console.debug('[anketa-core/facts/save] Fact found for item:', val)
     if (val instanceof Date) {
       val = '' + val.toISOString()
     }

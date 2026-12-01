@@ -1,5 +1,20 @@
 import React, { type ReactNode, createContext, useState, useEffect } from 'react'
-import { type Action, ItemObject, type Item, ExecutionContext, I18nContext, ItemType, type Hierarchical, type Section, type Row, type Matrix, type Group, type Text, DefaultCatalog, isQuestion } from 'anketa-core'
+import {
+  type Action,
+  ItemObject,
+  type Item,
+  ExecutionContext,
+  I18nContext,
+  ItemType,
+  type Hierarchical,
+  type Section,
+  type Row,
+  type Matrix,
+  type Group,
+  type Text,
+  DefaultCatalog,
+  isQuestion
+} from 'anketa-core'
 import { GroupCard } from '../group_card'
 import { RowCard } from '../row_card'
 import { QuestionCard } from '../question_card'
@@ -30,7 +45,12 @@ export class AnketaEuiContext extends ExecutionContext {
   private actionObservers: ActionObserver[] = []
 
   constructor (catalog?: Item, locale?: string) {
-    super(catalog ? catalog.factsFromObject(localStorage.getItem('anketa-' + catalog.id + '-facts')) : catalog, new I18nContext(locale))
+    super(
+      catalog
+        ? catalog.factsFromObject(localStorage.getItem('anketa-' + catalog.id + '-facts'))
+        : catalog,
+      new I18nContext(locale)
+    )
     this.locale = locale ?? I18nContext.Global.locale.baseName
     this.reevaluate()
   }
@@ -40,11 +60,13 @@ export class AnketaEuiContext extends ExecutionContext {
   }
 
   public detachActions (observerToRemove: ActionObserver): void {
-    this.actionObservers = this.actionObservers.filter(observer => observerToRemove !== observer)
+    this.actionObservers = this.actionObservers.filter((observer) => observerToRemove !== observer)
   }
 
   private notifyAction (action: Action): void {
-    this.actionObservers.forEach(observer => { observer(action) })
+    this.actionObservers.forEach((observer) => {
+      observer(action)
+    })
   }
 
   public reevaluate (): void {
@@ -88,7 +110,7 @@ export class AnketaEuiContext extends ExecutionContext {
   public componentForItem (item: Item): JSX.Element {
     return (
       <div>
-          Unhandled item type: <pre>{JSON.stringify(item.save, null, 2)}</pre>
+        Unhandled item type: <pre>{JSON.stringify(item.save, null, 2)}</pre>
       </div>
     )
   }
@@ -101,7 +123,9 @@ export class AnketaEuiContext extends ExecutionContext {
           result.push(<RowCard key={child.path} row={child as Row}></RowCard>)
         }
         if (child.type === ItemType.Matrix) {
-          result.push(<MatrixCard key={child.path} matrix={child as Matrix} stripes={true}></MatrixCard>)
+          result.push(
+            <MatrixCard key={child.path} matrix={child as Matrix} stripes={true}></MatrixCard>
+          )
         }
         if (child.type === ItemType.Group) {
           result.push(<GroupCard key={child.path} group={child as Group}></GroupCard>)
@@ -111,7 +135,7 @@ export class AnketaEuiContext extends ExecutionContext {
         }
         if (child.type === ItemType.Section) {
           const inPath = !rootPath || child.inPath(rootPath ?? 'x')
-          if (rootPath && (rootPath !== '') && (!inPath)) {
+          if (rootPath && rootPath !== '' && !inPath) {
             return
           }
           result.push(<SectionCard key={child.path} section={child as Section}></SectionCard>)
@@ -119,7 +143,7 @@ export class AnketaEuiContext extends ExecutionContext {
         if (child.type === ItemType.Action) {
           result.push(<ActionButton key={child.path} action={child as Action}></ActionButton>)
         }
-        console.log(isQuestion(child), child)
+        // console.log(isQuestion(child), child)
         if (isQuestion(child)) {
           result.push(<QuestionCard key={child.path} question={child}></QuestionCard>)
         }
@@ -129,9 +153,15 @@ export class AnketaEuiContext extends ExecutionContext {
   }
 }
 
-export const AnketaContext = createContext<AnketaEuiContext>(new AnketaEuiContext(DefaultCatalog.instance, 'en'))
+export const AnketaContext = createContext<AnketaEuiContext>(
+  new AnketaEuiContext(DefaultCatalog.instance, 'en')
+)
 
-export const AnketaContextProvider = ({ catalog, locale, children }: AnketaContextProviderProps): JSX.Element => {
+export const AnketaContextProvider = ({
+  catalog,
+  locale,
+  children
+}: AnketaContextProviderProps): JSX.Element => {
   const nextEvaluationId = (): any => {
     setEvaluationId((prevEvaluation: any): any => ({
       evaluationId: (prevEvaluation.evaluationId as number) + 1,
@@ -170,21 +200,20 @@ export const AnketaContextProvider = ({ catalog, locale, children }: AnketaConte
   }, [ctx, catalog])
 
   if (!ctx) {
-    return (<div/>)
+    return <div />
   }
   return (
-      <EvaluationContext.Provider value={
-        {
-          evaluationId: evaluationId.evaluationId,
-          nextEvaluationId: evaluationId.nextEvaluationId,
-          focusItem: focusItem.focusItem,
-          setFocus: focusItem.setFocus
-        }}>
-        <AnketaContext.Provider value={ctx}>
-          <EuiContext i18n={ctx.i18n}>
-            {children}
-          </EuiContext>
-        </AnketaContext.Provider>
-      </EvaluationContext.Provider>
+    <EvaluationContext.Provider
+      value={{
+        evaluationId: evaluationId.evaluationId,
+        nextEvaluationId: evaluationId.nextEvaluationId,
+        focusItem: focusItem.focusItem,
+        setFocus: focusItem.setFocus
+      }}
+    >
+      <AnketaContext.Provider value={ctx}>
+        <EuiContext i18n={ctx.i18n}>{children}</EuiContext>
+      </AnketaContext.Provider>
+    </EvaluationContext.Provider>
   )
 }

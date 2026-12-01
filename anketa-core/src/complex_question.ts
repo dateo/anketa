@@ -46,6 +46,12 @@ export class ComplexQuestion extends QuestionObject<ComplexType> {
     return result
   }
 
+  public clone (): ComplexQuestion {
+    const ser = this.save()
+    const result = new ComplexQuestion(this.id, this.title, this.complexType)
+    return result.read(ser)
+  }
+
   public newValue (init?: any): ComplexType {
     this.setFactValue(ComplexFactory.new(this.complexType, init))
     return this.fact.raw as ComplexType

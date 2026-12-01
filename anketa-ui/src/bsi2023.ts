@@ -9,8 +9,16 @@ export class Bsi2023Catalog extends CatalogObject {
 
   public static get instance (): Bsi2023Catalog {
     if (Bsi2023Catalog._instance !== undefined) {
-      ComplexFactory.registerClass({ name: 'Link', Constructor: Link as new (init?: any) => Link, form: Link.getForm })
-      ComplexFactory.registerClass({ name: 'User', Constructor: User as new (init?: any) => User, form: User.getForm })
+      ComplexFactory.registerClass({
+        name: 'Link',
+        Constructor: Link as new (init?: any) => Link,
+        form: Link.getForm
+      })
+      ComplexFactory.registerClass({
+        name: 'User',
+        Constructor: User as new (init?: any) => User,
+        form: User.getForm
+      })
       return Bsi2023Catalog._instance
     }
     /* eslint-disable no-useless-escape */

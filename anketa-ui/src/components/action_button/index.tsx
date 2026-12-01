@@ -15,7 +15,12 @@ export const ActionButton = ({ action }: ActionButtonProps): JSX.Element => {
   }
 
   return (
-    <EuiButton disabled={!action.enabled} onClick={onClick} title={ctx.i18nContext.render(action.help)} fill>
+    <EuiButton
+      disabled={!action.enabled}
+      onClick={onClick}
+      title={ctx.i18nContext.render(action.help)}
+      fill
+    >
       {ctx.i18nContext.render(action.title)}
     </EuiButton>
   )

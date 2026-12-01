@@ -72,16 +72,6 @@ export class DefaultCatalog extends CatalogObject {
     const qSex = new OptionsQuestion('sex', [new Translation('en', 'Gender'), new Translation('de', 'Geschlecht')], OptionMap.sex)
     rGender.addChild(qSex)
 
-    const qGenderLong = new SuggestionsQuestion('gender_long', [new Translation('en', 'Identity'), new Translation('de', 'Identität')], OptionMap.gender_identity)
-    // qPronoun.setFactValue(new Evaluator<boolean>('personal.gender.value === "diverse"'))
-    qGenderLong.visibleEvaluator = new PropertyEvaluator<boolean>('personal.gender.sex.value === "diverse"', qGenderLong, 'visible')
-    rGender.addChild(qGenderLong)
-
-    const qPronoun = new SuggestionsQuestion('pronoun', [new Translation('en', 'Pronoun'), new Translation('de', 'Pronomen')], OptionMap.pronoun)
-    // qPronoun.setFactValue(new Evaluator<boolean>('personal.gender.value === "diverse"'))
-    qPronoun.visibleEvaluator = new PropertyEvaluator<boolean>('personal.gender.sex.value === "diverse"', qPronoun, 'visible')
-    rGender.addChild(qPronoun)
-
     const qCountry = new OptionsQuestion('country', [new Translation('en', 'Country of birth'), new Translation('de', 'Geburtsland')], OptionMap.country)
     gPersonal.addChild(qCountry)
 

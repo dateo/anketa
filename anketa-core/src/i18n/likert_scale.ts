@@ -9,6 +9,8 @@ export class LikertScale extends Map<string, TextMessage> {
 
   static readonly degree_of_fulfillment_6 = 'default' + PATH_SEPARATOR + 'options' + PATH_SEPARATOR + 'degree_of_fulfillment_6'
 
+  static readonly yes_no = 'default' + PATH_SEPARATOR + 'options' + PATH_SEPARATOR + 'yes_no'
+
   static addScaleOption (baseId: string, translations: Translations): void {
     let id = 0
     while (MessageCollection.Global.has(baseId + PATH_SEPARATOR + `${id}`)) {
@@ -35,5 +37,8 @@ export class LikertScale extends Map<string, TextMessage> {
     LikertScale.addScaleOption(LikertScale.degree_of_fulfillment_6, [new Translation('en', 'minor nonconformity'), new Translation('de', 'Nebenabweichung')])
     LikertScale.addScaleOption(LikertScale.degree_of_fulfillment_6, [new Translation('en', 'room for improvement'), new Translation('de', 'Verbesserungspotential')])
     LikertScale.addScaleOption(LikertScale.degree_of_fulfillment_6, [new Translation('en', 'fuly applied'), new Translation('de', 'voll erfüllt')])
+
+    LikertScale.addScaleOption(LikertScale.yes_no, [new Translation('en', 'Yes'), new Translation('de', 'Ja')])
+    LikertScale.addScaleOption(LikertScale.yes_no, [new Translation('en', 'No'), new Translation('de', 'Nein')])
   }
 }

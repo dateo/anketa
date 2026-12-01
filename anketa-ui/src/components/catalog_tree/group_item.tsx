@@ -17,13 +17,21 @@ export const GroupItem = ({ includeLeafs, showHidden, item }: GroupItemProps): J
 
     item.children.forEach((child: Hierarchical) => {
       if (isItem(child)) {
-        if ((child.type === ItemType.Group) || (child.type === ItemType.Section) || (child.type === ItemType.Catalog)) {
-          const childElement = (<GroupItem key={'gi-' + item.path} item={child as ItemWithIndex}></GroupItem>) // addCollapsibleNode(child)
+        if (
+          child.type === ItemType.Group ||
+          child.type === ItemType.Section ||
+          child.type === ItemType.Catalog
+        ) {
+          const childElement = (
+            <GroupItem key={'gi-' + item.path} item={child as ItemWithIndex}></GroupItem>
+          ) // addCollapsibleNode(child)
           if (childElement) {
             result.push(childElement)
           }
         } else {
-          const childElement = (<TreeItem key={'ti-' + item.path} item={child as ItemWithIndex}></TreeItem>)// addItemNode(child)
+          const childElement = (
+            <TreeItem key={'ti-' + item.path} item={child as ItemWithIndex}></TreeItem>
+          ) // addItemNode(child)
           if (childElement) {
             result.push(childElement)
           }
@@ -34,17 +42,10 @@ export const GroupItem = ({ includeLeafs, showHidden, item }: GroupItemProps): J
   }
 
   return (
-    <EuiDroppable
-      key={item.path}
-      droppableId={item.path}
-      grow={true}
-      >
+    <EuiDroppable key={item.path} droppableId={item.path} grow={true}>
       {(provided) => (
-        <ul ref={provided.innerRef}
-           key={'ul-' + item.path}
-          {...provided.droppableProps}
-        >
-          <TreeItem key={'ti-' + item.path} item={item}/>
+        <ul ref={provided.innerRef} key={'ul-' + item.path} {...provided.droppableProps}>
+          <TreeItem key={'ti-' + item.path} item={item} />
           {provided.placeholder}
           {childrenForItem(item)}
         </ul>

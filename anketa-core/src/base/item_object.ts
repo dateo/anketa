@@ -25,7 +25,7 @@ export abstract class ItemObject extends HierarchyObject implements Hierarchical
     this.attributes = new Map<string, any>()
   }
 
-  public item<T extends Item> (key: string): T | undefined {
+  public item<T extends Item>(key: string): T | undefined {
     let parts = key.split(PATH_SEPARATOR)
     if ((parts.length > 0) && this.children.has(parts[0])) {
       const child = this.children.get(parts[0]) as T
@@ -188,11 +188,15 @@ export abstract class ItemObject extends HierarchyObject implements Hierarchical
 
   public factsToObject (root?: Item, deepen?: boolean): any {
     if (!root) {
-      // eslint-disable-next-line @typescript-eslint/no-this-alias
+      console.debug('[anketa-core//factsToObject] No root provided, setting root to this')
       root = this as Item
     }
-    function convert (obj: any): any {
-      function eachKeyValue (obj: any, fun: any): any {
+
+    const convert = (obj: any): any => {
+      console.debug('[anketa-core//factsToObject] Converting object:', obj)
+      const result = {} as any
+
+      const eachKeyValue = (obj: any, fun: (key: string, value: any) => void): void => {
         for (const i in obj) {
           if (Object.prototype.hasOwnProperty.call(obj, i)) {
             fun(i, obj[i])
@@ -200,41 +204,54 @@ export abstract class ItemObject extends HierarchyObject implements Hierarchical
         }
       }
 
-      const result = {} as any
-      eachKeyValue(obj, function (namespace: string, value: any) {
+      eachKeyValue(obj, (namespace: string, value: any) => {
         const parts = namespace.split('.')
+        console.debug('[anketa-core//factsToObject] Parts from splitting:', parts)
         const last = parts.pop()
         if (last) {
           let node = result
-          parts.forEach(function (key: string) {
-            node = node[key] = node[key] || {} as any
+          parts.forEach((key: string) => {
+            node = node[key] = node[key] || {}
           })
           node[last] = value
         }
       })
+
+      console.debug('[anketa-core//factsToObject] Converted object:', result)
       return result
     }
 
-    let result = {} as any
+    const result = {} as any
+
     root.children.forAny((item: Hierarchical) => {
       let fact: Fact<any> | undefined
-      if ((item instanceof ItemObject) && (item.type === ItemType.Question)) {
-        const question = (item as any)
-        fact = question.fact as Fact<any> | undefined
+
+      if (item instanceof ItemObject && item.type === ItemType.Question) {
+        console.debug('[anketa-core//factsToObject] Item is an ItemObject with type Question:', item)
+        fact = (item as any).fact as Fact<any>
       } else if (Object.prototype.hasOwnProperty.call(item, 'fact')) {
-        fact = ((item as any).fact) as Fact<any> | undefined
+        console.debug('[anketa-core//factsToObject] Item has a fact property:', item)
+        fact = (item as any).fact as Fact<any>
       } else if (Object.prototype.hasOwnProperty.call(item, '_fact')) {
-        fact = ((item as any)._fact) as Fact<any> | undefined
+        console.debug('[anketa-core//factsToObject] Item has a _fact property:', item)
+        fact = (item as any)._fact as Fact<any>
       }
+
       if (fact) {
-        result[item.path.substring(this.id.length + 1)] = fact.save()
+        const id = item.path.split('.')[0]
+        const correctPath = item.path.replace(`${id}.`, '')
+        console.debug('[anketa-core//factsToObject] Fact found for item:', { path: correctPath, substring: item.path.substring(this.id.length + 1) })
+        result[correctPath] = fact.save()
       }
     })
-    if (deepen === true) {
-      result = convert(result)
+
+    if (deepen) {
+      console.debug('[anketa-core//factsToObject] Deepening result')
+      return convert(result)
+    } else {
+      console.debug('[anketa-core//factsToObject] Result without deepening:', result)
+      return result
     }
-    console.log(JSON.stringify(result))
-    return result
   }
 
   public factsFromObject (facts: any, flatten?: boolean): Item {
@@ -273,7 +290,7 @@ export abstract class ItemObject extends HierarchyObject implements Hierarchical
       Object.keys(facts).forEach((id: string) => {
         const item = this.item(id)
         if (!item) {
-          console.warn('Item with id "' + id + '" not found in catalog')
+          // console.warn('Item with id "' + id + '" not found in catalog')
           return
         }
         if (item.type === ItemType.Question) {

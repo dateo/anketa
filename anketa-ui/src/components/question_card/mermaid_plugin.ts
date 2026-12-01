@@ -1,4 +1,3 @@
-
 import { visit } from 'unist-util-visit'
 // eslint-disable-next-line  @typescript-eslint/no-var-requires
 import mermaid from 'mermaid'

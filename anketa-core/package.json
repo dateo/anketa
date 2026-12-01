@@ -1,12 +1,12 @@
 {
   "name": "anketa-core",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "anketa core functionality",
   "main": "index.js",
   "private": true,
   "engines": {
-    "node": ">14.21.0",
-    "yarn": ">1.21.1",
+    "node": ">=14.20.1 <19",
+    "yarn": "^1.22.10",
     "npm": ">8.0.0"
   },
   "directories": {},
