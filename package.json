@@ -40,6 +40,8 @@
   "overrides": {
     "@opensearch-project/oui": {
       "typescript": "~6.0.0"
-    }
+    },
+    "prismjs": "^1.30.0",
+    "trim": "^0.0.3"
   }
 }

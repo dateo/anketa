@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+**/coverage
+.git
+.github
+data
+anketa-bsi
+anketa-isms
+*.md
+.env
+.env.*

@@ -1,63 +1,117 @@
 # anketa
 
-<br />
-<div align="center">
-  <a href="https://github.com/noahzmr/react-chat">
-    <img src="https://medocino.net/wp-content/uploads/2022/02/exanio-Logo.png" alt="Logo" height="80">
-  </a>
+Questionnaires and audit catalogs as data: catalogs (sections, matrices, questions,
+options, validators, formulas) are described in YAML, answers are stored as _facts_,
+and formulas decide what is visible, required or derived.
 
-  <h3 align="center">anketa</h3>
+The demo and integration case is the **BSI IT-Grundschutz-Kompendium 2023**
+(`catalogs/bsi2023.yml`): ~440 modules whose sections appear depending on the answers
+in the index.
 
-  <p align="center">
-    A Kopmplexee questionnaire as workflow!
-    <br />
-    <a href="https://github.com/dateo/anketa"><strong>Explore the docs »</strong></a>
-    <br />
-    <br />
-    <a href="https://github.com/dateo/anketa/issues">Report a Issue</a>
-  </p>
-</div>
+| Package          | What it is                                                                 |
+| ---------------- | -------------------------------------------------------------------------- |
+| `anketa-core`    | catalog model, questions, validation, i18n, formula evaluation (TypeScript) |
+| `anketa-ui`      | web UI (React 16 + OpenSearch OUI, built with Vite)                         |
+| `anketa-backend` | API for answers (`/api/facts`), Keycloak settings, metrics; serves the UI   |
+| `catalogs/`      | the catalogs as YAML                                                        |
+| `anketa-bsi`, `anketa-isms` | Python generators that produce the catalogs from source documents |
 
-<details>
-  <summary>Table of Contents</summary>
-  <ol>
-    <li>
-      <a href="#introduction">Introduction</a></li>
-      <li><a href="#prerequirments">Prerequirments</a>
-        <ul>
-            <li><a href="#python-requirments">Python Requirments</a></li>
-            <li><a href="#node-requirments">Node Requirments</a></li>
-        </ul>
-      </li>
-        <li><a href="#installation">Installation</a>
-            <ul>
-                <li><a href="#built-with">Built With</a></li>
-                <li><a href="#installation-guide">Installation Guide</a></li>
-            </ul>
-        </li>
-        <li><a href="#architecture">Architecture</a>
-            <ul>
-                <li><a href="#fact">Fact</a>
-                    <ul>
-                        <li><a href="#fact-type">Fact Type</a></li>
-                        <li><a href="#fact-group">Fact Group</a></li>
-                    </ul>
-                </li>
-                <li><a href="#option">Option</a></li>
-                <li><a href="#translations">Translations</a></li>
-                <li><a href="#validater">Validater</a></li>
-            </ul>
-        </li>
-  </ol>
-</details>
+## Quick start
 
-## Introduction
+Requirements: Node.js 22.12 or newer (`.nvmrc`: 24).
 
-anketa is to become a questionnaire in the form of a workflow.
-The most important topic is the [`facts`](#fact), these start as a question and become information.
-Each individual `fact` should technically stand alone. With the help of Microsoft Adaptive Cards, questions can also be easily shared and edited via Teams and Outlook.
+```bash
+npm ci
+npm run dev        # http://localhost:3000 – opens the BSI 2023 catalog
+```
 
-## Overview
+Without a backend the UI runs as an anonymous **demo**: no sign-in, answers are kept in the
+browser. Pick another catalog with `?catalog=isms` or `?catalog=test`.
+
+```bash
+npm test           # all packages (Vitest)
+npm run lint       # ESLint
+npm run typecheck  # tsc for all packages
+npm run format     # Prettier
+npm run build      # UI to anketa-ui/dist, backend to anketa-backend/dist
+npm run check      # format check, lint, typecheck and tests, as in CI
+```
+
+## Running the backend
+
+```bash
+npm run build
+ANKETA_ALLOW_ANONYMOUS=true node anketa-backend/dist/index.js   # http://localhost:3001
+```
+
+| Variable                                                | Meaning                                                                                       |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `PORT`                                                  | port (default 3001)                                                                           |
+| `KEYCLOAK_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_CLIENT_ID`  | sign-in for the UI and bearer-token check for `/api/facts`; unset = UI demo mode              |
+| `ANKETA_ALLOW_ANONYMOUS`                                | `true` opens `/api/facts` without Keycloak (demo/development only; otherwise it answers 503) |
+| `UI_DIR`                                                | built UI to serve (default `anketa-ui/dist`)                                                  |
+| `SENTRY_DSN`                                            | optional error reporting                                                                      |
+| `TLS_KEY_FILE`, `TLS_CERT_FILE`                         | serve HTTPS directly (usually TLS ends at the ingress)                                        |
+
+Endpoints: `GET/PUT/DELETE /api/facts/:path`, `GET /api/keycloak.json`, `GET /healthz`,
+`GET /metrics` (Prometheus). The fact store is in memory for now.
+
+During `npm run dev` the UI proxies `/api` to `ANKETA_BACKEND_URL` (default
+`http://localhost:3001`).
+
+UI build options: `VITE_SENTRY_DSN` (optional), `VITE_DEFAULT_CATALOG`, `VITE_PLANTUML_URL`
+(PlantUML server for `plantuml` code blocks; unset keeps them as code so no content leaves the
+browser).
+
+### Docker
+
+```bash
+docker build -t anketa .
+docker run -p 3001:3001 -e ANKETA_ALLOW_ANONYMOUS=true anketa
+```
+
+## Catalogs
+
+Catalogs are serialized catalog objects. Load one with
+`catalogFromYaml(text)` from `anketa-core`; `catalog.save()` gives the same structure back.
+
+Regenerate the BSI catalog from the Kompendium documents:
+
+```bash
+cd anketa-bsi
+pip install -r requirements.txt
+python create_catalog.py      # writes ../catalogs/bsi2023.yml
+```
+
+Formulas (`visible: '{index.prozesse.ISMS.anforderungen.ISMS_1.value > 0}'`) are JavaScript-like
+expressions. They are parsed with [jsep](https://github.com/EricSmekens/jsep) and interpreted, never
+executed as code; they can read answers (`<path>.value`) but cannot reach prototypes or globals.
+
+## Architecture
+
+### Fact
+
+Each question holds a `Fact`: its value plus the time it was set. Values are scalars, dates
+or lists. Facts can be computed by a formula (`factEvaluator`); evaluation runs in dependency
+order over the whole catalog.
+
+Question types: open text (with validators for e-mail, names, URLs, IPv4/CIDR, private
+networks, VLAN, MAC, phone numbers, markdown), numeric, date, options (single choice),
+multi-select, Likert scales, suggestions, complex values (links, users, locations) and lists.
+
+### Structure
+
+Catalogs contain sections (volume, chapter, sub-chapter), groups, rows and matrices; every item
+has an id (letters, digits, single `-` or `_`, at most 36 characters) and is addressed by its
+dotted path.
+
+### Options and translations
+
+Options and all texts are translation keys with messages per language; the UI switches between
+German and English and falls back to the default language.
+
+## Roadmap
+
 
 ```plantuml
 @startmindmap
@@ -124,220 +178,3 @@ Each individual `fact` should technically stand alone. With the help of Microsof
 @endmindmap
 ```
 
-## Prerequirments
-
-[![Python](https://img.shields.io/badge/Python-FFD43B?style=for-the-badge&logo=python&logoColor=blue)](https://www.python.org/)
-[![NodeJS](https://img.shields.io/badge/node.js-6DA55F?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/en)
-
-First we update our OS
-
-```
-sudo apt update && sudo apt -y upgrade
-```
-
-### Python Requirments
-
-Python3 should already be installed on the system, to check this we type `python3 -V`.
-
-Now we can install pip via:
-
-```
-sudo apt install -y python3-pip
-```
-
-For anketa specific we need the following package:
-
-```
-pip install openpyxl
-```
-
-### Node Requirments
-
-First we need to install node
-
-```
-sudo apt install nodejs
-```
-
-Now we can install the package manager
-
-```
-sudo apt install npm
-```
-
-The last thing we can do is install the Node Version Manager
-
-```
-$ sudo apt install curl
-$ curl https://raw.githubusercontent.com/creationix/nvm/master/install.sh | bash
-```
-
-## Installation
-
-### Built With
-
-[![JavaScript](https://img.shields.io/badge/javascript-%23323330.svg?style=for-the-badge&logo=javascript&logoColor=%23F7DF1E)](https://js.org/)
-[![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/-)
-[![React](https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB)](https://reactjs.org)
-[![Jest](https://img.shields.io/badge/-jest-%23C21325?style=for-the-badge&logo=jest&logoColor=white)](https://jestjs.io/)
-[![ESLint](https://img.shields.io/badge/ESLint-4B3263?style=for-the-badge&logo=eslint&logoColor=white)](https://eslint.org/)
-[![Babel](https://img.shields.io/badge/Babel-F9DC3e?style=for-the-badge&logo=babel&logoColor=black)](https://babeljs.io/)
-
-First, the repo must be cloned with the following command:
-
-```
-git clone git@github.com:dateo/anketa.git
-```
-
-We need to install the appropriate NodeJs with `nvm install && nvm use`, for each directory.
-
-Then the `core` packages have to be built.
-
-Go to the path:
-
-```
-cd anketa/anketa-core
-```
-
-Install the correct Version:
-
-```
-nvm install
-```
-
-Use the correct Version:
-
-```
-nvm use
-```
-
-Install dependencies:
-
-```
-npm install
-```
-
-Build the module for the UI:
-
-```
-npm run build
-```
-
-All in one:
-
-```
-cd anketa/anketa-core && nvm install && nvm use && npm install && npm run build
-```
-
-Now that all packages for the UI are available it can be installed, but it is important that before the actual `npm install` the link to the local package takes place with the `postinstall` script, this includes the line: `npx link-module-alias`.
-
-Go in the UI path:
-
-```
-cd ../anketa-ui
-```
-
-Install the correct Version:
-
-```
-nvm install
-```
-
-Use the correct Version:
-
-```
-nvm use
-```
-
-Create the link to the local dependencies:
-
-```
-npm run postinstall
-```
-
-Install dependencies:
-
-```
-npm install
-```
-
-All in One:
-
-```
-cd ../anketa-ui && nvm install && nvm use && npm run postinstall && npm install
-```
-
-Now we are able to launch Anketa with the command `npm start`.
-
-## Architecture
-
-### Fact
-
-> [Parent]
-
-Each `Fact` <strong>must</strong> have the following values:
-
-- ID
-- Title
-- Description
-- Default Value
-- Value
-- Type
-
-Each Fact <strong>can</strong> have the following values:
-
-- Helptext
-
-#### Fact Type
-
-there are different types of `facts` these are:
-
-- boolean
-- date
-- number
-  - int
-  - float
-- range
-  > consists of two values the smallest and the largest
-- list
-  - single choice
-  - multiple choice
-- ranking
-- text
-
-#### Fact Group
-
-Each `Fact` Group <strong>must</strong> have the following values:
-
-- ID
-- Title
-- Description
-- Questions
-  > ID list
-- sub-groups
-  > id list
-- Parent
-
-Each Fact Group <strong>can</strong> have the following values:
-
-- Helptext
-
-## Option
-
-Each Option <strong>must</strong> have the following values:
-
-- Key
-- Title
-- Description
-
-Each Option <strong>can</strong> have the following values:
-
-- Helptext
-
-## Translations
-
-There should be the possibility to switch between different languages. There is also a default language if the desired language does not exist.
-
-## validater
-
-`O`bject `t`o `b`e `d`efine (Otbd)

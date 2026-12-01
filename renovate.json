@@ -1,1 +1,22 @@
-{ "extends": ["local>exanio/renovate-bot/renovate-config:development-generic"] }
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":semanticCommitTypeAll(chore)"],
+  "packageRules": [
+    {
+      "description": "OUI pins React 16; React, its types and testing-library stay on the versions OUI supports",
+      "matchPackageNames": [
+        "react",
+        "react-dom",
+        "@types/react",
+        "@types/react-dom",
+        "@testing-library/react"
+      ],
+      "enabled": false
+    },
+    {
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchCurrentVersion": "!/^0/",
+      "groupName": "minor and patch updates"
+    }
+  ]
+}
