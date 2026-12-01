@@ -1,0 +1,13 @@
+node_modules
+dist
+build
+coverage
+package-lock.json
+*.yml
+*.yaml
+*.md
+.gitlab-ci.yml
+anketa-bsi
+data
+catalogs
+questions.json

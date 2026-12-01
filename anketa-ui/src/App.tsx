@@ -1,161 +1,151 @@
-import './App.css'
-import React, { useState } from 'react'
-import * as Sentry from '@sentry/react'
-import { KeycloakAuth, Avatar } from './auth'
-
+import React, { useEffect, useState } from 'react';
+import * as Sentry from '@sentry/browser';
 import {
+  EuiButtonGroup,
+  EuiCallOut,
+  EuiFlexGroup,
+  EuiFlexItem,
+  EuiLoadingSpinner,
   EuiPage,
   EuiPageBody,
   EuiPageHeader,
   EuiPageHeaderSection,
-  EuiTitle,
-  EuiButtonGroup,
-  EuiFlexGroup,
-  EuiFlexItem,
   EuiPageSideBar,
-  useEuiI18n
-} from '@elastic/eui'
+  EuiTitle,
+  useEuiI18n,
+} from '@opensearch-project/oui';
+import { type Catalog } from 'anketa-core';
 
-import { AnketaContextProvider, CatalogCard } from './components'
-import { APP_NAME } from './common/constant'
-import { CatalogTree } from './components/catalog_tree'
-import { IsmsCatalog } from './isms'
-import { Bsi2023Catalog } from './bsi2023'
-import { type Catalog } from 'anketa-core'
-import { FallbackComponent } from './auth/keycloak'
-import { TestCatalog } from './test_catalog'
-import { ActionConsumer } from './components/action_consumer'
-// import { EuiResizablePanel } from '@elastic/eui/src/components/resizable_container/resizable_panel'
+import { Avatar, KeycloakAuth, useKeycloak } from './auth';
+import { CATALOGS, initialCatalogId, loadCatalog } from './catalogs';
+import { APP_NAME } from './common/constant';
+import { ErrorBoundary } from './common/error_boundary';
+import { AnketaContextProvider, CatalogCard } from './components';
+import { ActionConsumer } from './components/action_consumer';
+import { CatalogTree } from './components/catalog_tree';
 
-function App (): JSX.Element {
-  /* Bsi2023Catalog.instance */
-  const [language, _setLanguage] = useState('de-de')
-  const [catalog, _setCatalog] = useState(TestCatalog.instance.clone())
-  const [toggleIdToSelectedMap, setToggleIdToSelectedMap] = useState({ default: true } as any)
-  const [toggleIdToSelectedLanguageMap, setToggleIdToSelectedLanguageMap] = useState({ 'de-de': true } as any)
-
-  const updateSentryContext = (): void => {
-    Sentry.setContext('anketa', {
-      locale: language,
-      catalog: catalog ? catalog.id : 'N/A'
-    })
+const DemoNotice = (): React.JSX.Element | null => {
+  const { status } = useKeycloak();
+  if (status !== 'anonymous') {
+    return null;
   }
+  return (
+    <EuiCallOut size="s" iconType="iInCircle" title="Demo mode">
+      No backend is configured: you are not signed in and answers are kept in this browser only.
+    </EuiCallOut>
+  );
+};
 
-  const setCatalog = (catalog: Catalog): void => {
-    _setCatalog(catalog)
-    updateSentryContext()
-  }
-  const setLanguage = (lang: string): void => {
-    _setLanguage(lang)
-    setToggleIdToSelectedLanguageMap({ [lang]: true })
-    updateSentryContext()
-  }
+function App(): React.JSX.Element {
+  const [language, setLanguage] = useState('de-de');
+  const [catalogId, setCatalogId] = useState(initialCatalogId);
+  const [catalog, setCatalog] = useState<Catalog | undefined>();
+  const [loadError, setLoadError] = useState<string | undefined>();
 
-  const catalogButtons = [
-    {
-      id: 'test',
-      label: 'Test'
-    },
-    {
-      id: 'bsi2023',
-      label: 'BSI 2023'
-    },
-    {
-      id: 'isms',
-      label: 'Isms'
-    }
-  ]
+  useEffect(() => {
+    let cancelled = false;
+    setCatalog(undefined);
+    setLoadError(undefined);
+    loadCatalog(catalogId)
+      .then((c) => {
+        if (!cancelled) {
+          setCatalog(c);
+        }
+      })
+      .catch((e: unknown) => {
+        if (!cancelled) {
+          setLoadError(e instanceof Error ? e.message : String(e));
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [catalogId]);
+
+  useEffect(() => {
+    Sentry.setContext('anketa', { locale: language, catalog: catalogId });
+    const label = CATALOGS.find((c) => c.id === catalogId)?.label;
+    document.title = label !== undefined ? `${APP_NAME} · ${label}` : APP_NAME;
+    const url = new URL(window.location.href);
+    url.searchParams.set('catalog', catalogId);
+    window.history.replaceState(null, '', url);
+  }, [language, catalogId]);
 
   const languageButtons = [
-    {
-      id: 'en-us',
-      label: useEuiI18n('euiContext.english', 'English')
-    },
-    {
-      id: 'de-de',
-      label: useEuiI18n('euiContext.german', 'Deutsch')
-    }
-  ]
-
-  const onSelectCatalog = (catalogId: string): void => {
-    console.log('Catalog ID', catalogId)
-    const newToggleIdToSelectedMap = {
-      [catalogId]: true
-    }
-    setToggleIdToSelectedMap(newToggleIdToSelectedMap)
-    switch (catalogId) {
-      case 'test':
-        setCatalog(TestCatalog.instance.clone())
-        break
-      case 'bsi2023':
-        setCatalog(Bsi2023Catalog.instance.clone())
-        break
-      case 'isms':
-        setCatalog(IsmsCatalog.instance.clone())
-        break
-    }
-  }
+    { id: 'en-us', label: useEuiI18n('euiContext.english', 'English') },
+    { id: 'de-de', label: useEuiI18n('euiContext.german', 'Deutsch') },
+  ];
 
   return (
     <EuiPage>
-     <Sentry.ErrorBoundary fallback={FallbackComponent} showDialog>
-      <KeycloakAuth>
-        <AnketaContextProvider locale={language} catalog={catalog}>
-          <ActionConsumer/>
-          <EuiPageSideBar paddingSize="l" sticky style={{ minWidth: '30em', width: '35em' }}>
-            <CatalogTree showHidden={true} includeLeafs={true}></CatalogTree>
-          </EuiPageSideBar>
-          <EuiPageBody component="div" className="oui-fullHeight">
-            <EuiPageHeader>
-              <EuiPageHeaderSection>
-                <EuiTitle size="l">
-                  <h1>{APP_NAME}</h1>
-                </EuiTitle>
-              </EuiPageHeaderSection>
-              <EuiPageHeaderSection>
-                <EuiFlexGroup gutterSize="s" alignItems="center">
-                  <EuiFlexItem>
-                    <EuiButtonGroup
-                      options={catalogButtons}
-                      onChange={(id: string) => {
-                        onSelectCatalog(id)
-                      }}
-                      legend="Catalog"
-                      color="primary"
-                      idToSelectedMap={toggleIdToSelectedMap}
-                      type="multi"
-                    ></EuiButtonGroup>
-                  </EuiFlexItem>
-                  <EuiFlexItem grow={false}>
-                  <EuiButtonGroup
-                    options={languageButtons}
-                    legend="Language"
-                    type="multi"
-                    idToSelectedMap={toggleIdToSelectedLanguageMap}
-                    onChange={(id: string) => {
-                      setLanguage(id)
-                    }}>
-                    </EuiButtonGroup>
-                  </EuiFlexItem>
-                  <EuiFlexItem>
-                    <Avatar></Avatar>
-                  </EuiFlexItem>
-                </EuiFlexGroup>
-              </EuiPageHeaderSection>
-            </EuiPageHeader>
-            <CatalogCard />
-          </EuiPageBody>
-        </AnketaContextProvider>
-      </KeycloakAuth>
-      </Sentry.ErrorBoundary>
+      <ErrorBoundary>
+        <KeycloakAuth>
+          {catalog === undefined ? (
+            <EuiPageBody component="div">
+              {loadError !== undefined ? (
+                <EuiCallOut title="The catalog could not be loaded" color="danger" iconType="alert">
+                  {loadError}
+                </EuiCallOut>
+              ) : (
+                <EuiLoadingSpinner size="xl" />
+              )}
+            </EuiPageBody>
+          ) : (
+            <AnketaContextProvider locale={language} catalog={catalog}>
+              <ActionConsumer />
+              <EuiPageSideBar paddingSize="l" sticky style={{ minWidth: '30em', width: '35em' }}>
+                <CatalogTree showHidden={true} includeLeafs={true}></CatalogTree>
+              </EuiPageSideBar>
+              <EuiPageBody component="div" className="oui-fullHeight">
+                <DemoNotice />
+                <EuiPageHeader>
+                  <EuiPageHeaderSection>
+                    <EuiFlexGroup gutterSize="s" alignItems="center" responsive={false}>
+                      <EuiFlexItem grow={false}>
+                        <img src="/anketa.svg" alt="" width={36} height={36} />
+                      </EuiFlexItem>
+                      <EuiFlexItem grow={false}>
+                        <EuiTitle size="l">
+                          <h1>{APP_NAME}</h1>
+                        </EuiTitle>
+                      </EuiFlexItem>
+                    </EuiFlexGroup>
+                  </EuiPageHeaderSection>
+                  <EuiPageHeaderSection>
+                    <EuiFlexGroup gutterSize="s" alignItems="center">
+                      <EuiFlexItem>
+                        <EuiButtonGroup
+                          options={CATALOGS.map((c) => ({ id: c.id, label: c.label }))}
+                          idSelected={catalogId}
+                          onChange={(id: string) => setCatalogId(id)}
+                          legend="Catalog"
+                          color="primary"
+                          type="single"
+                        />
+                      </EuiFlexItem>
+                      <EuiFlexItem grow={false}>
+                        <EuiButtonGroup
+                          options={languageButtons}
+                          idSelected={language}
+                          onChange={(id: string) => setLanguage(id)}
+                          legend="Language"
+                          type="single"
+                        />
+                      </EuiFlexItem>
+                      <EuiFlexItem>
+                        <Avatar />
+                      </EuiFlexItem>
+                    </EuiFlexGroup>
+                  </EuiPageHeaderSection>
+                </EuiPageHeader>
+                <CatalogCard />
+              </EuiPageBody>
+            </AnketaContextProvider>
+          )}
+        </KeycloakAuth>
+      </ErrorBoundary>
     </EuiPage>
-  )
+  );
 }
 
-export default App
-
-/**
-<EuiContext i18n={i18n}>
-<Overview></Overview>
-</EuiContext>
- */
+export default App;

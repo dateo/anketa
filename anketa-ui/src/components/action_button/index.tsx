@@ -1,22 +1,27 @@
-import React, { useContext } from 'react'
-import { EuiButton } from '@elastic/eui'
-import { AnketaContext } from '../context_provider'
-import { type Action } from 'anketa-core'
+import React, { useContext } from 'react';
+import { EuiButton } from '@opensearch-project/oui';
+import { AnketaContext } from '../context_provider';
+import { type Action } from 'anketa-core';
 
 export interface ActionButtonProps {
-  action: Action
+  action: Action;
 }
 
 export const ActionButton = ({ action }: ActionButtonProps): JSX.Element => {
-  const ctx = useContext(AnketaContext)
+  const ctx = useContext(AnketaContext);
 
   const onClick = (): void => {
-    ctx.onAction(action)
-  }
+    ctx.onAction(action);
+  };
 
   return (
-    <EuiButton disabled={!action.enabled} onClick={onClick} title={ctx.i18nContext.render(action.help)} fill>
+    <EuiButton
+      disabled={!action.enabled}
+      onClick={onClick}
+      title={ctx.i18nContext.render(action.help)}
+      fill
+    >
       {ctx.i18nContext.render(action.title)}
     </EuiButton>
-  )
-}
+  );
+};

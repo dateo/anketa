@@ -1,8 +1,47 @@
 {
-  "devDependencies": {
-    "@types/express": "^4.17.17",
-    "typescript": "^5.0.4"
+  "name": "anketa",
+  "private": true,
+  "description": "Questionnaire and audit catalog engine (core library, web UI, backend)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
   },
-  "dependencies": {
+  "workspaces": [
+    "anketa-core",
+    "anketa-ui",
+    "anketa-backend"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w anketa-ui",
+    "build": "npm run build --workspaces --if-present",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@types/node": "^24.0.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.0.0",
+    "prettier": "^3.10.1",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@opensearch-project/oui": {
+      "typescript": "~6.0.0"
+    },
+    "prismjs": "^1.30.0",
+    "trim": "^0.0.3"
   }
 }

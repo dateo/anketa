@@ -1,53 +1,53 @@
-image: docker.dateo.io/shared/magarac:latest
-include:
-  - project: 'exanio/gitlab/ci-templates'
-    ref: main
-    file: '/.gitlab-ci-sonar.yml'
-  - project: 'exanio/gitlab/ci-templates'
-    ref: main
-    file: '/.gitlab-ci-node-functions.yml'
-  - project: 'exanio/gitlab/ci-templates'
-    ref: main
-    file: '/.gitlab-ci-docker-release.yml'
+# Staging pipeline (GitLab). It runs the same checks as GitHub Actions
+# (.github/workflows/ci.yml); a push mirror publishes to GitHub.
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+
+stages:
+  - check
+  - build
 
 default:
-  tags:
-    - dateo
-    - dev
-  before_script:
-    - ls -al
-    - find ./  -name "*"  
-
-cache:
-  key: "$CI_COMMIT_REF_SLUG"
-  paths:
-    - anketa-ui/build
- 
-stages:
-  - validate
-  - build
-  - docker-release
-  - rollout
-
-build-node:
-  # Version number in package.json has to match repository tag $CI_COMMIT_TAG
-  stage: build
+  image: node:24-alpine
   cache:
-    key: "$CI_COMMIT_REF_SLUG"
+    key:
+      files: [package-lock.json]
+    paths: [.npm/]
+
+variables:
+  npm_config_cache: $CI_PROJECT_DIR/.npm
+
+check:
+  stage: check
+  script:
+    - npm ci
+    - npm run check
+
+audit:
+  stage: check
+  script:
+    - npm audit --omit=dev --audit-level=high
+
+generator:
+  stage: check
+  image: python:3.12-alpine
+  cache: []
+  script:
+    - python -m py_compile anketa-bsi/create_catalog.py
+
+build:
+  stage: build
+  needs: [check]
+  script:
+    - npm ci
+    - npm run build
+  artifacts:
     paths:
-      - anketa-ui/build
-
-  script: 
-    - cd anketa-core
-    - !reference [.node-prepare, script]
-    - !reference [.node-build, script]
-    - cd ../anketa-ui
-    - !reference [.node-prepare, script]
-    - !reference [.node-build, script]
-
-trigger-rollout:
-  stage: rollout
-  trigger:
-    project: infrastructure/exanio/genesis/test/890-anketa  
-  only: 
-    - main
+      - anketa-ui/dist/
+      - anketa-backend/dist/
+    expire_in: 1 week

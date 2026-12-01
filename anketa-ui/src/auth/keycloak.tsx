@@ -1,200 +1,157 @@
-import React, { type ReactNode, useState, useEffect, useCallback, createContext } from 'react'
-import Keycloak, { type KeycloakProfile } from 'keycloak-js'
-import * as Sentry from '@sentry/react'
-import { EuiPageTemplate, EuiLoadingSpinner, EuiPageBody, EuiPageHeader, EuiPageHeaderSection, EuiTitle } from '@elastic/eui'
-import { APP_NAME } from '../common/constant'
-export type Profile = KeycloakProfile | undefined
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
+import Keycloak, { type KeycloakConfig, type KeycloakProfile } from 'keycloak-js';
+import * as Sentry from '@sentry/browser';
+import { EuiButton, EuiCallOut, EuiLoadingSpinner, EuiPageTemplate } from '@opensearch-project/oui';
 
-export const KeycloakContext = createContext({
-  profile: undefined as Profile
-})
+export type AuthStatus = 'loading' | 'authenticated' | 'anonymous' | 'error';
+
+export interface TKeycloakContext {
+  status: AuthStatus;
+  profile: KeycloakProfile | undefined;
+  keycloak: Keycloak | undefined;
+}
 
 export interface KeycloakContextProviderProps {
-  children: ReactNode
+  children: ReactNode;
 }
 
-const defaultKeycloakConfig = {
-  url: 'https://keycloak.dateo.io/auth',
-  realm: 'dateo',
-  clientId: 'anketa'
-}
+export const KeycloakContext = createContext<TKeycloakContext>({
+  status: 'loading',
+  profile: undefined,
+  keycloak: undefined,
+});
 
-export const FallbackComponent = (error: any): JSX.Element => {
-  console.log('Fallback', error)
-  return (
-    <EuiPageBody component="div" className="oui-fullHeight">
-    <EuiPageHeader>
-      <EuiPageHeaderSection>
-        <EuiTitle size="l">
-          <h1>{APP_NAME}</h1>
-        </EuiTitle>
-      </EuiPageHeaderSection>
-    </EuiPageHeader>
-    <div>An error has occured</div>
-    <hr/>
-    <pre>
-      {error.message}
-    </pre>
-  </EuiPageBody>
-  )
-}
+export const useKeycloak = (): TKeycloakContext => useContext(KeycloakContext);
 
-export const KeycloakAuth = ({ children }: KeycloakContextProviderProps): JSX.Element => {
-  const [profile, _setProfile] = useState<KeycloakProfile | undefined>()
-  const [keycloak, _setKeycloak] = useState<Keycloak | undefined>()
-
-  const setUserInfo = (info: any): void => {
-    console.log(info)
-    if (info) {
-      Sentry.setUser(info)
-      Sentry.captureMessage('Session started')
-      console.log('userInfo', info)
-      _setProfile(info)
-    } else {
-      Sentry.setUser(null)
-      _setProfile(undefined)
-    }
+const isKeycloakConfig = (o: unknown): o is KeycloakConfig => {
+  if (typeof o !== 'object' || o === null) {
+    return false;
   }
-  const setProfile = useCallback((profile: Profile): void => {
-    const merged = profile ? { ...profile } as any : null
-    if (merged) {
-      delete merged.userProfileMetadata
-      delete merged.attributes
-      setUserInfo(merged)
-    } else {
-      setUserInfo(undefined)
+  const c = o as Record<string, unknown>;
+  return typeof c.url === 'string' && typeof c.realm === 'string' && typeof c.clientId === 'string';
+};
+
+/**
+ * Reads the Keycloak settings from the backend (`/api/keycloak.json`).
+ * Without a backend (`npm run dev`, a static demo) there are no settings and
+ * the app runs anonymously; there is deliberately no built-in default server.
+ */
+async function loadConfig(): Promise<KeycloakConfig | undefined> {
+  try {
+    const res = await fetch('api/keycloak.json', { headers: { Accept: 'application/json' } });
+    if (!res.ok) {
+      return undefined;
     }
-  }, [])
+    const cfg: unknown = await res.json();
+    return isKeycloakConfig(cfg) ? cfg : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+const useKeycloakAuth = (attempt: number): TKeycloakContext & { error?: string } => {
+  const [state, setState] = useState<TKeycloakContext & { error?: string }>({
+    status: 'loading',
+    profile: undefined,
+    keycloak: undefined,
+  });
 
   useEffect(() => {
-    if (profile) {
-      return
-    }
-
-    function fetchProfile (keycloak: Keycloak): void {
-      if (!profile) {
-        keycloak.loadUserProfile().then((profile) => {
-          console.debug('[Keycloak] Profile values: ', profile)
-          setProfile(profile)
-        }).catch(function () {
-          console.warn('Failed to load profile')
-          setProfile(undefined)
-        })
+    let cancelled = false;
+    const run = async (): Promise<void> => {
+      const cfg = await loadConfig();
+      if (cancelled) {
+        return;
       }
-    }
-
-    function init (cfg: any): Keycloak {
-      const result = new Keycloak(cfg)
-
-      result.onAuthSuccess = () => {
-        console.debug('keycloak', 'Auth Success')
+      if (cfg === undefined) {
+        setState({ status: 'anonymous', profile: undefined, keycloak: undefined });
+        return;
       }
-
-      result.onAuthError = (errorData) => {
-        console.warn('keycloak', JSON.stringify(errorData))
-      }
-      result.onTokenExpired = () => {
-        console.debug('keycloak', 'Access token expired.')
-      }
-
-      result.onActionUpdate = (status) => {
-        switch (status) {
-          case 'success':
-            console.debug('keycloak', 'Action completed successfully')
-            break
-          case 'cancelled':
-            console.debug('keycloak', 'Action cancelled by user')
-            break
-          case 'error':
-            console.debug('keycloak', 'Action failed')
-            break
-        }
-      }
-
-      result.init({
-        responseMode: 'fragment',
-        flow: 'standard',
-        enableLogging: true
-      }).then(async (authenticated) => {
-        console.debug('Init Success (' + (authenticated ? 'Authenticated' : 'Not Authenticated') + ')')
-        _setKeycloak(result)
+      const kc = new Keycloak(cfg);
+      kc.onTokenExpired = () => {
+        kc.updateToken(30).catch(() => {
+          // the session is gone; a fresh login gets a new one
+          void kc.login();
+        });
+      };
+      try {
+        const authenticated = await kc.init({ onLoad: 'login-required', pkceMethod: 'S256' });
         if (!authenticated) {
-          await result.login()
-        } else {
-          fetchProfile(result)
+          await kc.login();
+          return;
         }
-      }).catch((err) => {
-        setProfile(undefined)
-        console.warn(err)
-      })
-
-      return result
-    }
-    if (!keycloak) {
-      fetch('api/keycloak.json').then(res => {
-        res.json().then(cfg => {
-          return init(cfg)
-        }).catch((e: any) => {
-          return init(defaultKeycloakConfig)
-        })
-      }).catch(() => {
-        return init(defaultKeycloakConfig)
-      })
-    } else {
-      fetchProfile(keycloak)
-    }
-  }, [keycloak, profile, setProfile])
-
-  if (profile !== undefined) {
-    return (<KeycloakContext.Provider value={{ profile }}>
-      <Sentry.ErrorBoundary fallback={FallbackComponent} showDialog dialogOptions={{
-        user: {
-          email: profile.email,
-          name: profile.username
+        // The profile is loaded once. If that fails, the token still names the user.
+        let profile: KeycloakProfile;
+        try {
+          profile = await kc.loadUserProfile();
+        } catch {
+          const t = kc.tokenParsed as Record<string, string | undefined> | undefined;
+          profile = {
+            id: t?.sub,
+            username: t?.preferred_username,
+            firstName: t?.given_name,
+            lastName: t?.family_name,
+            email: t?.email,
+          };
         }
-      }}>
-      { children }
-      </Sentry.ErrorBoundary>
-      </KeycloakContext.Provider>)
+        // Sentry gets an id, never the profile or a token.
+        Sentry.setUser({ id: profile.id, username: profile.username });
+        if (!cancelled) {
+          setState({ status: 'authenticated', profile, keycloak: kc });
+        }
+      } catch (e) {
+        if (!cancelled) {
+          setState({
+            status: 'error',
+            profile: undefined,
+            keycloak: undefined,
+            error: e instanceof Error ? e.message : String(e),
+          });
+        }
+      }
+    };
+    void run();
+    return () => {
+      cancelled = true;
+    };
+  }, [attempt]);
+
+  return state;
+};
+
+export const KeycloakAuth = ({ children }: KeycloakContextProviderProps): React.JSX.Element => {
+  const [attempt, setAttempt] = useState(0);
+  const { status, profile, keycloak, error } = useKeycloakAuth(attempt);
+  const contextValue = useMemo(() => ({ status, profile, keycloak }), [status, profile, keycloak]);
+
+  if (status === 'authenticated' || status === 'anonymous') {
+    return <KeycloakContext.Provider value={contextValue}>{children}</KeycloakContext.Provider>;
+  }
+
+  if (status === 'error') {
+    return (
+      <EuiPageTemplate pageHeader={{ pageTitle: 'Sign-in failed' }}>
+        <EuiCallOut title="Keycloak is not reachable" color="danger" iconType="alert">
+          <p>{error}</p>
+          <EuiButton onClick={() => setAttempt((a) => a + 1)}>Retry</EuiButton>
+        </EuiCallOut>
+      </EuiPageTemplate>
+    );
   }
 
   return (
     <EuiPageTemplate
       pageContentProps={{ paddingSize: 'none' }}
-      pageHeader={{
-        pageTitle: 'Authentication required',
-        description: 'Redirect to Keycloak...',
-        rightSideItems: []
-      }}>
-      <EuiLoadingSpinner size='xl'/>
+      pageHeader={{ pageTitle: 'Signing in', description: 'Redirecting to Keycloak…' }}
+    >
+      <EuiLoadingSpinner size="xl" />
     </EuiPageTemplate>
-
-  )
-}
-
-/**
-     <div style={{ display: 'block' }}>
-      <button
-        /* eslint-disable @typescript-eslint/no-floating-promises * /
-        onClick={() => {
-          keycloak.login()
-        }}
-        /* eslint-enable @typescript-eslint/no-floating-promises * /
-      >
-        Login
-      </button>
-      <br />
-      <button
-        onClick={() => {
-          loadProfile()
-        }}
-      >
-        Get Profile
-      </button>
-      <h2>Result</h2>
-      <pre id='output'></pre>
-
-      <h2>Events</h2>
-      <pre id='events'></pre>
-    </div>
- */
+  );
+};

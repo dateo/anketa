@@ -1,13 +1,15 @@
-export { Diagnostics } from './diagnostics'
-export { Diagnostic, Severity } from './diagnostic'
-export { ValidationError, ValidationInfo, ValidationWarning } from './errors'
-export { ValidationContext } from './context'
-export type { DiagnosticInfo } from './diagnostic'
-export { Validator } from './validator'
-export { TextValidator } from './text_validator'
-export { NumericValidator } from './numeric_validator'
-export { DateValidator } from './date_validator'
-export { OptionsValidator } from './options_validator'
-export { ScaleValidator } from './scale_validator'
-export { MarkdownValidator } from './markdown_validator'
-export { validatorFromAny } from './validator_factory'
+export { Diagnostics } from './diagnostics';
+export { Diagnostic, Severity } from './diagnostic';
+export { ValidationError, ValidationInfo, ValidationWarning } from './errors';
+export { ValidationContext } from './context';
+export type { DiagnosticInfo } from './diagnostic';
+export { Validator } from './validator';
+export { TextValidator } from './text_validator';
+export * from './ipv4';
+export { NumericValidator } from './numeric_validator';
+export { DateValidator } from './date_validator';
+export { OptionsValidator } from './options_validator';
+export { ScaleValidator } from './scale_validator';
+export { MarkdownValidator } from './markdown_validator';
+export { validatorFromAny } from './validator_factory';
+export { NetworksNoOverlapValidator } from './ip_comparison';

@@ -4,12 +4,12 @@ export interface Serializable {
    *
    * @memberof Serializable
    */
-  read: (o: any) => any
+  read: (o: any) => any;
   /**
    * Create a type Object from a previously as POJO serialized object-
    *
    * @memberof Serializable
    */
-  save: () => any
+  save: () => any;
 }
-export type Constructor<T extends Serializable> = new () => T
+export type Constructor<T extends Serializable> = new () => T;
