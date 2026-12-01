@@ -7,15 +7,56 @@ import {
 import { Fact, type FactChangeEventSource, type onFactChangeCallback } from './base/fact';
 import { ItemObject } from './base/item_object';
 import { ChangeAction, ItemType, QuestionType, type Question } from './base/types';
-import { readTextMessage, saveTextMessage, type I18nContext, type TextMessage } from './i18n';
+import {
+  MessageCollection,
+  readTextMessage,
+  saveTextMessage,
+  Translation,
+  type I18nContext,
+  type TextMessage,
+} from './i18n';
 import { type ExecutionContext } from './runtime/execution_context';
-import { TextValidator, ValidationContext, validatorFromAny, type Validator } from './validation';
+import {
+  DateValidator,
+  NumericValidator,
+  TextValidator,
+  ValidationContext,
+  ValidationError,
+  validatorFromAny,
+  type Validator,
+} from './validation';
+
+/**
+ * Whether an answer is empty: undefined, null, a string that is empty after
+ * trimming, or an empty list.
+ */
+export function isEmptyAnswer(raw: unknown): boolean {
+  return (
+    raw === undefined ||
+    raw === null ||
+    (typeof raw === 'string' && raw.trim() === '') ||
+    (Array.isArray(raw) && raw.length === 0)
+  );
+}
 
 export abstract class QuestionObject<T extends EvaluatorValue>
   extends ItemObject
   implements Question<T>, FactChangeEventSource<T>
 {
+  /** The validator of Open, Suggestions and Comment questions without one: Text/Generic. */
   static readonly DEFAULT_VALIDATOR = new TextValidator();
+  /** The validator of Numeric questions without one. */
+  static readonly DEFAULT_NUMERIC_VALIDATOR = new NumericValidator();
+  /** The validator of Date questions without one. */
+  static readonly DEFAULT_DATE_VALIDATOR = new DateValidator();
+  /** The error of a visible, required question with an empty answer. */
+  static readonly errors_required = 'default/validators/required';
+  static {
+    MessageCollection.Global.setTranslations(QuestionObject.errors_required, [
+      new Translation('en', 'An answer is required'),
+      new Translation('de', 'Eine Antwort ist erforderlich'),
+    ]);
+  }
   questionType: QuestionType;
   /** longer description additonally to the title */
   description?: TextMessage;
@@ -149,12 +190,14 @@ export abstract class QuestionObject<T extends EvaluatorValue>
         ev.read(o.fact);
         this.factEvaluator = ev;
       } else {
+        // only Date questions turn stored strings into dates
+        const dates = this.questionType === QuestionType.Date;
         const s = this._fact.onChangeSubscriptions;
         if (s) {
-          this._fact = this.fact.read(o.fact);
+          this._fact = this.fact.read(o.fact, dates);
           this._fact.onChangeSubscriptions = s;
         } else {
-          this.fact = this.fact.read(o.fact);
+          this.fact = this.fact.read(o.fact, dates);
         }
       }
     }
@@ -208,31 +251,71 @@ export abstract class QuestionObject<T extends EvaluatorValue>
     if (this.factEvaluator) {
       result.fact = this.factEvaluator.save();
     } else {
-      if (this._fact?.raw) {
+      // every defined value is saved, 0, false and '' included
+      if (this._fact?.raw !== undefined) {
         result.fact = this._fact.save();
       }
     }
     return result;
   }
 
-  public get validator(): Validator {
-    return this._validator ?? QuestionObject.DEFAULT_VALIDATOR;
+  /** The question's own validator, else the one of its question type (undefined: none). */
+  public get validator(): Validator | undefined {
+    return this._validator ?? this.defaultValidator();
   }
 
-  public set validator(validator: Validator) {
+  public set validator(validator: Validator | undefined) {
     this._validator = validator;
   }
 
-  public getValidator<T extends Validator>(): T | undefined {
-    const result = this._validator ?? QuestionObject.DEFAULT_VALIDATOR;
-    return result as T;
+  /**
+   * The validator of a question without its own: Text/Generic for Open,
+   * Suggestions and Comment, Numeric for Numeric, Date for Date; none for
+   * Complex and List. Options questions always have their own, built from
+   * their options; ScaleQuestion overrides this.
+   */
+  protected defaultValidator(): Validator | undefined {
+    switch (this.questionType) {
+      case QuestionType.Open:
+      case QuestionType.Suggestions:
+      case QuestionType.Comment:
+        return QuestionObject.DEFAULT_VALIDATOR;
+      case QuestionType.Numeric:
+        return QuestionObject.DEFAULT_NUMERIC_VALIDATOR;
+      case QuestionType.Date:
+        return QuestionObject.DEFAULT_DATE_VALIDATOR;
+      default:
+        return undefined;
+    }
   }
 
+  public getValidator<T extends Validator>(): T | undefined {
+    return this.validator as T | undefined;
+  }
+
+  /**
+   * Validates the answer. A hidden question is not validated. An empty answer
+   * (isEmptyAnswer) gives one `required` error when the question is required
+   * and nothing otherwise; validators run only on non-empty answers.
+   */
   public validate(ctx: ExecutionContext): ValidationContext {
-    if (this.validator === undefined) {
+    const validator = this.validator;
+    if (!this.visible) {
       return new ValidationContext(this.fact);
     }
-    return this.validator.validate(ctx, this.fact);
+    if (isEmptyAnswer(this.fact.raw)) {
+      const result = new ValidationContext(this.fact);
+      if (this.required) {
+        result.diagnostics.push(
+          new ValidationError(QuestionObject.errors_required, undefined, this)
+        );
+      }
+      return result;
+    }
+    if (validator === undefined) {
+      return new ValidationContext(this.fact);
+    }
+    return validator.validate(ctx, this.fact);
   }
 
   public get fact(): Fact<T> {

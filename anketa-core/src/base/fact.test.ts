@@ -76,4 +76,12 @@ describe('testing Fact', () => {
       expect(read).toEqual(fact);
     }
   });
+
+  test('stored strings become dates only when asked (Date questions)', () => {
+    for (const v of ['2024', '1000', '2024-05-01T10:00:00Z']) {
+      expect(new Fact().read({ value: v }).raw).toBe(v);
+      expect(new Fact().read({ value: v }, true).raw).toBeInstanceOf(Date);
+    }
+    expect(new Fact().read({ value: '05/01/2024' }, true).raw).toBe('05/01/2024');
+  });
 });

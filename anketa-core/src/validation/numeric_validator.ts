@@ -6,6 +6,7 @@ import { type ExecutionContext } from '../runtime/execution_context';
 import { ValidationContext } from './context';
 import { ValidationError } from './errors';
 import { Validator } from './validator';
+import { parseNumber, validationText } from './value';
 
 export class NumericValidator extends Validator {
   min: number = Number.MIN_SAFE_INTEGER;
@@ -37,12 +38,8 @@ export class NumericValidator extends Validator {
 
   public validate(ctx: ExecutionContext, fact: Fact<EvaluatorValue>): ValidationContext {
     const result = new ValidationContext(fact);
-    let nVal: number;
-    if (this.decimals > 0) {
-      nVal = fact.getFloatValue(ctx.i18nContext);
-    } else {
-      nVal = fact.getIntValue(ctx.i18nContext);
-    }
+    // the raw answer, parsed strictly (not its en-US rendering)
+    const nVal = parseNumber(validationText(fact.raw));
     if (Number.isNaN(nVal)) {
       result.diagnostics.push(
         new ValidationError(NumericValidator.numeric_errors_nan, undefined, this, undefined)

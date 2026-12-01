@@ -7,6 +7,7 @@ import { type ExecutionContext } from '../runtime';
 import { type ValidationContext } from './context';
 import { ValidationError, ValidationWarning } from './errors';
 import { NumericValidator } from './numeric_validator';
+import { parseNumber, validationText } from './value';
 
 export class ScaleValidator extends NumericValidator {
   step: number = 1;
@@ -42,16 +43,11 @@ export class ScaleValidator extends NumericValidator {
 
   public validate(ctx: ExecutionContext, fact: Fact<EvaluatorValue>): ValidationContext {
     const result = super.validate(ctx, fact);
-    let nVal: number;
-    if (this.decimals > 0) {
-      nVal = fact.getFloatValue(ctx.i18nContext);
-    } else {
-      if (Math.floor(fact.getFloatValue(ctx.i18nContext)) !== fact.getFloatValue(ctx.i18nContext)) {
-        result.diagnostics.push(
-          new ValidationWarning(ScaleValidator.warning_float_input, undefined, this, undefined)
-        );
-      }
-      nVal = fact.getIntValue(ctx.i18nContext);
+    const nVal = parseNumber(validationText(fact.raw));
+    if (this.decimals === 0 && Math.floor(nVal) !== nVal) {
+      result.diagnostics.push(
+        new ValidationWarning(ScaleValidator.warning_float_input, undefined, this, undefined)
+      );
     }
 
     if (nVal % this.step !== 0) {

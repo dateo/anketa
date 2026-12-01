@@ -12,7 +12,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import '../index';
 import { afterEach, vi } from 'vitest';
-import { builtinMessages, DEFAULT_NOW, parseCase, runCase } from './conformance';
+import { builtinCatalogs, builtinMessages, DEFAULT_NOW, parseCase, runCase } from './conformance';
 
 // Date methods in formulas (getFullYear, ...) use the local time zone in
 // JavaScript; the suite is defined in UTC.
@@ -41,9 +41,22 @@ describe.skipIf(!dir)('anketa conformance suite', () => {
     expect(actual).toEqual(JSON.parse(readFileSync(file, 'utf8')));
   });
 
+  // spec/builtin-catalogs.json: the catalogs question references resolve against
+  test('built-in catalogs', () => {
+    const file = join(dir as string, '..', 'spec', 'builtin-catalogs.json');
+    const actual = builtinCatalogs();
+    if (write) {
+      writeFileSync(file, JSON.stringify(actual, null, 2) + '\n');
+    }
+    expect(actual).toEqual(JSON.parse(readFileSync(file, 'utf8')));
+  });
+
   test.each(cases)('%s', (file) => {
     const c = parseCase(readFileSync(join(dir as string, 'cases', file), 'utf8'));
-    const catalog = readFileSync(join(dir as string, 'catalogs', c.catalog), 'utf8');
+    const catalog =
+      c.catalog !== undefined
+        ? readFileSync(join(dir as string, 'catalogs', c.catalog), 'utf8')
+        : undefined;
     // formulas read `now`; a case fixes it so results do not depend on the clock
     vi.useFakeTimers({ now: new Date(c.now ?? DEFAULT_NOW), toFake: ['Date'] });
     const actual = runCase(c, catalog);

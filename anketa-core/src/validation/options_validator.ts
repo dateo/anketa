@@ -2,13 +2,14 @@ import { PATH_SEPARATOR } from '../base/const';
 import { type EvaluatorValue } from '../base/evaluator';
 import { type Fact } from '../base/fact';
 import { ValidatorType } from '../base/types';
-import { type Options, type TextMessage } from '../i18n';
+import { readOptions, saveOptions, type Options, type TextMessage } from '../i18n';
 import { MessageCollection } from '../i18n/message_context';
 import { Translation } from '../i18n/translation';
 import { type ExecutionContext } from '../runtime/execution_context';
 import { ValidationContext } from './context';
 import { ValidationError } from './errors';
 import { Validator } from './validator';
+import { validationValues } from './value';
 
 export class OptionsValidator extends Validator {
   private _options: Options;
@@ -72,23 +73,12 @@ export class OptionsValidator extends Validator {
     if (this.suggestOnly) {
       return result;
     }
-    if (this.multiple_choice) {
-      // every selected key must be an option; an empty selection is valid
-      const raw = fact.raw;
-      const values = Array.isArray(raw)
-        ? raw.map((v) => `${v as string}`)
-        : raw === undefined || raw === ''
-          ? []
-          : [`${raw as string}`];
-      if (values.some((v) => !options.has(v))) {
-        result.diagnostics.push(
-          new ValidationError(OptionsValidator.errors_not_an_option, undefined, this)
-        );
-      }
-      return result;
-    }
-    const val = fact.getStrValue(ctx.i18nContext);
-    if (!options.has(val)) {
+    // each value of the raw answer must be an option key (numbers as
+    // String(n), never their en-US rendering)
+    const raw = fact.raw;
+    const values =
+      this.multiple_choice && (raw === undefined || raw === '') ? [] : validationValues(raw);
+    if (values.some((v) => !options.has(v))) {
       result.diagnostics.push(
         new ValidationError(OptionsValidator.errors_not_an_option, undefined, this)
       );
@@ -100,7 +90,7 @@ export class OptionsValidator extends Validator {
     super.read(o);
 
     if (Object.prototype.hasOwnProperty.call(o, 'options')) {
-      this._options = o.options;
+      this._options = readOptions(o.options, '');
     } else {
       this._options = new Map<string, TextMessage>();
     }
@@ -113,10 +103,8 @@ export class OptionsValidator extends Validator {
 
   public save(): any {
     const result = super.save();
-    if (typeof this._options === 'string') {
-      result.options = this._options;
-    } else if (this._options.size > 0) {
-      result.options = Object.fromEntries(this._options);
+    if (typeof this._options === 'string' || this._options.size > 0) {
+      result.options = saveOptions(this._options);
     }
     if (this.multiple_choice) {
       result.multiple_choice = this.multiple_choice;

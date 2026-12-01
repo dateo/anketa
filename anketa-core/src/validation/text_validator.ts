@@ -8,6 +8,7 @@ import { ValidationContext } from './context';
 import { ValidationError } from './errors';
 import { Validator } from './validator';
 import { isNetworkAddress, isPrivateCidr, isPrivateIpv4 } from './ipv4';
+import { validationText } from './value';
 
 // Only CR/LF make a value multi-line. (This was a character class that also
 // matched `'` and `,`, so "Street 1, City" or "O'Brien" failed as "multi-line".)
@@ -87,7 +88,8 @@ export class TextValidator extends Validator {
 
   public validate(ctx: ExecutionContext, fact: Fact<EvaluatorValue>): ValidationContext {
     const result = new ValidationContext(fact);
-    const val = fact.getStrValue(ctx.i18nContext);
+    // the raw answer as text (not its en-US rendering)
+    const val = validationText(fact.raw);
     if (val.length < this.minLength) {
       result.diagnostics.push(
         new ValidationError(TextValidator.text_errors_to_short, `${this.minLength}`, this)
@@ -167,23 +169,28 @@ export class TextValidator extends Validator {
     return this;
   }
 
+  /**
+   * Writes the subtype and every setting that differs from the subtype's
+   * defaults (pattern, minLength, maxLength, multiLine), so that reading the
+   * result restores this validator. A removed pattern is written as ''.
+   */
   public save(): any {
     const result = super.save();
     if (this._subType !== TextValidatorType.Generic) {
       result.subType = TextValidatorType[this._subType];
-    } else {
-      if (this._pattern != null) {
-        result.pattern = this._pattern.source;
-      }
-      if (this.minLength !== 0) {
-        result.minLength = this.minLength;
-      }
-      if (this.maxLength !== DEFAULT_MAX_TEXT_LENGTH) {
-        result.maxLength = this.maxLength;
-      }
-      if (this.multiLine) {
-        result.multiLine = this.multiLine;
-      }
+    }
+    const defaults = new TextValidator(this._subType);
+    if (this._pattern !== defaults._pattern) {
+      result.pattern = this._pattern?.source ?? '';
+    }
+    if (this.minLength !== defaults.minLength) {
+      result.minLength = this.minLength;
+    }
+    if (this.maxLength !== defaults.maxLength) {
+      result.maxLength = this.maxLength;
+    }
+    if (this.multiLine !== defaults.multiLine) {
+      result.multiLine = this.multiLine;
     }
     return result;
   }

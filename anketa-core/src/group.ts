@@ -1,5 +1,6 @@
 import { type Hierarchical, type Identifiable, type Item, type Serializable } from './base';
 import { PropertyEvaluator, type Evaluator, type EvaluatorValue } from './base/evaluator';
+import { ItemReadError } from './base/hierarchy';
 import { ItemObject } from './base/item_object';
 import { ItemType, QuestionType, SectionType } from './base/types';
 import { readTextMessage, saveTextMessage, type TextMessage } from './i18n';
@@ -131,17 +132,32 @@ export class Section extends Group {
   }
 }
 
+/** Whether item can be a child of a Matrix: only Likert questions can. */
+function isLikertQuestion(item: Hierarchical): boolean {
+  return (
+    item instanceof ItemObject &&
+    item.type === ItemType.Question &&
+    (item as QuestionObject<EvaluatorValue>).questionType === QuestionType.Likert
+  );
+}
+
 export class Matrix extends Group implements Hierarchical, Item, Identifiable, Serializable {
   constructor(id: string, title: TextMessage) {
     super(id, title, ItemType.Matrix);
   }
 
+  public read(o: any): this {
+    super.read(o);
+    this.children.forEach((child) => {
+      if (!isLikertQuestion(child)) {
+        throw new ItemReadError([child.id], 'only Likert questions can be in a Matrix');
+      }
+    });
+    return this;
+  }
+
   public addChild(item: Hierarchical): void {
-    if (
-      item instanceof ItemObject &&
-      item.type !== ItemType.Question &&
-      (item as QuestionObject<EvaluatorValue>).questionType !== QuestionType.Likert
-    ) {
+    if (!isLikertQuestion(item)) {
       throw new Error('Only LikertQuestions can be added to a matrix');
     }
     super.addChild(item);

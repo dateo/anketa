@@ -1,5 +1,5 @@
 import { QuestionType } from './base';
-import { type I18nContext, OptionMap, type Options, type TextMessage } from './i18n';
+import { type I18nContext, readOptions, saveOptions, type Options, type TextMessage } from './i18n';
 import { QuestionObject } from './question_object';
 import { type ExecutionContext } from './runtime';
 import { OptionsValidator } from './validation';
@@ -29,7 +29,7 @@ export class MultiSelectOptionsQuestion extends QuestionObject<string[]> {
   public read(o: any): this {
     super.read(o);
     if (Object.prototype.hasOwnProperty.call(o, 'options')) {
-      this._options = o.options;
+      this._options = readOptions(o.options, this.path);
     }
     if (this._options !== undefined) {
       this._validator = MultiSelectOptionsQuestion.createValidator(this._options);
@@ -42,7 +42,7 @@ export class MultiSelectOptionsQuestion extends QuestionObject<string[]> {
     result = {
       ...result,
       ...{
-        options: this._options,
+        options: saveOptions(this._options),
       },
     };
     return result;
@@ -52,14 +52,12 @@ export class MultiSelectOptionsQuestion extends QuestionObject<string[]> {
     if (this.validator instanceof OptionsValidator) {
       return this.validator;
     }
-    return new OptionsValidator(OptionMap.empty);
+    return new OptionsValidator(this._options);
   }
 
+  /** The options of the question (its option list or inline map). */
   public getOptions(ctx: ExecutionContext): Map<string, TextMessage> {
-    if (this.validator instanceof OptionsValidator) {
-      return ctx.getOptions(this.validator.options);
-    }
-    return new Map<string, TextMessage>();
+    return ctx.getOptions(this._options);
   }
 
   public setSuggestOnly(val: boolean): void {

@@ -5,6 +5,7 @@ import { ValidationContext } from './context';
 import { ValidationError } from './errors';
 import { Validator } from './validator';
 import { cidrsOverlap, isCidr } from './ipv4';
+import { validationText } from './value';
 
 let instanceCounter = 0;
 
@@ -59,7 +60,7 @@ export class NetworksNoOverlapValidator extends Validator {
     // pinned `cidr` explicitly. Before, only `cidr`/`compareWith` were read -
     // and nothing set them (the catalog wiring is disabled) - so every answer,
     // valid or not, was reported as an invalid CIDR.
-    const own = (this.cidr ?? factText(fact)).trim();
+    const own = (this.cidr ?? validationText(fact.raw)).trim();
     const other = (this.compareWith ?? '').trim();
 
     // Empty is not "invalid": whether an answer is required is decided
@@ -116,11 +117,6 @@ const textFor = (msg: TextMessage, lang: string): string => {
     return msg.message;
   }
   return String(msg);
-};
-
-const factText = (fact: Fact<EvaluatorValue> | undefined): string => {
-  const raw = (fact as { raw?: unknown } | undefined)?.raw;
-  return raw === undefined || raw === null ? '' : String(raw);
 };
 
 function isValidCidr(cidr: string): boolean {

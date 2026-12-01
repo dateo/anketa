@@ -13,3 +13,5 @@ export { ScaleValidator } from './scale_validator';
 export { MarkdownValidator } from './markdown_validator';
 export { validatorFromAny } from './validator_factory';
 export { NetworksNoOverlapValidator } from './ip_comparison';
+export { parseNumber, validationText, validationValues } from './value';
+export { parseIsoDate } from './iso_date';

@@ -56,7 +56,14 @@ export class Evaluator<T extends EvaluatorValue> implements Serializable {
     // Formulas come from catalogs, so they are never run as JavaScript: they
     // are parsed with jsep and interpreted (runtime/parser.ts) in Node and in
     // the browser alike. (Node used vm2, which is abandoned and escapable.)
-    this.script = parse(formula);
+    try {
+      this.script = parse(formula);
+    } catch (e) {
+      throw new Error(
+        `invalid formula '{${formula}}': ${e instanceof Error ? e.message : String(e)}`,
+        { cause: e }
+      );
+    }
     this.dependencies = formulaDependencies(this.script);
     this._formula = formula;
   }
@@ -97,8 +104,25 @@ export class Evaluator<T extends EvaluatorValue> implements Serializable {
   }
 }
 
+/** The value a boolean property has when the catalog does not set it. */
+export const PROPERTY_DEFAULTS: Record<string, boolean | undefined> = {
+  visible: true,
+  required: true,
+  readonly: false,
+  expanded: true,
+  navVisible: undefined,
+  enabled: true,
+};
+
+/**
+ * A formula for a boolean property (visible, required, ...). Its result is
+ * stored as a boolean (JavaScript truthiness); an undefined result (also a
+ * failing formula) leaves the property at its default.
+ */
 export class PropertyEvaluator<T extends EvaluatorValue> extends Evaluator<T> {
-  constructor(formula: string, object: any, propertyName: string) {
+  readonly defaultValue: boolean | undefined;
+
+  constructor(formula: string, object: any, propertyName: string, defaultValue?: boolean) {
     const getter = (): T | undefined => {
       // the current value (this returned whether the property exists)
       return object[propertyName] as T | undefined;
@@ -107,6 +131,12 @@ export class PropertyEvaluator<T extends EvaluatorValue> extends Evaluator<T> {
       object[propertyName] = newVal;
     };
     super(formula, getter, setter);
+    this.defaultValue = defaultValue ?? PROPERTY_DEFAULTS[propertyName];
+  }
+
+  /** The property value for a formula result. */
+  public propertyValue(result: unknown): boolean | undefined {
+    return result === undefined ? this.defaultValue : Boolean(result);
   }
 }
 

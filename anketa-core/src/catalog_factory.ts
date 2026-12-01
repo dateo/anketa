@@ -16,6 +16,11 @@ export class CatalogFactory {
     CatalogFactory.registeredCatalogs.set(info.name, info);
   }
 
+  /** The names of the registered catalogs, sorted. */
+  public static names(): string[] {
+    return [...CatalogFactory.registeredCatalogs.keys()].sort();
+  }
+
   public static isCatalogRegistered(name: string): boolean {
     return CatalogFactory.registeredCatalogs.has(name);
   }

@@ -4,6 +4,7 @@ export {
   Evaluator,
   FactEvaluator,
   PropertyEvaluator,
+  PROPERTY_DEFAULTS,
   type EvaluatorBaseValue,
   type EvaluatorValue,
 } from './evaluator';
@@ -13,8 +14,9 @@ export {
   HierarchyObjectMap,
   isHierarchyObject,
   isHierarchyObjectCollection,
+  ItemReadError,
 } from './hierarchy';
-export { PathSegment, isIdentifiyable, validId, validPath } from './identifiable';
+export { PathSegment, idError, isIdentifiyable, validId, validPath } from './identifiable';
 export { type Serializable } from './serializable';
 export {
   ItemType,

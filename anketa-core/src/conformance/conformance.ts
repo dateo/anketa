@@ -6,7 +6,8 @@ import { parse } from 'yaml';
 import { Evaluator } from '../base/evaluator';
 import { QuestionType } from '../base/types';
 import { type Hierarchical } from '../base/types';
-import { catalogFromYaml } from '../catalog_loader';
+import { CatalogFactory } from '../catalog_factory';
+import { catalogFromObject, catalogFromYaml } from '../catalog_loader';
 import { type CatalogObject } from '../catalog_object';
 import { Group } from '../group';
 import { QuestionObject } from '../question_object';
@@ -20,13 +21,21 @@ export interface ConformanceStep {
   answers?: Record<string, AnswerValue>;
 }
 
+/** A catalog (inline, in its serialized form) that loading must reject. */
+export interface RejectCase {
+  description: string;
+  catalog: unknown;
+}
+
 export interface ConformanceCase {
   name: string;
   description?: string;
-  catalog: string;
+  /** file name in conformance/catalogs/; required together with steps */
+  catalog?: string;
   /** the current time for formulas that read `now` (ISO 8601); default 2026-01-01T00:00:00Z */
   now?: string;
-  steps: ConformanceStep[];
+  steps?: ConformanceStep[];
+  rejects?: RejectCase[];
 }
 
 export const DEFAULT_NOW = '2026-01-01T00:00:00Z';
@@ -43,15 +52,26 @@ export interface StepResult {
   errors: Record<string, string[]>;
 }
 
+export interface RejectResult {
+  description: string;
+  rejected: boolean;
+}
+
 export interface CaseResult {
   name: string;
-  steps: StepResult[];
+  steps?: StepResult[];
+  rejects?: RejectResult[];
 }
 
 export function parseCase(src: string): ConformanceCase {
   const c = parse(src) as ConformanceCase;
-  if (typeof c?.name !== 'string' || typeof c.catalog !== 'string' || !Array.isArray(c.steps)) {
-    throw new Error('a case needs name, catalog and steps');
+  const hasSteps = typeof c?.catalog === 'string' && Array.isArray(c.steps);
+  const hasRejects = Array.isArray(c?.rejects);
+  if (typeof c?.name !== 'string' || (!hasSteps && !hasRejects)) {
+    throw new Error('a case needs a name and catalog with steps, or rejects');
+  }
+  if ((c.catalog !== undefined || c.steps !== undefined) && !hasSteps) {
+    throw new Error('a case needs both catalog and steps');
   }
   return c;
 }
@@ -88,15 +108,45 @@ function errorCode(summary: unknown): string {
   return String(summary).replace(/\/\d+$/, '');
 }
 
-/** Applies the steps of a case to the catalog and returns the observed state after each step. */
-export function runCase(c: ConformanceCase, catalogSource: string): CaseResult {
+/** Loads each catalog of `rejects` and records whether loading failed. */
+export function runRejects(c: ConformanceCase): RejectResult[] {
+  return (c.rejects ?? []).map((r) => {
+    let rejected = false;
+    try {
+      catalogFromObject(r.catalog);
+    } catch {
+      rejected = true;
+    }
+    return { description: r.description, rejected };
+  });
+}
+
+/**
+ * Runs a case: applies its steps to the catalog (catalogSource) and records
+ * the observed state after each step, and checks the catalogs of `rejects`.
+ */
+export function runCase(c: ConformanceCase, catalogSource?: string): CaseResult {
+  const result: CaseResult = { name: c.name };
+  if (c.steps !== undefined) {
+    if (catalogSource === undefined) {
+      throw new Error(`${c.name}: the catalog is missing`);
+    }
+    result.steps = runSteps(c, catalogSource);
+  }
+  if (c.rejects !== undefined) {
+    result.rejects = runRejects(c);
+  }
+  return result;
+}
+
+function runSteps(c: ConformanceCase, catalogSource: string): StepResult[] {
   const catalog = catalogFromYaml(catalogSource);
   const ctx = new ExecutionContext(catalog);
   const items = [...catalog.children.getFlatMap().values()];
   const answered = new Set<string>();
   const steps: StepResult[] = [];
 
-  for (const step of c.steps) {
+  for (const step of c.steps ?? []) {
     for (const [path, value] of Object.entries(step.answers ?? {})) {
       const item = catalog.item(path);
       if (!(item instanceof QuestionObject)) {
@@ -149,7 +199,7 @@ export function runCase(c: ConformanceCase, catalogSource: string): CaseResult {
     }
     steps.push(result);
   }
-  return { name: c.name, steps };
+  return steps;
 }
 
 /**
@@ -170,6 +220,19 @@ export function builtinMessages(): Record<string, Record<string, string>> {
     out[key] = Object.fromEntries(
       [...translations.entries()].sort(([a], [b]) => a.localeCompare(b))
     );
+  }
+  return out;
+}
+
+/**
+ * The built-in catalogs (`default`, `audit`) in their serialized form, by
+ * catalog id. Question references (`questionType: audit.degree_of_fulfulment`)
+ * resolve against them, so every implementation needs the same set.
+ */
+export function builtinCatalogs(): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const name of CatalogFactory.names()) {
+    out[name] = (CatalogFactory.instance(name) as CatalogObject).save();
   }
   return out;
 }

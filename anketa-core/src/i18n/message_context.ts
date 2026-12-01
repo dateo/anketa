@@ -354,7 +354,41 @@ export class I18nContext {
 }
 
 export type TextMessage = Translation | Translations | Message | string;
+/**
+ * The choices of an options question: the key of an option list in the
+ * messages, or an inline map option key -> text. '' means no options.
+ */
 export type Options = string | Map<string, TextMessage>;
+
+/** Reads `options` as stored in a catalog: a key, or an object key -> text message. */
+export function readOptions(o: any, path: string): Options {
+  if (typeof o === 'string') {
+    return o;
+  }
+  if (o instanceof Map) {
+    return o as Map<string, TextMessage>;
+  }
+  if (o === null || typeof o !== 'object' || Array.isArray(o)) {
+    throw new Error(`invalid options ${JSON.stringify(o)}`);
+  }
+  const result = new Map<string, TextMessage>();
+  for (const [key, text] of Object.entries(o)) {
+    result.set(key, readTextMessage(text, path));
+  }
+  return result;
+}
+
+/** The serialized form of options: the key, or an object key -> text message. */
+export function saveOptions(options: Options): any {
+  if (typeof options === 'string') {
+    return options;
+  }
+  const result: Record<string, any> = {};
+  options.forEach((text, key) => {
+    result[key] = saveTextMessage(text);
+  });
+  return result;
+}
 
 export class Message implements Identifiable, Serializable {
   private readonly translations: Map<string, string>;
@@ -569,7 +603,9 @@ export class MessageCollection implements Serializable {
 
   getOptions(options: Options): OptionMap {
     const result = new Map<string, TextMessage>();
-    if (typeof options === 'string') {
+    if (options instanceof Map) {
+      options.forEach((text, key) => result.set(key, text));
+    } else if (typeof options === 'string' && options !== '') {
       const messages = this.messagesWithPrefix(options);
       messages.forEach((m, k) => {
         if (m !== undefined) {

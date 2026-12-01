@@ -1,36 +1,230 @@
 import jsep from 'jsep';
 
-const jespResolverPlugin = {
-  name: 'resolve anketa context vars',
-  init(jsepInstance: any): void {
-    jsepInstance.addIdentifierChar('@');
-    jsepInstance.hooks.add(
-      'gobble-token',
-      function jespResolverPlugin(this: any, env: { node?: jsep.Expression }) {
-        if (this.char === '@') {
-          let path = '';
+// The formula language is jsep's default grammar without `??` and `**`, with
+// JavaScript string escapes, and without the syntax checkFormula rejects.
+jsep.removeBinaryOp('??');
+jsep.removeBinaryOp('**');
+
+const isHex = (c: string): boolean => /^[0-9a-fA-F]$/.test(c);
+const isDigit = (c: string): boolean => c >= '0' && c <= '9';
+const loneSurrogate = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+
+/**
+ * A string literal in single or double quotes with the JavaScript escapes
+ * \\ \' \" \n \r \t \b \f \v \0 \xHH \uHHHH \u{H...} and line
+ * continuations; any other escaped character stands for itself. Octal escapes
+ * (\1 .. \9, \0 before a digit), malformed \x and \u escapes and lone
+ * surrogates are syntax errors. Replaces jsep's gobbleStringLiteral (which
+ * read "\u0041" as "u0041").
+ */
+function gobbleStringLiteral(this: any): jsep.Literal {
+  const expr: string = this.expr;
+  const start: number = this.index;
+  const quote = expr.charAt(this.index++);
+  let str = '';
+  let closed = false;
+  const hex = (n: number): number => {
+    const digits = expr.substr(this.index, n);
+    if (digits.length !== n || ![...digits].every(isHex)) {
+      this.throwError('Invalid hexadecimal escape sequence');
+    }
+    this.index += n;
+    return parseInt(digits, 16);
+  };
+  while (this.index < expr.length) {
+    let ch = expr.charAt(this.index++);
+    if (ch === quote) {
+      closed = true;
+      break;
+    }
+    if (ch !== '\\') {
+      str += ch;
+      continue;
+    }
+    if (this.index >= expr.length) {
+      break;
+    }
+    ch = expr.charAt(this.index++);
+    switch (ch) {
+      case 'n':
+        str += '\n';
+        break;
+      case 'r':
+        str += '\r';
+        break;
+      case 't':
+        str += '\t';
+        break;
+      case 'b':
+        str += '\b';
+        break;
+      case 'f':
+        str += '\f';
+        break;
+      case 'v':
+        str += '\v';
+        break;
+      case '0':
+        if (isDigit(expr.charAt(this.index))) {
+          this.throwError('Octal escape sequences are not allowed');
+        }
+        str += '\0';
+        break;
+      case 'x':
+        str += String.fromCharCode(hex(2));
+        break;
+      case 'u': {
+        let cp: number;
+        if (expr.charAt(this.index) === '{') {
           this.index++;
-          while (
-            this.index < this.expr.length &&
-            (this.char === '.' ||
-              (this.char >= 'a' && this.char <= 'z') ||
-              (this.char >= 'A' && this.char <= 'Z'))
-          ) {
-            path += this.char;
-            this.index++;
+          const end = expr.indexOf('}', this.index);
+          const digits = end < 0 ? '' : expr.substring(this.index, end);
+          if (digits === '' || ![...digits].every(isHex)) {
+            this.throwError('Invalid Unicode escape sequence');
           }
-          const expr: jsep.Identifier = {
-            type: 'Identifier',
-            name: path,
-          };
-          env.node = expr;
+          cp = parseInt(digits, 16);
+          if (cp > 0x10ffff) {
+            this.throwError('Undefined Unicode code-point');
+          }
+          this.index = end + 1;
+        } else {
+          cp = hex(4);
+        }
+        str += String.fromCodePoint(cp);
+        break;
+      }
+      case '\r':
+        if (expr.charAt(this.index) === '\n') {
+          this.index++;
+        }
+        break;
+      case '\n':
+      case '\u2028':
+      case '\u2029':
+        break;
+      default:
+        if (isDigit(ch)) {
+          this.throwError('Octal escape sequences are not allowed');
+        }
+        str += ch;
+    }
+  }
+  if (!closed) {
+    this.throwError('Unclosed quote after "' + str + '"');
+  }
+  if (loneSurrogate.test(str)) {
+    this.throwError('Lone surrogate in string literal');
+  }
+  return { type: 'Literal', value: str, raw: expr.substring(start, this.index) };
+}
+
+/**
+ * Arguments of a call (termination ')') or elements of an array (']'),
+ * separated by commas. jsep's own version also accepts arguments separated by
+ * spaces (`f(a b)`), a juxtaposition the formula language does not have.
+ */
+function gobbleArguments(this: any, termination: number): Array<jsep.Expression | null> {
+  const args: Array<jsep.Expression | null> = [];
+  let closed = false;
+  let separators = 0;
+  while (this.index < this.expr.length) {
+    this.gobbleSpaces();
+    const ch: number = this.code;
+    if (ch === termination) {
+      closed = true;
+      this.index++;
+      if (termination === CPAREN && separators > 0 && separators >= args.length) {
+        this.throwError('Unexpected token ' + String.fromCharCode(termination));
+      }
+      break;
+    } else if (ch === COMMA) {
+      this.index++;
+      separators++;
+      if (separators !== args.length) {
+        if (termination === CPAREN) {
+          this.throwError('Unexpected token ,');
+        }
+        for (let i = args.length; i < separators; i++) {
+          args.push(null);
         }
       }
-    );
-  },
-};
+    } else if (args.length !== separators) {
+      this.throwError('Expected comma');
+    } else {
+      const node = this.gobbleExpression();
+      if (!node || node.type === 'Compound') {
+        this.throwError('Expected comma');
+      }
+      args.push(node);
+    }
+  }
+  if (!closed) {
+    this.throwError('Expected ' + String.fromCharCode(termination));
+  }
+  return args;
+}
 
-jsep.plugins.register(jespResolverPlugin as jsep.IPlugin);
+const CPAREN = 41; // )
+const COMMA = 44; // ,
+
+(jsep as any).Jsep.prototype.gobbleStringLiteral = gobbleStringLiteral;
+(jsep as any).Jsep.prototype.gobbleArguments = gobbleArguments;
+
+/** Identifiers that are JavaScript operators the formula language does not have. */
+const UNSUPPORTED_IDENTIFIERS = new Set(['in', 'typeof', 'new', 'void', 'delete']);
+
+/**
+ * Rejects what jsep parses but the formula language does not support:
+ * several expressions side by side (`a b`, `a; b`, `a, b`), sequences
+ * (`(a, b)`) and the operators `in`, `typeof`, `new`, `void`, `delete`. Used
+ * as operators these words are juxtapositions (`x in y`, `typeof x`) or
+ * calls (`typeof(x)`); they are allowed only as the first segment of a member
+ * path, where they name an item (`in.x.value`).
+ */
+function checkFormula(node: jsep.Expression | null): void {
+  if (node === null || node === undefined) {
+    return;
+  }
+  const n = node as any;
+  switch (node.type) {
+    case 'Compound':
+      throw new Error(
+        n.body.length === 0 ? 'Empty expression' : 'Expected an operator between expressions'
+      );
+    case 'SequenceExpression':
+      throw new Error('Sequence expressions are not supported');
+    case 'Identifier':
+      if (UNSUPPORTED_IDENTIFIERS.has(n.name)) {
+        throw new Error(`'${n.name as string}' is not supported`);
+      }
+      return;
+    case 'MemberExpression':
+      if (n.object.type !== 'Identifier') {
+        checkFormula(n.object);
+      }
+      if (n.computed) {
+        checkFormula(n.property);
+      }
+      return;
+    case 'CallExpression':
+      checkFormula(n.callee);
+      n.arguments.forEach(checkFormula);
+      return;
+    case 'ArrayExpression':
+      n.elements.forEach(checkFormula);
+      return;
+  }
+  for (const key of ['left', 'right', 'argument', 'test', 'consequent', 'alternate']) {
+    checkFormula(n[key]);
+  }
+}
+
+/** Parses a formula (without braces); unsupported syntax is a syntax error. */
+function parseFormula(formula: string): jsep.Expression {
+  const node = jsep(formula);
+  checkFormula(node);
+  return node;
+}
 
 /**
  * Evaluation code from JSEP project, under MIT License.
@@ -391,9 +585,26 @@ function addBinaryOp(
 }
 
 /**
+ * The member name of a computed access with a string literal (`a["x-y"]`),
+ * when it can be a path segment (not empty, no '.'); undefined otherwise.
+ */
+function literalSegment(node: jsep.Expression): string | undefined {
+  if (node.type !== 'Literal') {
+    return undefined;
+  }
+  const value = (node as jsep.Literal).value;
+  return typeof value === 'string' && value !== '' && !value.includes('.') ? value : undefined;
+}
+
+/**
  * The dotted paths a formula reads, e.g. `a.b.c` for `a.b.c > 1` and for
  * `a.b.c.includes(x)` (the called method itself is not a dependency).
  * Bare identifiers are not dependencies; only member paths name catalog values.
+ * A computed access with a string literal continues the path like a dot:
+ * `a["x-y"].value` reads `a.x-y.value`.
+ *
+ * The evaluation depends on the longest prefix of each path that it knows
+ * (`s.value` for `s.value.length`), see ExecutionContext.evaluate.
  */
 function formulaDependencies(expression: jsep.Expression): string[] {
   const result: string[] = [];
@@ -403,11 +614,12 @@ function formulaDependencies(expression: jsep.Expression): string[] {
     }
     if (node.type === 'MemberExpression') {
       const m = node as jsep.MemberExpression;
-      if (m.computed) {
+      const name = m.computed ? literalSegment(m.property) : (m.property as jsep.Identifier).name;
+      if (name === undefined) {
         return undefined;
       }
       const head = memberPath(m.object);
-      return head === undefined ? undefined : [...head, (m.property as jsep.Identifier).name];
+      return head === undefined ? undefined : [...head, name];
     }
     return undefined;
   };
@@ -463,5 +675,5 @@ export {
   // evalAsync,
   compile,
   evaluate,
-  jsep as parse,
+  parseFormula as parse,
 };

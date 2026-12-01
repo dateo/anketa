@@ -79,12 +79,17 @@ export class Fact<T extends EvaluatorValue> implements Serializable, FactChangeE
     }
   }
 
-  public read(o: any): this {
+  /**
+   * Reads a stored fact `{value, timestamp}`. With `dates` (the fact of a Date
+   * question) a string value that is a valid ISO 8601 or RFC 2822 date
+   * becomes a Date; otherwise strings stay strings ("2024" stays "2024").
+   */
+  public read(o: any, dates: boolean = false): this {
     if (o === null || o === undefined) {
       return this;
     }
     if (Object.prototype.hasOwnProperty.call(o, 'value')) {
-      if (typeof o.value === 'string') {
+      if (dates && typeof o.value === 'string') {
         try {
           const asDate = moment(o.value, true);
           if (asDate.isValid()) {
