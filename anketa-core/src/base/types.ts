@@ -114,9 +114,7 @@ export interface Identifiable {
 }
 
 export interface HierarchyObjectCollection
-  extends Serializable,
-    Map<string, Hierarchical>,
-    ChangeEventSource<Hierarchical> {
+  extends Serializable, Map<string, Hierarchical>, ChangeEventSource<Hierarchical> {
   getFlatMap: (target?: Map<string, Hierarchical>) => Map<string, Hierarchical>;
   add: (path: string, item: Hierarchical, parent?: Hierarchical) => void;
   read: (o: any, parent?: any) => HierarchyObjectCollection;

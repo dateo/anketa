@@ -28,7 +28,6 @@ const privateIPv4Regex =
 const ipv4HostCIDRRegex =
   /^(?:10\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])|172\.(?:1[6-9]|2[0-9]|3[0-1])|192\.168)\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\/(?:[0-9]|[1-2][0-9]|3[0-2])$/;
 
-
 const cidrPattern =
   /^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\/(3[0-2]|[1-2]?[0-9])$/;
 // 802.1Q VLAN IDs 1-4094 (0 and 4095 are reserved).
@@ -41,8 +40,7 @@ const macAddressPattern =
 
 // E.164-ish phone numbers: optional leading "+", digits, and common
 // separators (spaces, dashes, dots, parentheses, slash). Requires 6-15 digits.
-const phonePattern =
-  /^\+?\(?(?:[0-9][\s.\-/()]{0,2}){5,14}[0-9]$/;
+const phonePattern = /^\+?\(?(?:[0-9][\s.\-/()]{0,2}){5,14}[0-9]$/;
 
 const DEFAULT_MAX_TEXT_LENGTH = 512;
 const DEFAULT_MAX_EMAIL_LENGTH = 320;
@@ -109,7 +107,11 @@ export class TextValidator extends Validator {
       );
     } else if (val.length <= this.maxLength && !this.semanticCheck(val)) {
       result.diagnostics.push(
-        new ValidationError(TextValidator.text_errors_pattern, TextValidatorType[this._subType], this)
+        new ValidationError(
+          TextValidator.text_errors_pattern,
+          TextValidatorType[this._subType],
+          this
+        )
       );
     }
 

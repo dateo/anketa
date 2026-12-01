@@ -69,13 +69,13 @@ describe('NetworksNoOverlapValidator', () => {
     expect(validator.validate(ctx as any, fact as any).diagnostics).toHaveLength(0);
   });
 
-  it('should validate the question\'s own answer when cidr is not pinned', () => {
+  it("should validate the question's own answer when cidr is not pinned", () => {
     // Regression: nothing sets `cidr` in the catalog, so every answer -
     // valid or not - used to fail as "CIDR A,CIDR A oder CIDR B,CIDR B ...".
     const validator = new NetworksNoOverlapValidator(ValidatorType.IpComparison);
-    expect(
-      validator.validate(ctx as any, { raw: '10.20.0.0/16' } as any).diagnostics
-    ).toHaveLength(0);
+    expect(validator.validate(ctx as any, { raw: '10.20.0.0/16' } as any).diagnostics).toHaveLength(
+      0
+    );
     expect(
       validator.validate(ctx as any, { raw: ' 10.20.0.0/16 ' } as any).diagnostics
     ).toHaveLength(0);
@@ -93,9 +93,7 @@ describe('NetworksNoOverlapValidator', () => {
   it('should render readable names in the messages', () => {
     const validator = new NetworksNoOverlapValidator(ValidatorType.IpComparison);
     validator.validate(ctx as any, { raw: 'nope' } as any);
-    const message = MessageCollection.Global.get(
-      validator.invalidCidrMessageKey
-    ) as any;
+    const message = MessageCollection.Global.get(validator.invalidCidrMessageKey) as any;
     const de = message.translations.get('de') as string;
     const en = message.translations.get('en') as string;
     expect(de).toBe('Der Wert ist keine gültige IPv4-Netzwerk-CIDR');

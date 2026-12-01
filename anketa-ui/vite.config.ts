@@ -1,5 +1,5 @@
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vitest/config'
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   plugins: [react()],
@@ -7,7 +7,10 @@ export default defineConfig({
     port: 3000,
     // the backend serves the facts API and the Keycloak settings
     proxy: {
-      '/api': { target: process.env.ANKETA_BACKEND_URL ?? 'http://localhost:3001', changeOrigin: true },
+      '/api': {
+        target: process.env.ANKETA_BACKEND_URL ?? 'http://localhost:3001',
+        changeOrigin: true,
+      },
     },
   },
   build: {
@@ -23,4 +26,4 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     testTimeout: 60_000,
   },
-})
+});

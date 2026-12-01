@@ -1,22 +1,22 @@
-import React, { useContext } from 'react'
-import { EuiFormFieldset, EuiTitle } from '@opensearch-project/oui'
-import { AnketaContext } from '../context_provider'
-import { type Group } from 'anketa-core'
-import { MarkdownText } from '../markdown_text'
+import React, { useContext } from 'react';
+import { EuiFormFieldset, EuiTitle } from '@opensearch-project/oui';
+import { AnketaContext } from '../context_provider';
+import { type Group } from 'anketa-core';
+import { MarkdownText } from '../markdown_text';
 
 export interface GroupCardProps {
-  group: Group
+  group: Group;
 }
 
 export const GroupCard = ({ group }: GroupCardProps): JSX.Element => {
-  const ctx = useContext(AnketaContext)
+  const ctx = useContext(AnketaContext);
 
   if (!group.visible) {
-    return <div></div>
+    return <div></div>;
   }
-  let description
+  let description;
   if (group.description) {
-    description = <MarkdownText text={group.description} />
+    description = <MarkdownText text={group.description} />;
   }
   return (
     <EuiFormFieldset key={group.id}>
@@ -26,5 +26,5 @@ export const GroupCard = ({ group }: GroupCardProps): JSX.Element => {
       {description}
       {ctx.childrenForItem(group)}
     </EuiFormFieldset>
-  )
-}
+  );
+};

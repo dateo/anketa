@@ -1,44 +1,49 @@
-import React, { useContext } from 'react'
-import { EuiDescribedFormGroup, EuiFormFieldset, EuiFormRow, EuiTitle } from '@opensearch-project/oui'
-import { AnketaContext, EvaluationContext } from '../context_provider'
-import { type LikertQuestion, type TextMessage, type Matrix, type Hierarchical } from 'anketa-core'
+import React, { useContext } from 'react';
+import {
+  EuiDescribedFormGroup,
+  EuiFormFieldset,
+  EuiFormRow,
+  EuiTitle,
+} from '@opensearch-project/oui';
+import { AnketaContext, EvaluationContext } from '../context_provider';
+import { type LikertQuestion, type TextMessage, type Matrix, type Hierarchical } from 'anketa-core';
 
 export interface MatrixCardProps {
-  matrix: Matrix
-  stripes: boolean
+  matrix: Matrix;
+  stripes: boolean;
 }
 
 export const MatrixCard = ({ matrix, stripes }: MatrixCardProps): JSX.Element => {
-  const ctx = useContext(AnketaContext)
-  const evalCtx = useContext(EvaluationContext)
+  const ctx = useContext(AnketaContext);
+  const evalCtx = useContext(EvaluationContext);
 
   if (!matrix.visible) {
-    return <div></div>
+    return <div></div>;
   }
   if (matrix.children.size === 0) {
-    console.warn('Emtpty matrix', matrix.id)
-    return <div>empty matrix</div>
+    console.warn('Emtpty matrix', matrix.id);
+    return <div>empty matrix</div>;
   }
 
-  function setValue (question: LikertQuestion, val: string): void {
-    question.setFactValue(parseInt(val))
-    ctx.reevaluate()
-    evalCtx.nextEvaluationId()
-    ctx.saveToBrowser()
+  function setValue(question: LikertQuestion, val: string): void {
+    question.setFactValue(parseInt(val));
+    ctx.reevaluate();
+    evalCtx.nextEvaluationId();
+    ctx.saveToBrowser();
   }
 
-  function getTable (): JSX.Element {
-    const header = new Array<JSX.Element>()
-    const items = new Array<JSX.Element>()
-    let lineNo: number = 1
+  function getTable(): JSX.Element {
+    const header = new Array<JSX.Element>();
+    const items = new Array<JSX.Element>();
+    let lineNo: number = 1;
     matrix.children.forEach((item: Hierarchical) => {
-      const line = new Array<JSX.Element>()
-      const q = item as LikertQuestion
-      const opts = q.getOptions(ctx)
-      const cellWidth = `${75 / opts.size}%`
-      let bgColor = '#ffffff'
+      const line = new Array<JSX.Element>();
+      const q = item as LikertQuestion;
+      const opts = q.getOptions(ctx);
+      const cellWidth = `${75 / opts.size}%`;
+      let bgColor = '#ffffff';
       if (stripes && lineNo % 2 === 0) {
-        bgColor = '#F5F7FA'
+        bgColor = '#F5F7FA';
       }
 
       if (header.length === 0) {
@@ -49,7 +54,7 @@ export const MatrixCard = ({ matrix, stripes }: MatrixCardProps): JSX.Element =>
           >
             &nbsp;
           </th>
-        )
+        );
         opts.forEach((value: TextMessage, key: string) => {
           header.push(
             <th
@@ -59,14 +64,14 @@ export const MatrixCard = ({ matrix, stripes }: MatrixCardProps): JSX.Element =>
                 width: cellWidth,
                 textAlign: 'center',
                 verticalAlign: 'top',
-                backgroundColor: bgColor
+                backgroundColor: bgColor,
               }}
               key={item.path + '.k' + key}
             >
               &nbsp;{ctx.i18nContext.render(value)}&nbsp;
             </th>
-          )
-        })
+          );
+        });
       }
 
       line.push(
@@ -77,21 +82,21 @@ export const MatrixCard = ({ matrix, stripes }: MatrixCardProps): JSX.Element =>
             marginRight: '60px',
             textAlign: 'left',
             verticalAlign: 'middle',
-            backgroundColor: bgColor
+            backgroundColor: bgColor,
           }}
           key={item.path}
         >
           <span>{ctx.i18nContext.render(q.title)}</span>
         </td>
-      )
+      );
       opts.forEach((value: TextMessage, key: string) => {
-        const selected = q.fact.toString() === key
+        const selected = q.fact.toString() === key;
         line.push(
           <td
             onClick={() => {
-              const button = document.getElementById(item.path + '.' + key)
+              const button = document.getElementById(item.path + '.' + key);
               if (button instanceof HTMLElement) {
-                button.click()
+                button.click();
               }
             }}
             align="center"
@@ -99,7 +104,7 @@ export const MatrixCard = ({ matrix, stripes }: MatrixCardProps): JSX.Element =>
               width: cellWidth,
               textAlign: 'center',
               verticalAlign: 'middle',
-              backgroundColor: bgColor
+              backgroundColor: bgColor,
             }}
             key={item.path + '.' + key}
           >
@@ -110,18 +115,18 @@ export const MatrixCard = ({ matrix, stripes }: MatrixCardProps): JSX.Element =>
               id={item.path + '.' + key}
               key={item.path + '.' + key}
               onChange={(e) => {
-                setValue(q, key)
+                setValue(q, key);
               }}
             ></input>
           </td>
-        )
-      })
-      lineNo++
-      items.push(<tr key={`${item.path}.l${lineNo}`}>{line}</tr>)
-    })
+        );
+      });
+      lineNo++;
+      items.push(<tr key={`${item.path}.l${lineNo}`}>{line}</tr>);
+    });
 
-    const errors = undefined
-    const invalid = false
+    const errors = undefined;
+    const invalid = false;
     return (
       <EuiFormRow
         label={ctx.i18nContext.render(matrix.title)}
@@ -138,7 +143,7 @@ export const MatrixCard = ({ matrix, stripes }: MatrixCardProps): JSX.Element =>
           </table>
         </EuiFormFieldset>
       </EuiFormRow>
-    )
+    );
   }
 
   if (matrix.description && matrix.description !== '') {
@@ -157,7 +162,7 @@ export const MatrixCard = ({ matrix, stripes }: MatrixCardProps): JSX.Element =>
       >
         {getTable()}
       </EuiDescribedFormGroup>
-    )
+    );
   }
-  return getTable()
-}
+  return getTable();
+};

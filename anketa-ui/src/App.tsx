@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react'
-import * as Sentry from '@sentry/browser'
+import React, { useEffect, useState } from 'react';
+import * as Sentry from '@sentry/browser';
 import {
   EuiButtonGroup,
   EuiCallOut,
@@ -13,66 +13,66 @@ import {
   EuiPageSideBar,
   EuiTitle,
   useEuiI18n,
-} from '@opensearch-project/oui'
-import { type Catalog } from 'anketa-core'
+} from '@opensearch-project/oui';
+import { type Catalog } from 'anketa-core';
 
-import { Avatar, KeycloakAuth, useKeycloak } from './auth'
-import { CATALOGS, initialCatalogId, loadCatalog } from './catalogs'
-import { APP_NAME } from './common/constant'
-import { ErrorBoundary } from './common/error_boundary'
-import { AnketaContextProvider, CatalogCard } from './components'
-import { ActionConsumer } from './components/action_consumer'
-import { CatalogTree } from './components/catalog_tree'
+import { Avatar, KeycloakAuth, useKeycloak } from './auth';
+import { CATALOGS, initialCatalogId, loadCatalog } from './catalogs';
+import { APP_NAME } from './common/constant';
+import { ErrorBoundary } from './common/error_boundary';
+import { AnketaContextProvider, CatalogCard } from './components';
+import { ActionConsumer } from './components/action_consumer';
+import { CatalogTree } from './components/catalog_tree';
 
 const DemoNotice = (): React.JSX.Element | null => {
-  const { status } = useKeycloak()
+  const { status } = useKeycloak();
   if (status !== 'anonymous') {
-    return null
+    return null;
   }
   return (
     <EuiCallOut size="s" iconType="iInCircle" title="Demo mode">
       No backend is configured: you are not signed in and answers are kept in this browser only.
     </EuiCallOut>
-  )
-}
+  );
+};
 
 function App(): React.JSX.Element {
-  const [language, setLanguage] = useState('de-de')
-  const [catalogId, setCatalogId] = useState(initialCatalogId)
-  const [catalog, setCatalog] = useState<Catalog | undefined>()
-  const [loadError, setLoadError] = useState<string | undefined>()
+  const [language, setLanguage] = useState('de-de');
+  const [catalogId, setCatalogId] = useState(initialCatalogId);
+  const [catalog, setCatalog] = useState<Catalog | undefined>();
+  const [loadError, setLoadError] = useState<string | undefined>();
 
   useEffect(() => {
-    let cancelled = false
-    setCatalog(undefined)
-    setLoadError(undefined)
+    let cancelled = false;
+    setCatalog(undefined);
+    setLoadError(undefined);
     loadCatalog(catalogId)
       .then((c) => {
         if (!cancelled) {
-          setCatalog(c)
+          setCatalog(c);
         }
       })
       .catch((e: unknown) => {
         if (!cancelled) {
-          setLoadError(e instanceof Error ? e.message : String(e))
+          setLoadError(e instanceof Error ? e.message : String(e));
         }
-      })
+      });
     return () => {
-      cancelled = true
-    }
-  }, [catalogId])
+      cancelled = true;
+    };
+  }, [catalogId]);
 
   useEffect(() => {
-    Sentry.setContext('anketa', { locale: language, catalog: catalogId })
-    const url = new URL(window.location.href)
-    url.searchParams.set('catalog', catalogId)
-    window.history.replaceState(null, '', url)
-  }, [language, catalogId])
+    Sentry.setContext('anketa', { locale: language, catalog: catalogId });
+    const url = new URL(window.location.href);
+    url.searchParams.set('catalog', catalogId);
+    window.history.replaceState(null, '', url);
+  }, [language, catalogId]);
 
   const languageButtons = [
     { id: 'en-us', label: useEuiI18n('euiContext.english', 'English') },
     { id: 'de-de', label: useEuiI18n('euiContext.german', 'Deutsch') },
-  ]
+  ];
 
   return (
     <EuiPage>
@@ -136,7 +136,7 @@ function App(): React.JSX.Element {
         </KeycloakAuth>
       </ErrorBoundary>
     </EuiPage>
-  )
+  );
 }
 
-export default App
+export default App;

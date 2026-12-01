@@ -1,4 +1,4 @@
-import React, { type ReactNode, createContext, useState, useEffect } from 'react'
+import React, { type ReactNode, createContext, useState, useEffect } from 'react';
 import {
   type Action,
   ItemObject,
@@ -13,194 +13,194 @@ import {
   type Group,
   type Text,
   DefaultCatalog,
-  isQuestion
-} from 'anketa-core'
-import { GroupCard } from '../group_card'
-import { RowCard } from '../row_card'
-import { QuestionCard } from '../question_card'
-import { MatrixCard } from '../matrix_card'
-import { SectionCard } from '../section_card'
-import { TextCard } from '../text_card'
-import { ActionButton } from '../action_button'
-import { EuiContext } from '@opensearch-project/oui'
+  isQuestion,
+} from 'anketa-core';
+import { GroupCard } from '../group_card';
+import { RowCard } from '../row_card';
+import { QuestionCard } from '../question_card';
+import { MatrixCard } from '../matrix_card';
+import { SectionCard } from '../section_card';
+import { TextCard } from '../text_card';
+import { ActionButton } from '../action_button';
+import { EuiContext } from '@opensearch-project/oui';
 
 export const EvaluationContext = createContext({
   evaluationId: 0,
   nextEvaluationId: (): any => {},
   focusItem: '',
-  setFocus: (itemPath: string): any => {}
-})
+  setFocus: (itemPath: string): any => {},
+});
 
 export interface AnketaContextProviderProps {
-  catalog: Item | undefined
-  locale: string
-  children: ReactNode
+  catalog: Item | undefined;
+  locale: string;
+  children: ReactNode;
 }
 
-export type ActionObserver = (action: Action) => void
+export type ActionObserver = (action: Action) => void;
 // export type FactObserver = (fact: Fact) => void
 
 export class AnketaEuiContext extends ExecutionContext {
-  i18n: any
-  private actionObservers: ActionObserver[] = []
+  i18n: any;
+  private actionObservers: ActionObserver[] = [];
 
-  constructor (catalog?: Item, locale?: string) {
+  constructor(catalog?: Item, locale?: string) {
     super(
       catalog
         ? catalog.factsFromObject(localStorage.getItem('anketa-' + catalog.id + '-facts'))
         : catalog,
       new I18nContext(locale)
-    )
-    this.locale = locale ?? I18nContext.Global.locale.baseName
-    this.reevaluate()
+    );
+    this.locale = locale ?? I18nContext.Global.locale.baseName;
+    this.reevaluate();
   }
 
-  public attachActions (observer: ActionObserver): void {
-    this.actionObservers.push(observer)
+  public attachActions(observer: ActionObserver): void {
+    this.actionObservers.push(observer);
   }
 
-  public detachActions (observerToRemove: ActionObserver): void {
-    this.actionObservers = this.actionObservers.filter((observer) => observerToRemove !== observer)
+  public detachActions(observerToRemove: ActionObserver): void {
+    this.actionObservers = this.actionObservers.filter((observer) => observerToRemove !== observer);
   }
 
-  private notifyAction (action: Action): void {
+  private notifyAction(action: Action): void {
     this.actionObservers.forEach((observer) => {
-      observer(action)
-    })
+      observer(action);
+    });
   }
 
-  public reevaluate (): void {
-    super.evaluate()
+  public reevaluate(): void {
+    super.evaluate();
   }
 
-  public onAction (action: Action): void {
-    console.debug('Action triggered', action.id)
-    this.notifyAction(action)
+  public onAction(action: Action): void {
+    console.debug('Action triggered', action.id);
+    this.notifyAction(action);
   }
 
-  public saveToBrowser (): void {
+  public saveToBrowser(): void {
     if (this.catalog) {
-      const f = this.catalog.factsToObject(this.catalog)
-      localStorage.setItem('anketa-' + this.catalog.id + '-facts', JSON.stringify(f))
+      const f = this.catalog.factsToObject(this.catalog);
+      localStorage.setItem('anketa-' + this.catalog.id + '-facts', JSON.stringify(f));
     }
   }
 
-  public loadFromBrowser (): void {
+  public loadFromBrowser(): void {
     if (this.catalog) {
-      const storedJSON = localStorage.getItem('anketa-' + this.catalog.id + '-facts')
+      const storedJSON = localStorage.getItem('anketa-' + this.catalog.id + '-facts');
       if (storedJSON) {
-        const stored = JSON.parse(storedJSON)
-        this.catalog.factsFromObject(stored)
+        const stored = JSON.parse(storedJSON);
+        this.catalog.factsFromObject(stored);
       }
     }
   }
 
-  public get locale (): string {
-    return this.i18nContext.locale.baseName
+  public get locale(): string {
+    return this.i18nContext.locale.baseName;
   }
 
-  public set locale (val: string) {
-    this.i18nContext.locale = new Intl.Locale(val)
+  public set locale(val: string) {
+    this.i18nContext.locale = new Intl.Locale(val);
     this.i18n = {
       // mapping: language_mappings[language as keyof LanguageMapping],
-      formatNumber: (value: number) => this.i18nContext.formatNumber(value)
-    }
+      formatNumber: (value: number) => this.i18nContext.formatNumber(value),
+    };
   }
 
-  public componentForItem (item: Item): JSX.Element {
+  public componentForItem(item: Item): JSX.Element {
     return (
       <div>
         Unhandled item type: <pre>{JSON.stringify(item.save, null, 2)}</pre>
       </div>
-    )
+    );
   }
 
-  public childrenForItem (item: Item, rootPath?: string): JSX.Element[] {
-    const result = new Array<JSX.Element>()
+  public childrenForItem(item: Item, rootPath?: string): JSX.Element[] {
+    const result = new Array<JSX.Element>();
     item.children.forEach((child: Hierarchical) => {
       if (child instanceof ItemObject) {
         if (child.type === ItemType.Row) {
-          result.push(<RowCard key={child.path} row={child as Row}></RowCard>)
+          result.push(<RowCard key={child.path} row={child as Row}></RowCard>);
         }
         if (child.type === ItemType.Matrix) {
           result.push(
             <MatrixCard key={child.path} matrix={child as Matrix} stripes={true}></MatrixCard>
-          )
+          );
         }
         if (child.type === ItemType.Group) {
-          result.push(<GroupCard key={child.path} group={child as Group}></GroupCard>)
+          result.push(<GroupCard key={child.path} group={child as Group}></GroupCard>);
         }
         if (child.type === ItemType.Text) {
-          result.push(<TextCard key={child.path} text={child as Text}></TextCard>)
+          result.push(<TextCard key={child.path} text={child as Text}></TextCard>);
         }
         if (child.type === ItemType.Section) {
-          const inPath = !rootPath || child.inPath(rootPath ?? 'x')
+          const inPath = !rootPath || child.inPath(rootPath ?? 'x');
           if (rootPath && rootPath !== '' && !inPath) {
-            return
+            return;
           }
-          result.push(<SectionCard key={child.path} section={child as Section}></SectionCard>)
+          result.push(<SectionCard key={child.path} section={child as Section}></SectionCard>);
         }
         if (child.type === ItemType.Action) {
-          result.push(<ActionButton key={child.path} action={child as Action}></ActionButton>)
+          result.push(<ActionButton key={child.path} action={child as Action}></ActionButton>);
         }
         // console.log(isQuestion(child), child)
         if (isQuestion(child)) {
-          result.push(<QuestionCard key={child.path} question={child}></QuestionCard>)
+          result.push(<QuestionCard key={child.path} question={child}></QuestionCard>);
         }
       }
-    })
-    return result
+    });
+    return result;
   }
 }
 
 export const AnketaContext = createContext<AnketaEuiContext>(
   new AnketaEuiContext(DefaultCatalog.instance, 'en')
-)
+);
 
 export const AnketaContextProvider = ({
   catalog,
   locale,
-  children
+  children,
 }: AnketaContextProviderProps): JSX.Element => {
   const nextEvaluationId = (): any => {
     setEvaluationId((prevEvaluation: any): any => ({
       evaluationId: (prevEvaluation.evaluationId as number) + 1,
-      nextEvaluationId
-    }))
-  }
+      nextEvaluationId,
+    }));
+  };
   const setFocus = (itemPath: string): any => {
     setFocusItem((prevPath: any): any => {
       return {
         focusItem: itemPath,
-        setFocus
-      }
-    })
-  }
+        setFocus,
+      };
+    });
+  };
 
-  const [ctx, setCtx] = useState<AnketaEuiContext | undefined>()
-  const [evaluationId, setEvaluationId] = useState({ evaluationId: 0, nextEvaluationId })
-  const [focusItem, setFocusItem] = useState({ focusItem: ctx ? ctx.catalog.path : '/', setFocus })
+  const [ctx, setCtx] = useState<AnketaEuiContext | undefined>();
+  const [evaluationId, setEvaluationId] = useState({ evaluationId: 0, nextEvaluationId });
+  const [focusItem, setFocusItem] = useState({ focusItem: ctx ? ctx.catalog.path : '/', setFocus });
 
   useEffect(() => {
     if (!ctx) {
-      setCtx(new AnketaEuiContext(catalog, locale))
+      setCtx(new AnketaEuiContext(catalog, locale));
     } else {
       if (locale.toLowerCase() !== ctx.i18nContext.locale.baseName.toLowerCase()) {
-        const newCtx = new AnketaEuiContext(catalog, locale)
-        newCtx.catalog = ctx.catalog
-        setCtx(newCtx)
+        const newCtx = new AnketaEuiContext(catalog, locale);
+        newCtx.catalog = ctx.catalog;
+        setCtx(newCtx);
       } else if (catalog?.id !== ctx.catalog.id) {
-        setCtx(new AnketaEuiContext(catalog, locale))
+        setCtx(new AnketaEuiContext(catalog, locale));
       }
     }
-  }, [ctx, catalog, locale])
+  }, [ctx, catalog, locale]);
 
   useEffect(() => {
-    ctx?.loadFromBrowser()
-  }, [ctx, catalog])
+    ctx?.loadFromBrowser();
+  }, [ctx, catalog]);
 
   if (!ctx) {
-    return <div />
+    return <div />;
   }
   return (
     <EvaluationContext.Provider
@@ -208,12 +208,12 @@ export const AnketaContextProvider = ({
         evaluationId: evaluationId.evaluationId,
         nextEvaluationId: evaluationId.nextEvaluationId,
         focusItem: focusItem.focusItem,
-        setFocus: focusItem.setFocus
+        setFocus: focusItem.setFocus,
       }}
     >
       <AnketaContext.Provider value={ctx}>
         <EuiContext i18n={ctx.i18n}>{children}</EuiContext>
       </AnketaContext.Provider>
     </EvaluationContext.Provider>
-  )
-}
+  );
+};

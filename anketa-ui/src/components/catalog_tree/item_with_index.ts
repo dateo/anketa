@@ -1,5 +1,5 @@
-import { type Item } from 'anketa-core'
+import { type Item } from 'anketa-core';
 
 export interface ItemWithIndex extends Item {
-  treeIndex: number
+  treeIndex: number;
 }

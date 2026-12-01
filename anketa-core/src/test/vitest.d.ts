@@ -1,10 +1,10 @@
-import 'vitest'
+import 'vitest';
 
 interface AnketaMatchers<R = unknown> {
   /** compares the serialized form (`save()`) of two questions */
-  toMatchQuestion: (other: unknown) => R
+  toMatchQuestion: (other: unknown) => R;
   /** compares the serialized form (`save()`) of two items */
-  toMatchItem: (other: unknown) => R
+  toMatchItem: (other: unknown) => R;
 }
 
 declare module 'vitest' {

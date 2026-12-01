@@ -47,10 +47,7 @@ export class NetworksNoOverlapValidator extends Validator {
     const nameB = (lang: string): string => textFor(this.compareWithName, lang);
     MessageCollection.Global.setTranslations(this.overlapMessageKey, [
       new Translation('en', `${nameA('en')} overlaps the IP range of ${nameB('en')}`),
-      new Translation(
-        'de',
-        `${nameA('de')} hat einen überlappenden IP-Bereich mit ${nameB('de')}`
-      ),
+      new Translation('de', `${nameA('de')} hat einen überlappenden IP-Bereich mit ${nameB('de')}`),
     ]);
 
     MessageCollection.Global.setTranslations(this.invalidCidrMessageKey, [
@@ -72,11 +69,7 @@ export class NetworksNoOverlapValidator extends Validator {
     }
     if (!isValidCidr(own)) {
       result.diagnostics.push(
-        new ValidationError(
-          this.invalidCidrMessageKey,
-          `cidr "${own}" is not a valid CIDR`,
-          this
-        )
+        new ValidationError(this.invalidCidrMessageKey, `cidr "${own}" is not a valid CIDR`, this)
       );
       return result;
     }

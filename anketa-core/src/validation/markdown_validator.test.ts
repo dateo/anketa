@@ -1,19 +1,22 @@
-import { ValidatorType } from '../base'
-import { Fact } from '../base/fact'
-import { DefaultCatalog } from '../default_catalog'
-import { ExecutionContext } from '../runtime/execution_context'
-import { MarkdownValidator } from './markdown_validator'
+import { ValidatorType } from '../base';
+import { Fact } from '../base/fact';
+import { DefaultCatalog } from '../default_catalog';
+import { ExecutionContext } from '../runtime/execution_context';
+import { MarkdownValidator } from './markdown_validator';
 
 describe('testing MarkdownValidator class', () => {
   test('pattern', () => {
-    const validator = new MarkdownValidator()
-    expect(validator.type).toBe(ValidatorType.Markdown)
-  })
+    const validator = new MarkdownValidator();
+    expect(validator.type).toBe(ValidatorType.Markdown);
+  });
 
   test('validate', () => {
-    const ctx = new ExecutionContext(DefaultCatalog.instance)
-    const validator = new MarkdownValidator()
-    expect(validator.validate(ctx, new Fact(`# Heading 1
+    const ctx = new ExecutionContext(DefaultCatalog.instance);
+    const validator = new MarkdownValidator();
+    expect(
+      validator.validate(
+        ctx,
+        new Fact(`# Heading 1
 
     text
 
@@ -22,13 +25,18 @@ describe('testing MarkdownValidator class', () => {
     more text
 
     [ ] check me
-`)).valid).toBe(true)
-  })
+`)
+      ).valid
+    ).toBe(true);
+  });
 
   test('invalidate', () => {
-    const ctx = new ExecutionContext(DefaultCatalog.instance)
-    const validator = new MarkdownValidator()
-    expect(validator.validate(ctx, new Fact(`# Heading 1
+    const ctx = new ExecutionContext(DefaultCatalog.instance);
+    const validator = new MarkdownValidator();
+    expect(
+      validator.validate(
+        ctx,
+        new Fact(`# Heading 1
 
       text
 
@@ -38,14 +46,16 @@ describe('testing MarkdownValidator class', () => {
 
        [] check me
 
-       *csadcds**`)).valid).toBe(true)
-  })
+       *csadcds**`)
+      ).valid
+    ).toBe(true);
+  });
 
   test('serialization', () => {
-    const validator = new MarkdownValidator()
-    const obj = validator.save()
-    const read = new MarkdownValidator()
-    read.read(obj)
-    expect(read).toEqual(validator)
-  })
-})
+    const validator = new MarkdownValidator();
+    const obj = validator.save();
+    const read = new MarkdownValidator();
+    read.read(obj);
+    expect(read).toEqual(validator);
+  });
+});

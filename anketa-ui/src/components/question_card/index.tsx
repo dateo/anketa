@@ -1,4 +1,4 @@
-import React, { type ChangeEvent, useContext, useState, useEffect, type FocusEvent } from 'react'
+import React, { type ChangeEvent, useContext, useState, useEffect, type FocusEvent } from 'react';
 import {
   EuiSelect,
   type EuiSelectOption,
@@ -14,9 +14,9 @@ import {
   EuiFormFieldset,
   EuiTextArea,
   EuiMarkdownEditor,
-  getDefaultEuiMarkdownParsingPlugins
-} from '@opensearch-project/oui'
-import { AnketaContext, EvaluationContext } from '../context_provider'
+  getDefaultEuiMarkdownParsingPlugins,
+} from '@opensearch-project/oui';
+import { AnketaContext, EvaluationContext } from '../context_provider';
 import {
   OpenQuestion,
   OptionsQuestion,
@@ -32,56 +32,56 @@ import {
   type TextValidator,
   ValidatorType,
   ComplexQuestion,
-  MultiSelectOptionsQuestion
-} from 'anketa-core'
-import { SuggestionsQuestionEditor } from './suggestions_question_editor'
-import { DateQuestionEditor } from './date_question_editor'
+  MultiSelectOptionsQuestion,
+} from 'anketa-core';
+import { SuggestionsQuestionEditor } from './suggestions_question_editor';
+import { DateQuestionEditor } from './date_question_editor';
 
-import { remarkMermaidPlugin } from '../question_card/mermaid_plugin'
-import { remarkSimplePlantumlPlugin } from '../question_card/plantuml_plugin'
-import { ComplexQuestionEditor } from './complex_question_editor'
+import { remarkMermaidPlugin } from '../question_card/mermaid_plugin';
+import { remarkSimplePlantumlPlugin } from '../question_card/plantuml_plugin';
+import { ComplexQuestionEditor } from './complex_question_editor';
 
 export interface QuestionCardProps {
-  question: Question<EvaluatorValue>
+  question: Question<EvaluatorValue>;
 }
 
 export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
-  const ctx = useContext(AnketaContext)
-  const evalCtx = useContext(EvaluationContext)
-  const [invalid, setInvalid] = useState(false)
-  const [displayMode, setDisplayMode] = useState('block')
-  const [errors, setErrors] = useState(new Array<string>())
+  const ctx = useContext(AnketaContext);
+  const evalCtx = useContext(EvaluationContext);
+  const [invalid, setInvalid] = useState(false);
+  const [displayMode, setDisplayMode] = useState('block');
+  const [errors, setErrors] = useState(new Array<string>());
 
-  function setValue (val: EvaluatorValue, revaluate?: boolean): void {
-    question.setFactValue(val)
-    const evaluationResult = question.validate(ctx)
+  function setValue(val: EvaluatorValue, revaluate?: boolean): void {
+    question.setFactValue(val);
+    const evaluationResult = question.validate(ctx);
 
     if (revaluate !== false) {
       if (!evaluationResult.diagnostics.hasProblems) {
-        ctx.reevaluate()
+        ctx.reevaluate();
       }
     }
 
-    const errorList = new Array<string>()
+    const errorList = new Array<string>();
     if (errors.length > 0 || (revaluate !== false && evaluationResult.diagnostics.hasError)) {
       for (const diag of evaluationResult.diagnostics) {
         if (diag.severity === Severity.Error) {
-          errorList.push(ctx.i18nContext.render(diag.summary))
+          errorList.push(ctx.i18nContext.render(diag.summary));
         }
       }
     }
-    setErrors(errorList)
-    setInvalid(evaluationResult.hasProblems)
-    evalCtx.nextEvaluationId()
+    setErrors(errorList);
+    setInvalid(evaluationResult.hasProblems);
+    evalCtx.nextEvaluationId();
     if (!evaluationResult.diagnostics.hasError && revaluate) {
-      ctx.saveToBrowser()
+      ctx.saveToBrowser();
     }
   }
 
-  function getOpenQuestionEditor (question: OpenQuestion): JSX.Element {
+  function getOpenQuestionEditor(question: OpenQuestion): JSX.Element {
     if (question.validator && question.validator.type === ValidatorType.Markdown) {
-      const parsingList = getDefaultEuiMarkdownParsingPlugins()
-      parsingList.splice(2, 1)
+      const parsingList = getDefaultEuiMarkdownParsingPlugins();
+      parsingList.splice(2, 1);
       /*
       const emoticonPlugin = parsingList[2]
       if (emoticonPlugin) {
@@ -89,8 +89,8 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
       }
       */
       // parsingList.push(remarkMermaidPlugin)
-      parsingList.unshift([remarkSimplePlantumlPlugin, {}])
-      parsingList.unshift([remarkMermaidPlugin, { key: question.path.replaceAll('.', '_') }])
+      parsingList.unshift([remarkSimplePlantumlPlugin, {}]);
+      parsingList.unshift([remarkMermaidPlugin, { key: question.path.replaceAll('.', '_') }]);
 
       return (
         <EuiMarkdownEditor
@@ -102,19 +102,19 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
           initialViewMode="viewing"
           value={question.fact.toString()}
           onChange={(value: string) => {
-            setValue(value, false)
+            setValue(value, false);
           }}
         />
-      )
+      );
     }
 
     if (question.validator && question.validator.type === ValidatorType.Text) {
-      let lines = 1
-      const validator = question.getValidator<TextValidator>()
+      let lines = 1;
+      const validator = question.getValidator<TextValidator>();
       if (validator?.multiLine) {
-        lines = validator.maxLength / 80
+        lines = validator.maxLength / 80;
         if (lines > 6) {
-          lines = 6
+          lines = 6;
         }
 
         return (
@@ -125,13 +125,13 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
             readOnly={question.readonly}
             value={question.fact.toString()}
             onChange={(e: ChangeEvent<HTMLTextAreaElement>) => {
-              setValue(e.target.value, false)
+              setValue(e.target.value, false);
             }}
             onBlur={(e: ChangeEvent<HTMLTextAreaElement>) => {
-              setValue(e.target.value)
+              setValue(e.target.value);
             }}
           />
-        )
+        );
       }
     }
     return (
@@ -142,22 +142,22 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
         readOnly={question.readonly}
         value={question.fact.toString()}
         onChange={(e: ChangeEvent<HTMLInputElement>) => {
-          setValue(e.target.value, false)
+          setValue(e.target.value, false);
         }}
         onBlur={(e: FocusEvent<HTMLInputElement>) => {
-          setValue(e.target.value, true)
+          setValue(e.target.value, true);
         }}
       />
-    )
+    );
   }
 
-  function getNumericQuestionEditor (question: NumericQuestion): JSX.Element {
-    const validator = question.getValidator<NumericValidator>()
-    const min = validator?.min ? question.getValidator<NumericValidator>()?.min : undefined
-    const max = validator?.max ? question.getValidator<NumericValidator>()?.max : undefined
-    let val: number | undefined = question.fact.getFloatValue(ctx.i18nContext)
+  function getNumericQuestionEditor(question: NumericQuestion): JSX.Element {
+    const validator = question.getValidator<NumericValidator>();
+    const min = validator?.min ? question.getValidator<NumericValidator>()?.min : undefined;
+    const max = validator?.max ? question.getValidator<NumericValidator>()?.max : undefined;
+    let val: number | undefined = question.fact.getFloatValue(ctx.i18nContext);
     if (isNaN(val)) {
-      val = undefined
+      val = undefined;
     }
 
     return (
@@ -170,40 +170,40 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
         value={val}
         readOnly={question.readonly}
         onChange={(e: ChangeEvent<HTMLInputElement>) => {
-          setValue(e.target.value, false)
+          setValue(e.target.value, false);
         }}
         onBlur={(e: ChangeEvent<HTMLInputElement>) => {
-          setValue(e.target.value, true)
+          setValue(e.target.value, true);
         }}
       />
-    )
+    );
   }
 
-  function getOptionsQuestionEditor (question: OptionsQuestion): JSX.Element {
-    const count = question.getOptions(ctx).size
+  function getOptionsQuestionEditor(question: OptionsQuestion): JSX.Element {
+    const count = question.getOptions(ctx).size;
     if (count < 4) {
-      return getOptionsQuestionRadio(question)
+      return getOptionsQuestionRadio(question);
     } else if (count < 8) {
-      return getTable(question)
+      return getTable(question);
     }
     if (count > 250) {
-      return getOptionsQuestionCombo(question)
+      return getOptionsQuestionCombo(question);
     }
-    return getOptionsQuestionSelect(question)
+    return getOptionsQuestionSelect(question);
   }
 
   // The selection is read from the fact on every render (it is the single
   // source of truth) and changes go through setValue, so they are validated,
   // re-evaluated and saved like every other answer.
-  function getMultiQuestionEditor (question: MultiSelectOptionsQuestion): JSX.Element {
-    const options: Array<EuiComboBoxOptionOption<string>> = []
+  function getMultiQuestionEditor(question: MultiSelectOptionsQuestion): JSX.Element {
+    const options: Array<EuiComboBoxOptionOption<string>> = [];
     question.getOptions(ctx).forEach((v: TextMessage, k: string) => {
-      options.push({ value: k, label: ctx.i18nContext.render(v) })
-    })
-    const raw = question.fact.raw
+      options.push({ value: k, label: ctx.i18nContext.render(v) });
+    });
+    const raw = question.fact.raw;
     const selected = (Array.isArray(raw) ? (raw as string[]) : []).map(
       (value) => options.find((o) => o.value === value) ?? { value, label: value }
-    )
+    );
     return (
       <EuiComboBox
         key={question.path}
@@ -213,22 +213,25 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
         isInvalid={invalid}
         isDisabled={question.readonly}
         onChange={(selection: Array<EuiComboBoxOptionOption<string>>) => {
-          setValue(selection.map((o) => o.value ?? o.label), true)
+          setValue(
+            selection.map((o) => o.value ?? o.label),
+            true
+          );
         }}
         isClearable={true}
         fullWidth={false}
       />
-    )
+    );
   }
 
-  function getTable (q: OptionsQuestion): JSX.Element {
-    const header = new Array<JSX.Element>()
-    const items = new Array<JSX.Element>()
-    let lineNo = 1
-    const line = new Array<JSX.Element>()
-    const opts = q.getOptions(ctx)
-    const cellWidth = `${75 / opts.size}%`
-    const bgColor = '#ffffff'
+  function getTable(q: OptionsQuestion): JSX.Element {
+    const header = new Array<JSX.Element>();
+    const items = new Array<JSX.Element>();
+    let lineNo = 1;
+    const line = new Array<JSX.Element>();
+    const opts = q.getOptions(ctx);
+    const cellWidth = `${75 / opts.size}%`;
+    const bgColor = '#ffffff';
 
     if (header.length === 0) {
       // header.push(<th key={`${q.path}.l${lineNo}`} style={{ backgroundColor: bgColor, borderBottom: 'solid 1px #F5F7FA' }}>&nbsp;</th>)
@@ -241,25 +244,25 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
               width: cellWidth,
               textAlign: 'center',
               verticalAlign: 'top',
-              backgroundColor: bgColor
+              backgroundColor: bgColor,
             }}
             key={q.path + '.k' + key}
           >
             &nbsp;{ctx.i18nContext.render(value)}&nbsp;
           </th>
-        )
-      })
+        );
+      });
     }
 
     // line.push((<td align="left" style={{ minWidth: '110px', marginRight: '60px', textAlign: 'left', verticalAlign: 'middle', backgroundColor: bgColor }} key={q.path}><span>{ctx.i18nContext.render(q.title)}</span></td>))
     opts.forEach((value: TextMessage, key: string) => {
-      const selected = q.fact.toString() === key
+      const selected = q.fact.toString() === key;
       line.push(
         <td
           onClick={() => {
-            const button = document.getElementById(q.path + '.' + key)
+            const button = document.getElementById(q.path + '.' + key);
             if (button instanceof HTMLElement) {
-              button.click()
+              button.click();
             }
           }}
           align="center"
@@ -267,7 +270,7 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
             width: cellWidth,
             textAlign: 'center',
             verticalAlign: 'middle',
-            backgroundColor: bgColor
+            backgroundColor: bgColor,
           }}
           key={q.path + '.' + key}
         >
@@ -278,17 +281,17 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
             id={q.path + '.' + key}
             key={q.path + '.' + key}
             onChange={(e) => {
-              setValue(key, false)
+              setValue(key, false);
             }}
             onBlur={(e) => {
-              setValue(key, true)
+              setValue(key, true);
             }}
           ></input>
         </td>
-      )
-    })
-    lineNo++
-    items.push(<tr key={`${q.path}.l${lineNo}`}>{line}</tr>)
+      );
+    });
+    lineNo++;
+    items.push(<tr key={`${q.path}.l${lineNo}`}>{line}</tr>);
 
     return (
       <EuiFormFieldset key={question.id}>
@@ -299,21 +302,21 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
           <tbody>{items}</tbody>
         </table>
       </EuiFormFieldset>
-    )
+    );
   }
 
-  function getOptionsQuestionRadio (question: OptionsQuestion): JSX.Element {
-    const opts = new Array<EuiRadioGroupOption>()
+  function getOptionsQuestionRadio(question: OptionsQuestion): JSX.Element {
+    const opts = new Array<EuiRadioGroupOption>();
     question.getOptions(ctx).forEach((v: TextMessage, k: string) => {
       const option: EuiRadioGroupOption = {
         id: question.path + '.' + k,
-        label: ctx.i18nContext.render(v)
-      }
-      opts.push(option)
-    })
+        label: ctx.i18nContext.render(v),
+      };
+      opts.push(option);
+    });
     const selectedId = question.fact.raw
       ? question.path + '.' + question.fact.raw?.toString()
-      : undefined
+      : undefined;
     if (opts.length < 4) {
       return (
         <EuiRadioGroup
@@ -321,14 +324,14 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
           options={opts}
           idSelected={selectedId}
           onChange={(id) => {
-            setValue(id.substring(question.path.length + 1))
+            setValue(id.substring(question.path.length + 1));
           }}
         ></EuiRadioGroup>
-      )
+      );
     } else {
-      const items = new Array<JSX.Element>()
+      const items = new Array<JSX.Element>();
       opts.forEach((opt) => {
-        const key = opt.id
+        const key = opt.id;
         items.push(
           <EuiRadio
             label={opt.label}
@@ -337,17 +340,17 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
             id={question.path + '.' + key}
             key={question.path + '.' + key}
             onChange={(e) => {
-              setValue(key)
+              setValue(key);
             }}
           ></EuiRadio>
-        )
-      })
-      return <span>{items}</span>
+        );
+      });
+      return <span>{items}</span>;
     }
   }
 
-  function getOptionsQuestionSelect (question: OptionsQuestion): JSX.Element {
-    const opts: EuiSelectOption[] = []
+  function getOptionsQuestionSelect(question: OptionsQuestion): JSX.Element {
+    const opts: EuiSelectOption[] = [];
 
     if (
       !question.required ||
@@ -356,18 +359,18 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
     ) {
       const option: EuiSelectOption = {
         value: '',
-        text: ctx.i18nContext.render(ctx.messages.get(OptionsValidator.options_choose))
-      }
-      opts.push(option)
+        text: ctx.i18nContext.render(ctx.messages.get(OptionsValidator.options_choose)),
+      };
+      opts.push(option);
     }
 
     question.getOptions(ctx).forEach((v: TextMessage, k: string) => {
       const option: EuiSelectOption = {
         value: k,
-        text: ctx.i18nContext.render(v)
-      }
-      opts.push(option)
-    })
+        text: ctx.i18nContext.render(v),
+      };
+      opts.push(option);
+    });
 
     return (
       <EuiSelect
@@ -376,25 +379,25 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
         options={opts}
         value={question.fact.raw?.toString()}
         onChange={(e: ChangeEvent<HTMLSelectElement>) => {
-          setValue(e.target.value)
+          setValue(e.target.value);
         }}
       />
-    )
+    );
   }
 
-  function getOptionsQuestionCombo (question: OptionsQuestion): JSX.Element {
-    const opts: Array<EuiComboBoxOptionOption<string>> = []
-    const sel: Array<EuiComboBoxOptionOption<string>> = []
+  function getOptionsQuestionCombo(question: OptionsQuestion): JSX.Element {
+    const opts: Array<EuiComboBoxOptionOption<string>> = [];
+    const sel: Array<EuiComboBoxOptionOption<string>> = [];
     question.getOptions(ctx).forEach((v: TextMessage, k: string) => {
       const option: EuiComboBoxOptionOption<string> = {
         key: k,
-        label: ctx.i18nContext.render(v)
-      }
+        label: ctx.i18nContext.render(v),
+      };
       if (k === question.fact.raw?.toString()) {
-        sel.push(option)
+        sel.push(option);
       }
-      opts.push(option)
-    })
+      opts.push(option);
+    });
     return (
       <EuiComboBox<string>
         key={question.path}
@@ -403,18 +406,18 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
         selectedOptions={sel}
         onChange={(options: Array<EuiComboBoxOptionOption<string>>) => {
           if (options.length > 0 && options[0].key !== undefined) {
-            setValue(options[0].key)
+            setValue(options[0].key);
           } else {
-            setValue('')
+            setValue('');
           }
         }}
       />
-    )
+    );
   }
 
-  function getEditor (question: Question<EvaluatorValue>): JSX.Element {
+  function getEditor(question: Question<EvaluatorValue>): JSX.Element {
     if (question instanceof OpenQuestion) {
-      return getOpenQuestionEditor(question)
+      return getOpenQuestionEditor(question);
     }
     if (question instanceof DateQuestion) {
       return (
@@ -423,7 +426,7 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
           setValue={setValue}
           invalid={invalid}
         ></DateQuestionEditor>
-      )
+      );
     }
     if (question instanceof SuggestionsQuestion) {
       return (
@@ -432,13 +435,13 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
           setValue={setValue}
           invalid={invalid}
         ></SuggestionsQuestionEditor>
-      )
+      );
     }
     if (question instanceof OptionsQuestion) {
-      return getOptionsQuestionEditor(question)
+      return getOptionsQuestionEditor(question);
     }
     if (question instanceof NumericQuestion) {
-      return getNumericQuestionEditor(question)
+      return getNumericQuestionEditor(question);
     }
     if (question instanceof ComplexQuestion) {
       return (
@@ -447,29 +450,29 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
           setValue={setValue}
           invalid={invalid}
         ></ComplexQuestionEditor>
-      )
+      );
     }
     if (question instanceof MultiSelectOptionsQuestion) {
-      console.log('Multi Select Options Question', question)
-      return getMultiQuestionEditor(question)
+      console.log('Multi Select Options Question', question);
+      return getMultiQuestionEditor(question);
     }
-    return <pre>Unsupported Question Type</pre>
+    return <pre>Unsupported Question Type</pre>;
   }
 
   useEffect(() => {
-    setDisplayMode(question.visible ? 'block' : 'none')
-  }, [evalCtx.evaluationId, invalid, question.visible, question.id, displayMode])
+    setDisplayMode(question.visible ? 'block' : 'none');
+  }, [evalCtx.evaluationId, invalid, question.visible, question.id, displayMode]);
 
-  let label = ctx.i18nContext.render(question.title)
+  let label = ctx.i18nContext.render(question.title);
   if (question.required) {
     if (invalid) {
-      label = '○ ' + label
+      label = '○ ' + label;
     } else {
-      label = '● ' + label
+      label = '● ' + label;
     }
   } else {
     if (invalid) {
-      label = '○' + label
+      label = '○' + label;
     }
   }
 
@@ -491,5 +494,5 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
       </EuiFormRow>
       {ctx.childrenForItem(question)}
     </EuiFlexItem>
-  )
-}
+  );
+};
