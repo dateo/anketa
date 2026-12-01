@@ -7,7 +7,6 @@ package-lock.json
 *.yaml
 *.md
 anketa-bsi
-anketa-isms
 data
 catalogs
 questions.json

@@ -16,11 +16,6 @@ export const CATALOGS: CatalogEntry[] = [
     load: async () => catalogFromYaml((await import('../../catalogs/bsi2023.yml?raw')).default),
   },
   {
-    id: 'isms',
-    label: 'Isms',
-    load: async () => catalogFromYaml((await import('../../catalogs/isms.yml?raw')).default),
-  },
-  {
     id: 'test',
     label: 'Test',
     load: async () => TestCatalog.instance,

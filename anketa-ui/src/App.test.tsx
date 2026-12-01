@@ -7,7 +7,7 @@ describe('catalog selection', () => {
   test('the BSI catalog is the demo default', () => {
     expect(DEFAULT_CATALOG_ID).toBe('bsi2023');
     expect(initialCatalogId('')).toBe('bsi2023');
-    expect(initialCatalogId('?catalog=isms')).toBe('isms');
+    expect(initialCatalogId('?catalog=test')).toBe('test');
     expect(initialCatalogId('?catalog=unknown')).toBe('bsi2023');
   });
 

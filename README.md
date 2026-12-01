@@ -14,7 +14,7 @@ in the index.
 | `anketa-ui`      | web UI (React 16 + OpenSearch OUI, built with Vite)                         |
 | `anketa-backend` | API for answers (`/api/facts`), Keycloak settings, metrics; serves the UI   |
 | `catalogs/`      | the catalogs as YAML                                                        |
-| `anketa-bsi`, `anketa-isms` | Python generators that produce the catalogs from source documents |
+| `anketa-bsi`     | Python generator that produces the BSI catalog from the Kompendium         |
 
 ## Quick start
 
@@ -26,7 +26,7 @@ npm run dev        # http://localhost:3000 – opens the BSI 2023 catalog
 ```
 
 Without a backend the UI runs as an anonymous **demo**: no sign-in, answers are kept in the
-browser. Pick another catalog with `?catalog=isms` or `?catalog=test`.
+browser. The built-in test catalog is at `?catalog=test`.
 
 ```bash
 npm test           # all packages (Vitest)

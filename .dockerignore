@@ -5,7 +5,6 @@
 .github
 data
 anketa-bsi
-anketa-isms
 *.md
 .env
 .env.*
