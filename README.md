@@ -2,96 +2,136 @@
 
 # anketa
 
-**anketa** turns questionnaires and audit catalogs into data: a catalog describes
-sections, questions, options, validators and formulas in YAML, the answers are stored
-as _facts_, and formulas decide what is shown, required or derived from other answers.
+**anketa** runs questionnaires that are defined as data. A catalog is a YAML file
+with sections, questions, answer options, validation rules and small formulas. The
+formulas decide which parts of the catalog are shown, based on earlier answers.
 
-It is a TypeScript monorepo: a core library, a web UI and a small backend. The demo and
-the integration test is the **BSI IT-Grundschutz-Kompendium 2023**, about 440 modules whose
-requirements appear once the index says they apply.
+The main example is the German **BSI IT-Grundschutz-Kompendium 2023**. You answer in
+the index which of its 111 modules apply to you, and only those modules appear, with
+their 5,616 requirements in total.
+
+anketa has three parts: a TypeScript library with the catalog model, a web UI, and a
+small backend that stores answers.
 
 ## The name
 
-_Anketa_ (анкета) is the word for a questionnaire or a form to fill in in Russian,
-Bulgarian, Serbian and Ukrainian (in Czech and Polish it is a survey, _ankieta_). It
-comes from the French _enquête_, an inquiry.
+_Anketa_ (анкета) means questionnaire in Russian, Ukrainian, Bulgarian and Serbian.
+Polish has _ankieta_ for a survey. The word comes from the French _enquête_, an
+inquiry.
 
-Both meanings are the job: a form someone fills in, question by question, and an inquiry
-that ends in an assessment.
+## Try it
 
-## What is in it
-
-| Package          | Does                                                                              |
-| ---------------- | --------------------------------------------------------------------------------- |
-| `anketa-core`    | the catalog model, questions, validation, translations and formula evaluation     |
-| `anketa-ui`      | the web UI (React with OpenSearch OUI, built with Vite)                            |
-| `anketa-backend` | the API for answers (`/api/facts`), Keycloak sign-in settings, metrics; serves the UI |
-| `catalogs/`      | the catalogs as YAML                                                              |
-| `anketa-bsi`     | the Python generator that builds `catalogs/bsi2023.yml` from the Kompendium       |
-
-## Catalogs
-
-A catalog is a tree of sections (volume, chapter, sub-chapter), groups, rows and
-matrices with questions as leaves. Every item has an id (letters, digits, single `-` or
-`_`, at most 36 characters) and is addressed by its dotted path, such as
-`index.prozesse.ISMS.anforderungen.ISMS_1`.
-
-| Question type | Holds                                                                                  |
-| ------------- | -------------------------------------------------------------------------------------- |
-| open          | text, checked by validators: e-mail, name, URL, IPv4, CIDR, private networks, VLAN, MAC, phone, markdown |
-| numeric, date | a number or a date, with limits                                                        |
-| options       | one choice; Likert scales and yes/no are options too                                    |
-| multi-select  | several choices                                                                         |
-| suggestions   | free text with proposals                                                               |
-| complex       | structured values: links, users, locations                                             |
-
-Texts and options are translation keys with messages per language. The UI switches
-between German and English and falls back to the default language.
-
-Formulas are written in braces, for example
-`visible: '{index.prozesse.ISMS.anforderungen.ISMS_1.value > 0}'`. They are
-JavaScript-like expressions, parsed with [jsep](https://github.com/EricSmekens/jsep)
-and interpreted, never run as code: they read answers (`<path>.value`) but cannot reach
-prototypes or globals. They are evaluated in dependency order across the catalog.
-
-`catalogFromYaml(text)` from `anketa-core` loads a catalog; `catalog.save()` gives the
-same structure back.
-
-## Quick start
-
-Node.js 22.12 or newer (`.nvmrc` says 24):
+You need Node.js 22.12 or newer.
 
 ```sh
 npm ci
-npm run dev        # http://localhost:3000 opens the BSI 2023 catalog
+npm run dev
 ```
 
-Without a backend the UI runs as an anonymous **demo**: nobody signs in and the answers
-stay in the browser. `?catalog=test` opens the small built-in test catalog.
+Open http://localhost:3000. The BSI catalog loads. Without a backend, the app runs
+in demo mode: there is no sign-in, and answers are saved in your browser only.
+`?catalog=test` in the address bar opens a small test catalog instead.
 
-### The backend
+## Repository layout
+
+| Path             | Contents                                                              |
+| ---------------- | --------------------------------------------------------------------- |
+| `anketa-core`    | catalog model, question types, validation, translations, formulas     |
+| `anketa-ui`      | web UI, built with React, OpenSearch OUI and Vite                     |
+| `anketa-backend` | API for answers, sign-in settings for the UI, metrics; serves the UI  |
+| `catalogs`       | catalogs as YAML                                                      |
+| `anketa-bsi`     | Python script that builds `catalogs/bsi2023.yml` from the BSI sources |
+
+## Catalogs
+
+A catalog is a tree. Sections (volume, chapter, sub-chapter) contain groups, rows,
+matrices and questions. Each item has an id of letters and digits, joined by single
+`-` or `_`, at most 36 characters long. An item is addressed by the ids on its path,
+for example `index.prozesse.ISMS.anforderungen.ISMS_1`.
+
+Question types:
+
+- free text, optionally checked as e-mail address, name, URL, IPv4 address, CIDR
+  range, private network, VLAN, MAC address, phone number or Markdown
+- number, date
+- single choice, including yes/no and Likert scales
+- multiple choice
+- free text with suggestions
+- structured values: a link, a person or a location
+
+Titles and option labels can carry one text per language. The UI switches between
+German and English.
+
+### Formulas
+
+A formula is written in braces:
+
+```yaml
+visible: '{index.prozesse.ISMS.anforderungen.ISMS_1.value > 0}'
+```
+
+The syntax is a subset of JavaScript expressions. anketa parses formulas with
+[jsep](https://github.com/EricSmekens/jsep) and evaluates them itself; it never runs
+them as JavaScript. A formula can read answers (`<path>.value`) but cannot reach
+prototypes or global objects. When formulas depend on each other, they are evaluated
+in order.
+
+### Loading a catalog in code
+
+```ts
+import { catalogFromYaml } from 'anketa-core';
+
+const catalog = catalogFromYaml(yamlText);
+const data = catalog.save(); // the same structure, ready to store
+```
+
+### Rebuilding the BSI catalog
+
+```sh
+cd anketa-bsi
+pip install -r requirements.txt
+python create_catalog.py   # writes ../catalogs/bsi2023.yml
+```
+
+## Backend
 
 ```sh
 npm run build
-ANKETA_ALLOW_ANONYMOUS=true node anketa-backend/dist/index.js   # http://localhost:3001
+ANKETA_ALLOW_ANONYMOUS=true node anketa-backend/dist/index.js
 ```
 
-| Variable                                               | Meaning                                                                                  |
-| ------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| `PORT`                                                 | port, 3001 by default                                                                    |
-| `KEYCLOAK_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_CLIENT_ID` | sign-in for the UI and the bearer-token check for `/api/facts`; unset means demo mode     |
-| `ANKETA_ALLOW_ANONYMOUS`                               | `true` opens `/api/facts` without Keycloak, for demos only; otherwise it answers 503      |
-| `UI_DIR`                                               | the built UI to serve, `anketa-ui/dist` by default                                       |
-| `SENTRY_DSN`                                           | optional error reporting                                                                 |
-| `TLS_KEY_FILE`, `TLS_CERT_FILE`                        | serve HTTPS directly; usually TLS ends at the ingress                                    |
+The backend listens on port 3001 and serves the built UI as well.
 
-Endpoints: `GET`/`PUT`/`DELETE /api/facts/:path`, `GET /api/keycloak.json`,
-`GET /healthz` and `GET /metrics` for Prometheus. During `npm run dev` the UI forwards
-`/api` to `ANKETA_BACKEND_URL` (`http://localhost:3001` by default).
+| Endpoint                         | Purpose                                         |
+| -------------------------------- | ----------------------------------------------- |
+| `GET`, `PUT`, `DELETE /api/facts/:path` | read, store and delete the answer for an item |
+| `GET /api/keycloak.json`         | Keycloak settings for the UI                    |
+| `GET /healthz`                   | health check                                    |
+| `GET /metrics`                   | Prometheus metrics                              |
 
-The UI build reads `VITE_SENTRY_DSN` (optional), `VITE_DEFAULT_CATALOG` and
-`VITE_PLANTUML_URL`. Without a PlantUML server, `plantuml` code blocks stay code, so no
-content leaves the browser.
+Answers are kept in memory for now and are lost on restart.
+
+### Configuration
+
+| Variable                                               | Effect                                                                                       |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| `PORT`                                                 | port, default 3001                                                                           |
+| `KEYCLOAK_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_CLIENT_ID` | users sign in with Keycloak, and `/api/facts` requires their token. Unset: the UI runs in demo mode |
+| `ANKETA_ALLOW_ANONYMOUS`                               | `true` allows `/api/facts` without Keycloak. Use it for demos only. Otherwise the API answers 503 |
+| `UI_DIR`                                               | directory of the built UI, default `anketa-ui/dist`                                          |
+| `SENTRY_DSN`                                           | send errors to Sentry                                                                        |
+| `TLS_KEY_FILE`, `TLS_CERT_FILE`                        | serve HTTPS directly instead of behind a proxy                                               |
+
+The UI reads these at build time:
+
+| Variable               | Effect                                                                                             |
+| ---------------------- | -------------------------------------------------------------------------------------------------- |
+| `VITE_DEFAULT_CATALOG` | catalog to open first, default `bsi2023`                                                           |
+| `VITE_SENTRY_DSN`      | send browser errors to Sentry                                                                      |
+| `VITE_PLANTUML_URL`    | PlantUML server for diagrams in texts. Unset: diagrams are shown as code and nothing is sent anywhere |
+
+`npm run dev` forwards `/api` to `http://localhost:3001`; set `ANKETA_BACKEND_URL` to
+use another address.
 
 ### Docker
 
@@ -100,46 +140,41 @@ docker build -t anketa .
 docker run -p 3001:3001 -e ANKETA_ALLOW_ANONYMOUS=true anketa
 ```
 
-### Regenerating the BSI catalog
-
-```sh
-cd anketa-bsi
-pip install -r requirements.txt
-python create_catalog.py      # writes ../catalogs/bsi2023.yml
-```
-
 ## Development
 
 ```sh
-npm test           # Vitest, all packages
-npm run lint       # ESLint
-npm run typecheck  # tsc, all packages
-npm run format     # Prettier
-npm run check      # format check, lint, typecheck and tests, as CI runs them
+npm test            # tests of all packages (Vitest)
+npm run lint        # ESLint
+npm run typecheck   # TypeScript
+npm run format      # Prettier
+npm run check       # all of the above, as in CI
 ```
 
-On GitHub, `.github/workflows/ci.yml` runs the checks on Node 22 and 24 for every push
-and pull request, builds the UI and the backend, audits the production dependencies,
-compiles the catalog generator and builds the Docker image.
+GitHub Actions runs `npm run check` on Node 22 and 24 for every push and pull
+request. It also builds the UI, the backend and the Docker image, and checks the
+production dependencies for known vulnerabilities.
 
 ## Status
 
-Early. Working:
+anketa is at an early stage.
 
-- the catalog model with sections, matrices, questions, validators and translations
-- formula evaluation in dependency order, without running catalog code
-- the BSI 2023 catalog: loading, lossless round trip, visibility of modules by the index
-- the web UI with the catalog tree, editors for every question type, German and English
-- the demo mode without a backend; answers kept in the browser
-- the backend API for answers with Keycloak tokens, health and metrics
+Working now:
 
-Next:
+- catalogs with sections, matrices, all question types listed above, validation and
+  translations
+- formulas, evaluated in dependency order
+- the BSI 2023 catalog, covered by tests
+- the web UI with the catalog tree and an editor for each question type
+- demo mode without a backend
+- the backend API with Keycloak sign-in
 
-- a persistent store for answers (the backend keeps them in memory)
-- the UI saving to the backend instead of the browser
-- catalogs for further standards (ISO/IEC 27001, TISAX)
-- tracking maturity, protection requirements, responsibilities and roles
-- assets, document links with versions and validity, and risk management
+Planned:
+
+- a database for answers
+- saving answers from the UI to the backend
+- catalogs for more standards, such as ISO/IEC 27001 and TISAX
+- maturity levels, protection requirements, responsibilities and roles
+- assets, documents with versions and expiry dates, and risk management
 
 ## License
 
