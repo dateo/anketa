@@ -137,11 +137,19 @@ function evaluateMember (node: jsep.MemberExpression, context: object): any {
   } else {
     key = (node.property as jsep.Identifier).name
   }
-  if (/^__proto__|prototype|constructor$/.test(key)) {
+  if (forbiddenMember.test(`${key}`)) {
     throw Error(`Access to member "${key}" disallowed.`)
+  }
+  if (object === null || object === undefined) {
+    return [object, undefined]
   }
   return [object, object[key]]
 }
+
+// Members that lead to the Function constructor or the prototype chain. (The
+// former /^__proto__|prototype|constructor$/ was meant the same way but its
+// anchors only applied to the first and last alternative.)
+const forbiddenMember = /^(?:__.*__|constructor|prototype)$/
 
 function evaluate (_node: jsep.Expression, context: any): any {
   const node = _node as AnyExpression
@@ -151,6 +159,13 @@ function evaluate (_node: jsep.Expression, context: any): any {
       return evaluateArray(node.elements, context)
 
     case 'BinaryExpression':
+      // jsep reports && and || as binary expressions; keep JavaScript's short-circuit
+      if (node.operator === '&&') {
+        return evaluate(node.left, context) && evaluate(node.right, context)
+      }
+      if (node.operator === '||') {
+        return evaluate(node.left, context) || evaluate(node.right, context)
+      }
       return binops[node.operator](evaluate(node.left, context), evaluate(node.right, context))
 
     case 'CallExpression':
@@ -172,7 +187,10 @@ function evaluate (_node: jsep.Expression, context: any): any {
         : evaluate(node.alternate, context)
 
     case 'Identifier':
-      return context[node.name]
+      // only the variables handed in, never inherited members like `constructor`
+      return context !== null && typeof context === 'object' && Object.prototype.hasOwnProperty.call(context, node.name)
+        ? context[node.name]
+        : undefined
 
     case 'Literal':
       return node.value
@@ -305,7 +323,69 @@ function addBinaryOp (operator: string, precedenceOrFn: number | binaryCallback,
   }
 }
 
+/**
+ * The dotted paths a formula reads, e.g. `a.b.c` for `a.b.c > 1` and for
+ * `a.b.c.includes(x)` (the called method itself is not a dependency).
+ * Bare identifiers are not dependencies; only member paths name catalog values.
+ */
+function formulaDependencies (expression: jsep.Expression): string[] {
+  const result: string[] = []
+  const memberPath = (node: jsep.Expression): string[] | undefined => {
+    if (node.type === 'Identifier') {
+      return [(node as jsep.Identifier).name]
+    }
+    if (node.type === 'MemberExpression') {
+      const m = node as jsep.MemberExpression
+      if (m.computed) {
+        return undefined
+      }
+      const head = memberPath(m.object)
+      return head === undefined ? undefined : [...head, (m.property as jsep.Identifier).name]
+    }
+    return undefined
+  }
+  const visit = (node: jsep.Expression | null | undefined, isCallee: boolean): void => {
+    if (node === null || node === undefined || typeof node !== 'object') {
+      return
+    }
+    if (node.type === 'MemberExpression') {
+      const path = memberPath(node)
+      if (path !== undefined) {
+        if (isCallee) {
+          path.pop()
+        }
+        if (path.length > 1 || (path.length === 1 && isCallee)) {
+          result.push(path.join('.'))
+        }
+        return
+      }
+      const m = node as jsep.MemberExpression
+      visit(m.object, false)
+      visit(m.property, false)
+      return
+    }
+    if (node.type === 'CallExpression') {
+      const c = node as jsep.CallExpression
+      visit(c.callee, true)
+      c.arguments.forEach((a) => { visit(a, false) })
+      return
+    }
+    for (const key of ['left', 'right', 'argument', 'test', 'consequent', 'alternate']) {
+      visit((node as any)[key], false)
+    }
+    for (const key of ['elements', 'body']) {
+      const list = (node as any)[key]
+      if (Array.isArray(list)) {
+        list.forEach((e: jsep.Expression) => { visit(e, false) })
+      }
+    }
+  }
+  visit(expression, false)
+  return [...new Set(result)]
+}
+
 export {
+  formulaDependencies,
   addBinaryOp,
   // compileAsync,
   addUnaryOp,

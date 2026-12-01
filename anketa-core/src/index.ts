@@ -83,6 +83,7 @@ export { Action } from './action';
 export { AuditCatalog } from './audit_catalog';
 export { ItemObject } from './base/item_object';
 export { CatalogObject } from './catalog_object';
+export { catalogFromObject, catalogFromYaml, registerDefaultComplexTypes } from './catalog_loader';
 export { Form, Generic, Link, User, Location } from './complex';
 export { ComplexQuestion } from './complex_question';
 export { DateQuestion } from './date_question';
@@ -98,7 +99,8 @@ export { ScaleQuestion } from './scale_question';
 export { SuggestionsQuestion } from './suggestions_question';
 export { type Catalog } from './types';
 export { MultiSelectOptionsQuestion } from './multiselect_options_question';
-export { CommentQuestion, CommentTypes } from './comment_question';
+export { CommentQuestion } from './comment_question';
+export type { CommentTypes, CommentValues } from './comment_question';
 
 export { cloneItem, itemFromAny } from './item_factory';
 

@@ -74,7 +74,10 @@ export class Section extends Group {
   public read (o: any): this {
     super.read(o)
     if (Object.prototype.hasOwnProperty.call(o, 'sectionType') && (o.sectionType !== undefined)) {
-      this.sectionType = o.sectionType as SectionType
+      // catalogs store the name ("Chapter"); the enum is numeric
+      this.sectionType = typeof o.sectionType === 'string'
+        ? (SectionType[o.sectionType as keyof typeof SectionType] ?? SectionType.Generic)
+        : o.sectionType as SectionType
     } else {
       this.sectionType = SectionType.Generic
     }

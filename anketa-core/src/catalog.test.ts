@@ -1,4 +1,4 @@
-import { dump as ymlDump } from 'js-yaml'
+import { stringify as ymlDump } from 'yaml'
 import { PATH_SEPARATOR } from './base/const'
 import { CatalogObject } from './catalog_object'
 import { DefaultCatalog } from './default_catalog'

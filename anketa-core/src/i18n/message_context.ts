@@ -1,3 +1,4 @@
+/// <reference path="../types/moment-locales.d.ts" />
 import moment, { type Moment } from 'moment'
 import Mustache from 'mustache'
 import { type FactValue } from '../base'

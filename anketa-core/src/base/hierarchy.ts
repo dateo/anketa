@@ -380,23 +380,23 @@ export class HierarchyObjectMap implements HierarchyObjectCollection {
     return this.getFlatMap().size
   }
 
-  entries (): IterableIterator<[string, Hierarchical]> {
+  entries (): MapIterator<[string, Hierarchical]> {
     return this.items.entries()
   }
 
-  keys (): IterableIterator<string> {
+  keys (): MapIterator<string> {
     return this.items.keys()
   }
 
-  pathes (): IterableIterator<string> {
+  pathes (): MapIterator<string> {
     return this.getFlatMap().keys()
   }
 
-  values (): IterableIterator<Hierarchical> {
+  values (): MapIterator<Hierarchical> {
     return this.items.values()
   }
 
-  [Symbol.iterator] (): IterableIterator<[string, Hierarchical]> {
+  [Symbol.iterator] (): MapIterator<[string, Hierarchical]> {
     return this.items[Symbol.iterator]()
   }
 

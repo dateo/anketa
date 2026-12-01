@@ -1,5 +1,3 @@
-import type jsep from 'jsep'
-import { VM as VM2, type VMScript } from 'vm2'
 import { Evaluator, type EvaluatorValue } from '../base/evaluator'
 import { type Hierarchical, type Item } from '../base/types'
 import { CatalogObject } from '../catalog_object'
@@ -15,7 +13,6 @@ export class ExecutionContext {
   readonly messages: MessageCollection
   cacheToken: number = 0
   evaluationId: number = 0
-  readonly vm?: VM2
 
   // hold what every you additionaly need here
   custom: any
@@ -34,14 +31,6 @@ export class ExecutionContext {
       this.messages = messages
     } else {
       this.messages = MessageCollection.Global
-    }
-    if (typeof process === 'object') {
-      // see: https://github.com/patriksimek/vm2#nodevm
-      this.vm = new VM2({
-        timeout: 1000,
-        allowAsync: false,
-        sandbox: {}
-      })
     }
     this.evaluate()
   }
@@ -102,7 +91,6 @@ export class ExecutionContext {
       if (item instanceof QuestionObject) {
         if (item.factEvaluator instanceof Evaluator) {
           toResolveEvaluators[id + '.value'] = item.factEvaluator
-          resolved[id + '.value'] = undefined
           resolved[id + '.old'] = item.fact.raw
           // debug('EVAL', id, item.factEvaluator.formula)
         } else {
@@ -130,46 +118,43 @@ export class ExecutionContext {
       // iterate attributes...
     })
 
-    let nResolved = 0
-    do {
-      nResolved = 0
-      const deepened = this.deepen(resolved)
-      for (const k in toResolveEvaluators) {
-        const evaluator = toResolveEvaluators[k] as Evaluator<EvaluatorValue>
-        const openResolves = getOpenResolves(evaluator.dependencies)
+    // Resolve in dependency order: an evaluator runs once everything it reads
+    // is resolved. What is left when no progress is made (cycles, paths that do
+    // not exist) is evaluated once with what is known, as before.
+    const runEvaluator = (k: string, deepened: any): void => {
+      const evaluator = toResolveEvaluators[k] as Evaluator<EvaluatorValue>
+      let result
+      try {
+        result = evaluate(evaluator.script, deepened)
+      } catch (e) {
+        console.debug('eval', k, e)
+        result = undefined
+      }
+      resolved[k] = result
+      setPath(deepened, k.split('.'), result)
+      evaluator.setter(result)
+      // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
+      delete toResolveEvaluators[k]
+    }
 
-        if ((!openResolves) || (openResolves.length === 0)) {
-          let result
-          try {
-            if (typeof process === 'object') {
-              for (const k in deepened) {
-                (this.vm as VM2).setGlobal(k, deepened[k])
-              }
-              result = (this.vm as VM2).run(evaluator.script as VMScript)
-            } else {
-              result = evaluate(evaluator.script as jsep.Expression, deepened)
-            }
-          } catch (e) {
-            console.debug('eval', e)
-            result = undefined
-          }
-          const path = k.split('.')
-          let target = deepened
-          for (let i = 0; i < path.length; i++) {
-            target = target[path[i]]
-          }
-          target = result
-          resolved[k] = result
-          // console.trace('RESULT', k, result)
-          if (toResolveEvaluators[k] instanceof Evaluator) {
-            toResolveEvaluators[k].setter(resolved[k])
-          }
-          nResolved++
-          // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
-          delete toResolveEvaluators[k]
+    let progress = true
+    while (progress && Object.keys(toResolveEvaluators).length > 0) {
+      progress = false
+      const deepened = this.deepen(resolved)
+      for (const k of Object.keys(toResolveEvaluators)) {
+        const evaluator = toResolveEvaluators[k] as Evaluator<EvaluatorValue>
+        if (getOpenResolves(evaluator.dependencies).length === 0) {
+          runEvaluator(k, deepened)
+          progress = true
         }
       }
-    } while ((toResolveEvaluators.length > 0) && (nResolved > 0))
+    }
+    if (Object.keys(toResolveEvaluators).length > 0) {
+      const deepened = this.deepen(resolved)
+      for (const k of Object.keys(toResolveEvaluators)) {
+        runEvaluator(k, deepened)
+      }
+    }
 
     // console.trace('toResolve', toResolveEvaluators, resolved)
     this.evaluationId++
@@ -179,4 +164,15 @@ export class ExecutionContext {
       }
     })
   }
+}
+
+function setPath (target: any, path: string[], value: unknown): void {
+  let node = target
+  for (let i = 0; i < path.length - 1; i++) {
+    if (node[path[i]] === null || typeof node[path[i]] !== 'object') {
+      node[path[i]] = {}
+    }
+    node = node[path[i]]
+  }
+  node[path[path.length - 1]] = value
 }

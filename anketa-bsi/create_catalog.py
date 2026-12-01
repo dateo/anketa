@@ -419,33 +419,6 @@ def str_presenter(dumper, data):
 yaml.add_representer(str, str_presenter)
 yaml.default_flow_style = False
 
-with open('../bsi2023.yml', 'w') as f:
+with open('../catalogs/bsi2023.yml', 'w') as f:
     f.write(yaml.dump(catalog, sort_keys=False,
             allow_unicode=True, width=100000, line_break='\n'))
-
-
-with open('../anketa-ui/src/bsi2023.ts', 'w') as f:
-    f.write('import { CatalogObject, ComplexFactory, Translation, Link, User } from \'anketa-core\'\n')
-    f.write('import { load as ymlLoad } from \'js-yaml\'\n')
-    f.write('export class Bsi2023Catalog extends CatalogObject {\n')
-    f.write('  private static _instance: Bsi2023Catalog\n\n')
-
-    f.write('  constructor () {\n')
-    f.write(
-        '    super(\'bsi2023\', new Translation(\'de\', \'BSI Katalog 2023 Edition\'))\n')
-    f.write('  }\n\n')
-
-    f.write('  public static get instance (): Bsi2023Catalog {\n')
-    f.write('    if (Bsi2023Catalog._instance !== undefined) {\n')
-    f.write('      ComplexFactory.registerClass({ name: \'Link\', Constructor: Link as new (init?: any) => Link, form: Link.getForm })\n')
-    f.write('      ComplexFactory.registerClass({ name: \'User\', Constructor: User as new (init?: any) => User, form: User.getForm })\n')
-    f.write('      return Bsi2023Catalog._instance\n')
-    f.write('    }\n')
-    f.write('    /* eslint-disable no-useless-escape */\n')
-    f.write('    const src = `' + yaml.dump(catalog, sort_keys=False,
-            allow_unicode=True, width=100000, line_break='\n') + '`\n')
-    f.write('    Bsi2023Catalog._instance = new Bsi2023Catalog()\n')
-    f.write('    Bsi2023Catalog._instance.read(ymlLoad(src))\n')
-    f.write('    return Bsi2023Catalog._instance\n')
-    f.write('  }\n')
-    f.write('}\n')
