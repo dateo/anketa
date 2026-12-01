@@ -14,6 +14,10 @@ import '../index';
 import { afterEach, vi } from 'vitest';
 import { builtinMessages, DEFAULT_NOW, parseCase, runCase } from './conformance';
 
+// Date methods in formulas (getFullYear, ...) use the local time zone in
+// JavaScript; the suite is defined in UTC.
+process.env.TZ = 'UTC';
+
 const dir = process.env.ANKETA_CONFORMANCE;
 const write = process.env.ANKETA_CONFORMANCE_WRITE === '1';
 const cases = dir
