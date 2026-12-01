@@ -1,7 +1,6 @@
 import type jsep from 'jsep';
 import { formulaDependencies, parse } from '../runtime/parser';
 import { type ComplexType } from './complex';
-import { PATH_SEPARATOR } from './const';
 import { type Fact } from './fact';
 import { type Serializable } from './serializable';
 
@@ -67,7 +66,6 @@ export class Evaluator<T extends EvaluatorValue> implements Serializable {
   }
 
   public read(o: any): this {
-    // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
     o = `${o}`;
     if (o.length > 1 && o[0] === '{' && o[o.length - 1] === '}') {
       o = o.substring(1, o.length - 1);
@@ -121,10 +119,9 @@ export class FactEvaluator<T extends EvaluatorValue> extends Evaluator<T> {
       throw new Error('Evaluator holds incompatible type');
     };
     const setter = (newVal: EvaluatorValue): void => {
+      // values a fact cannot hold (objects) are ignored
       if (this.isEvaluatorValue(newVal)) {
         fact.raw = this.asEvaluatorValue(newVal);
-      } else {
-        console.debug('NON-SETTER', newVal, fact.raw, typeof newVal);
       }
     };
     super(formula, getter, setter);

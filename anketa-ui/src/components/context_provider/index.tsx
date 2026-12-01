@@ -74,7 +74,6 @@ export class AnketaEuiContext extends ExecutionContext {
   }
 
   public onAction(action: Action): void {
-    console.debug('Action triggered', action.id);
     this.notifyAction(action);
   }
 

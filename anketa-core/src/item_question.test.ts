@@ -1,5 +1,3 @@
-/* eslint-disable no-new */
-
 import { ItemType } from './base';
 import { CatalogObject } from './catalog_object';
 import { Group } from './group';

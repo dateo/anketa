@@ -26,7 +26,6 @@ export abstract class ItemObject
   constructor(id: string, type: ItemType, title: TextMessage) {
     super(id);
     if (!validText(title)) {
-      // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
       throw new Error(`invalid title path '${title}'`);
     }
     this._type = type;
@@ -200,12 +199,10 @@ export abstract class ItemObject
 
   public factsToObject(root?: Item, deepen?: boolean): any {
     if (!root) {
-      console.debug('[anketa-core//factsToObject] No root provided, setting root to this');
       root = this as Item;
     }
 
     const convert = (obj: any): any => {
-      console.debug('[anketa-core//factsToObject] Converting object:', obj);
       const result = {} as any;
 
       const eachKeyValue = (obj: any, fun: (key: string, value: any) => void): void => {
@@ -218,7 +215,6 @@ export abstract class ItemObject
 
       eachKeyValue(obj, (namespace: string, value: any) => {
         const parts = namespace.split('.');
-        console.debug('[anketa-core//factsToObject] Parts from splitting:', parts);
         const last = parts.pop();
         if (last) {
           let node = result;
@@ -229,7 +225,6 @@ export abstract class ItemObject
         }
       });
 
-      console.debug('[anketa-core//factsToObject] Converted object:', result);
       return result;
     };
 
@@ -239,35 +234,23 @@ export abstract class ItemObject
       let fact: Fact<any> | undefined;
 
       if (item instanceof ItemObject && item.type === ItemType.Question) {
-        console.debug(
-          '[anketa-core//factsToObject] Item is an ItemObject with type Question:',
-          item
-        );
         fact = (item as any).fact as Fact<any>;
       } else if (Object.prototype.hasOwnProperty.call(item, 'fact')) {
-        console.debug('[anketa-core//factsToObject] Item has a fact property:', item);
         fact = (item as any).fact as Fact<any>;
       } else if (Object.prototype.hasOwnProperty.call(item, '_fact')) {
-        console.debug('[anketa-core//factsToObject] Item has a _fact property:', item);
         fact = (item as any)._fact as Fact<any>;
       }
 
       if (fact) {
         const id = item.path.split('.')[0];
         const correctPath = item.path.replace(`${id}.`, '');
-        console.debug('[anketa-core//factsToObject] Fact found for item:', {
-          path: correctPath,
-          substring: item.path.substring(this.id.length + 1),
-        });
         result[correctPath] = fact.save();
       }
     });
 
     if (deepen) {
-      console.debug('[anketa-core//factsToObject] Deepening result');
       return convert(result);
     } else {
-      console.debug('[anketa-core//factsToObject] Result without deepening:', result);
       return result;
     }
   }

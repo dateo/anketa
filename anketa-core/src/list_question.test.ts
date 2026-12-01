@@ -12,7 +12,7 @@ describe('testing ListQuestion class ', () => {
     ]);
     const question = new ListQuestion('question', 'question.one.title');
     expect(question.questionType).toBe(QuestionType.List);
-    // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
+
     expect(`${question.title}`).toBe('Question One');
     let ctx = new I18nContext('de-DE');
     expect(ctx.render(question.title)).toBe('Frage eins');

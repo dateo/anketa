@@ -12,7 +12,7 @@ describe('testing OpenQuestion class ', () => {
     ]);
     const question = new OpenQuestion('question', 'question.one.title');
     expect(question.questionType).toBe(QuestionType.Open);
-    // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
+
     expect(`${question.title}`).toBe('Question One');
     let ctx = new I18nContext('de-DE');
     expect(ctx.render(question.title)).toBe('Frage eins');

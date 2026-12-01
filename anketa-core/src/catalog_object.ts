@@ -25,9 +25,7 @@ export class CatalogObject extends ItemObject implements Catalog {
       if (isQuestion(item)) {
         this.store
           .set(item.path, item.fact)
-          .then(() => {
-            console.debug('store', item.path);
-          })
+          .then(() => {})
           .catch((reason) => {
             console.error(reason);
           });

@@ -9,7 +9,6 @@ export interface CatalogTypeRegistrationInfo {
   instance: Catalog;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class CatalogFactory {
   private static readonly registeredCatalogs = new Map<string, CatalogTypeRegistrationInfo>();
 

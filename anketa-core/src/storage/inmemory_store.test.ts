@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import { NumberFact, type Fact } from '../base';
 import { type PushMessage } from '../pubsub';
 import { InMemoryStore } from './inmemory_store';

@@ -1,5 +1,3 @@
-/* eslint-disable */
-
 import { HierarchyObject } from '../base';
 import { DateQuestion } from '../date_question';
 import { DefaultCatalog } from '../default_catalog';

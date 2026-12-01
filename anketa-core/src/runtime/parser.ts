@@ -8,7 +8,6 @@ const jespResolverPlugin = {
       'gobble-token',
       function jespResolverPlugin(this: any, env: { node?: jsep.Expression }) {
         if (this.char === '@') {
-          // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
           let path = '';
           this.index++;
           while (
@@ -17,7 +16,6 @@ const jespResolverPlugin = {
               (this.char >= 'a' && this.char <= 'z') ||
               (this.char >= 'A' && this.char <= 'Z'))
           ) {
-            // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
             path += this.char;
             this.index++;
           }
@@ -80,11 +78,11 @@ const binops = {
   '&': function (a: any, b: any) {
     return a & b;
   },
-  // eslint-disable-next-line eqeqeq
+
   '==': function (a: any, b: any) {
     return a == b;
   }, // jshint ignore:line
-  // eslint-disable-next-line eqeqeq
+
   '!=': function (a: any, b: any) {
     return a != b;
   }, // jshint ignore:line
@@ -115,7 +113,7 @@ const binops = {
   '>>>': function (a: any, b: any) {
     return a >>> b;
   },
-  // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
+
   '+': function (a: any, b: any) {
     return a + b;
   },

@@ -37,11 +37,9 @@ export function factsRouter(store: Storage): Router {
   router.put('/:path', async (req: Request<{ path: string }>, res: Response) => {
     const body = req.body as { value?: unknown; timestamp?: unknown } | undefined;
     if (body === undefined || !isFactValue(body.value)) {
-      res
-        .status(400)
-        .json({
-          error: 'expected {"value": string | number | boolean | array, "timestamp"?: number}',
-        });
+      res.status(400).json({
+        error: 'expected {"value": string | number | boolean | array, "timestamp"?: number}',
+      });
       return;
     }
     const fact = new Fact();

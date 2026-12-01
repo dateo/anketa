@@ -104,7 +104,7 @@ export class ExecutionContext {
           continue;
         }
         if (value instanceof Evaluator) {
-          let evalId = id;
+          let evalId: string;
           if (key.endsWith('Evaluator')) {
             evalId = id + '.' + key.substring(0, key.length - 9);
             resolved[evalId] = value.getter();
@@ -127,13 +127,12 @@ export class ExecutionContext {
       try {
         result = evaluate(evaluator.script, deepened);
       } catch (e) {
-        console.debug('eval', k, e);
         result = undefined;
       }
       resolved[k] = result;
       setPath(deepened, k.split('.'), result);
       evaluator.setter(result);
-      // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
+
       delete toResolveEvaluators[k];
     };
 

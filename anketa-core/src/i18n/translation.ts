@@ -10,13 +10,11 @@ export class Translation implements Serializable {
   }
 
   read(o: any): void {
-    /* eslint-disable no-unreachable-loop */
     for (const lang in o) {
       this.language = lang.toLowerCase();
       this.message = o[lang];
       return;
     }
-    /* eslint-enable no-unreachable-loop */
   }
 
   save(): any {

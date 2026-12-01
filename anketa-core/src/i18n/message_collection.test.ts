@@ -1,4 +1,3 @@
-/* eslint-disable */
 import { MessageCollection } from './message_context';
 
 describe('testing MessageCollection class ', () => {

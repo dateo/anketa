@@ -138,7 +138,7 @@ export class Fact<T extends EvaluatorValue> implements Serializable, FactChangeE
     if (this.raw instanceof Date) {
       return this.raw.toISOString();
     }
-    // eslint-disable-next-line @typescript-eslint/no-base-to-string
+
     if (Object.prototype.hasOwnProperty.call(this.raw, 'toString')) {
       return this.raw.toString();
     }

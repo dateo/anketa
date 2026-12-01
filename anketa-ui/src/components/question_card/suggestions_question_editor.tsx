@@ -110,10 +110,8 @@ export const SuggestionsQuestionEditor = ({
       onCreateOption={onCreateOption}
       onChange={(options: Array<EuiComboBoxOptionOption<string>>) => {
         if (options.length > 0 && options[0].label !== undefined) {
-          console.log('Suggest On Change', options[0]);
           setValue(options[0].label);
         } else {
-          console.log('Suggest On Change', 'EMPTY');
           setValue('');
         }
       }}

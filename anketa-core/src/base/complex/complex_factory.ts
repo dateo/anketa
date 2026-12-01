@@ -10,7 +10,6 @@ export interface ComplexTypeRegistrationInfo {
   form: GetFormFunction;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class ComplexFactory {
   private static readonly registeredClasses = new Map<string, ComplexTypeRegistrationInfo>();
 

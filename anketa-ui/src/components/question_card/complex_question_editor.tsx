@@ -50,7 +50,6 @@ export const ComplexQuestionEditor = ({
       const rawObject = {} as any;
       subCatalog.children.forAny((item: Hierarchical) => {
         if (isQuestion(item)) {
-          console.log('complex', item.path, item.fact);
           if (item.fact?.raw) {
             rawObject[item.id] = item.fact?.raw;
           }

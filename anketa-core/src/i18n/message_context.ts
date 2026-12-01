@@ -1,4 +1,3 @@
-/// <reference path="../types/moment-locales.d.ts" />
 import moment, { type Moment } from 'moment';
 import Mustache from 'mustache';
 import { type FactValue } from '../base';
@@ -182,9 +181,8 @@ export class I18nContext {
 
   delete(key: string): boolean {
     if (Object.prototype.hasOwnProperty.call(this.view, key)) {
-      /* eslint-disable @typescript-eslint/no-dynamic-delete */
       delete this.view[key];
-      /* eslint-enable @typescript-eslint/no-dynamic-delete */
+
       this.size--;
       return true;
     }
@@ -447,11 +445,9 @@ export class Message implements Identifiable, Serializable {
     }
     // return first available
     if (this.translations.size === 1) {
-      /* eslint-disable no-unreachable-loop */
       for (val in this.translations) {
         return val;
       }
-      /* eslint-enable no-unreachable-loop */
     }
     throw new Error('could not get translation');
   }

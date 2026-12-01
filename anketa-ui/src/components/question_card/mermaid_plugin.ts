@@ -51,12 +51,10 @@ export function remarkMermaidPlugin(pluginOptions: any): any {
       node.value = '';
       // node.innerHtml = '<pre><code class="hljs language-mermaid">' + (value as string) + '</code></pre>'
 
-      console.log('mermaid code', id, node);
       mermaid
         .render(id, value)
         .then((renderResult: any) => {
           const target = document.getElementById(id + '_t');
-          console.log('Mermaid Render', renderResult, target);
           if (target && renderResult) {
             target.innerHTML = renderResult.svg;
           }

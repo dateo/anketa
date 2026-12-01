@@ -17,17 +17,14 @@ describe('testing PubSub ', () => {
 
   test('sub and unsub', () => {
     const publisher = new Publisher<any>();
-    let received;
-    const f = (msg: PushMessage<any>) => {
-      received = msg;
-    };
+    const f = (_msg: PushMessage<any>) => {};
     publisher.subscribe('test', f);
     expect(publisher.unsubscribe('test', f)).toBeTruthy();
   });
 
   test('pattern sub', () => {
     const publisher = new Publisher<any>();
-    let received;
+    let received: PushMessage<any> | undefined;
     let receivedCount = 0;
     const data = { some: 'data' } as any;
     const f = (msg: PushMessage<any>) => {
@@ -41,6 +38,7 @@ describe('testing PubSub ', () => {
     publisher.publish('test.foo.bar', data);
 
     expect(receivedCount).toBe(3);
+    expect(received?.data).toBe(data);
     expect(publisher.unsubscribe('test.*.bar', f)).toBeTruthy();
     expect(publisher.unsubscribe('test.foo.>', f)).toBeTruthy();
     expect(publisher.unsubscribe('test.>', f)).toBeTruthy();

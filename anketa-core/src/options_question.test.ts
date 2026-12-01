@@ -17,7 +17,7 @@ describe('testing OptionsQuestion class ', () => {
       OptionsValidator.options_yes_no
     );
     expect(question.questionType).toBe(QuestionType.Options);
-    // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
+
     expect(`${question.title}`).toBe('Question One');
     let ctx = new I18nContext('de-DE');
     expect(ctx.render(question.title)).toBe('Frage eins');

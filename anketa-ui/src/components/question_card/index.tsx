@@ -109,14 +109,8 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
     }
 
     if (question.validator && question.validator.type === ValidatorType.Text) {
-      let lines = 1;
       const validator = question.getValidator<TextValidator>();
       if (validator?.multiLine) {
-        lines = validator.maxLength / 80;
-        if (lines > 6) {
-          lines = 6;
-        }
-
         return (
           <EuiTextArea
             name={question.path}
@@ -453,7 +447,6 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
       );
     }
     if (question instanceof MultiSelectOptionsQuestion) {
-      console.log('Multi Select Options Question', question);
       return getMultiQuestionEditor(question);
     }
     return <pre>Unsupported Question Type</pre>;
