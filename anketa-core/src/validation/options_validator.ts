@@ -30,7 +30,7 @@ export class OptionsValidator extends Validator {
     MessageCollection.Global.setTranslations(`${OptionsValidator.options_yes_no}${PATH_SEPARATOR}no`, [new Translation('en', 'no'), new Translation('de', 'Nein')])
 
     MessageCollection.Global.setTranslations(`${OptionsValidator.options_true_false}${PATH_SEPARATOR}true`, [new Translation('en', 'true'), new Translation('de', 'wahr')])
-    MessageCollection.Global.setTranslations(`${OptionsValidator.options_true_false}${PATH_SEPARATOR}/false`, [new Translation('en', 'false'), new Translation('de', 'falsch')])
+    MessageCollection.Global.setTranslations(`${OptionsValidator.options_true_false}${PATH_SEPARATOR}false`, [new Translation('en', 'false'), new Translation('de', 'falsch')])
   }
 
   constructor (options: Options) {
@@ -41,9 +41,21 @@ export class OptionsValidator extends Validator {
 
   public validate (ctx: ExecutionContext, fact: Fact<EvaluatorValue>): ValidationContext {
     const result = new ValidationContext(fact)
-    const val = fact.getStrValue(ctx.i18nContext)
     const options = ctx.getOptions(this._options)
-    if (!this.suggestOnly && !options.has(val)) {
+    if (this.suggestOnly) {
+      return result
+    }
+    if (this.multiple_choice) {
+      // every selected key must be an option; an empty selection is valid
+      const raw = fact.raw
+      const values = Array.isArray(raw) ? raw.map((v) => `${v as string}`) : (raw === undefined || raw === '' ? [] : [`${raw as string}`])
+      if (values.some((v) => !options.has(v))) {
+        result.diagnostics.push(new ValidationError(OptionsValidator.errors_not_an_option, undefined, this))
+      }
+      return result
+    }
+    const val = fact.getStrValue(ctx.i18nContext)
+    if (!options.has(val)) {
       result.diagnostics.push(new ValidationError(OptionsValidator.errors_not_an_option, undefined, this))
     }
     return result
@@ -75,6 +87,14 @@ export class OptionsValidator extends Validator {
       result.multiple_choice = this.multiple_choice
     }
     return result
+  }
+
+  public get multipleChoice (): boolean {
+    return this.multiple_choice
+  }
+
+  public set multipleChoice (val: boolean) {
+    this.multiple_choice = val
   }
 
   public get options (): Options {

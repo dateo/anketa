@@ -8,16 +8,20 @@ import { OpenQuestion } from '../open_question'
 import { OptionsQuestion } from '../options_question'
 
 export class Location extends ComplexType {
-  locationid!: string
-  firstname?: string
-  surname?: string
+  name?: string
+  street_name?: string
+  street_number?: string
+  zip?: string
+  city?: string
+  country?: string
+  employees_location?: number
 
   constructor (init?: any) {
     super('Location', init)
   }
 
   static getForm (): Item {
-    const c = new Form('User', [new Translation('en', 'Location'), new Translation('de', 'Standort')])
+    const c = new Form('Location', [new Translation('en', 'Location'), new Translation('de', 'Standort')])
 
     const locationCompanyName = new OpenQuestion('name', [new Translation('en', 'Company Name'), new Translation('de', 'Firmenname')])
     c.addChild(locationCompanyName)
@@ -27,14 +31,16 @@ export class Location extends ComplexType {
     const locationStreet = new OpenQuestion('street_name', [new Translation('en', 'Street name'), new Translation('de', 'Straßennamen')])
     streetRow.addChild(locationStreet)
 
-    const locationStreetNr = new NumericQuestion('street_number', [new Translation('en', 'Street number'), new Translation('de', 'Hausnummer')])
+    // house numbers like '12a' are text
+    const locationStreetNr = new OpenQuestion('street_number', [new Translation('en', 'Street number'), new Translation('de', 'Hausnummer')])
     streetRow.addChild(locationStreetNr)
 
     c.addChild(streetRow)
 
     const zipRow = new Row('zip', [new Translation('en', 'ZIP and City'), new Translation('de', 'PLZ und Stadt')])
 
-    const locationZip = new NumericQuestion('zip', [new Translation('en', 'ZIP'), new Translation('de', 'PLZ')])
+    // postal codes keep leading zeros ('01067')
+    const locationZip = new OpenQuestion('zip', [new Translation('en', 'ZIP'), new Translation('de', 'PLZ')])
     zipRow.addChild(locationZip)
 
     const locationCity = new OpenQuestion('city', [new Translation('en', 'City'), new Translation('de', 'Stadt')])

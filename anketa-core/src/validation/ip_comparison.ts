@@ -4,6 +4,9 @@ import { ExecutionContext } from '../runtime';
 import { ValidationContext } from './context';
 import { ValidationError } from './errors';
 import { Validator } from './validator';
+import { cidrsOverlap, isCidr } from './ipv4';
+
+let instanceCounter = 0;
 
 export class NetworksNoOverlapValidator extends Validator {
   cidr?: string;
@@ -19,8 +22,21 @@ export class NetworksNoOverlapValidator extends Validator {
   static readonly error_overlap_long = 'default/validators/networks/errors/overlap/long';
   static readonly error_invalid_cidr_long = 'default/validators/networks/errors/invalid_cidr/long';
 
+  // The messages embed the question names, so each validator instance needs
+  // its own message keys; a shared key showed the names of whichever
+  // validator ran last.
+  private readonly instanceId = ++instanceCounter;
+
   constructor(type?: ValidatorType) {
     super(type !== undefined ? type : ValidatorType.IpComparison);
+  }
+
+  public get overlapMessageKey(): string {
+    return `${NetworksNoOverlapValidator.error_overlap_long}/${this.instanceId}`;
+  }
+
+  public get invalidCidrMessageKey(): string {
+    return `${NetworksNoOverlapValidator.error_invalid_cidr_long}/${this.instanceId}`;
   }
 
   public validate(ctx: ExecutionContext, fact: Fact<EvaluatorValue>): ValidationContext {
@@ -29,7 +45,7 @@ export class NetworksNoOverlapValidator extends Validator {
     // directly printed "CIDR A,CIDR A". Pick the text for each language.
     const nameA = (lang: string): string => textFor(this.cidrName, lang);
     const nameB = (lang: string): string => textFor(this.compareWithName, lang);
-    MessageCollection.Global.setTranslations(NetworksNoOverlapValidator.error_overlap_long, [
+    MessageCollection.Global.setTranslations(this.overlapMessageKey, [
       new Translation('en', `${nameA('en')} overlaps the IP range of ${nameB('en')}`),
       new Translation(
         'de',
@@ -37,7 +53,7 @@ export class NetworksNoOverlapValidator extends Validator {
       ),
     ]);
 
-    MessageCollection.Global.setTranslations(NetworksNoOverlapValidator.error_invalid_cidr_long, [
+    MessageCollection.Global.setTranslations(this.invalidCidrMessageKey, [
       new Translation('en', `${nameA('en')} is not a valid IPv4 network CIDR`),
       new Translation('de', `${nameA('de')} ist keine gültige IPv4-Netzwerk-CIDR`),
     ]);
@@ -57,7 +73,7 @@ export class NetworksNoOverlapValidator extends Validator {
     if (!isValidCidr(own)) {
       result.diagnostics.push(
         new ValidationError(
-          NetworksNoOverlapValidator.error_invalid_cidr_long,
+          this.invalidCidrMessageKey,
           `cidr "${own}" is not a valid CIDR`,
           this
         )
@@ -65,27 +81,8 @@ export class NetworksNoOverlapValidator extends Validator {
       return result;
     }
 
-    if (other !== '' && isValidCidr(other)) {
-      try {
-        if (!networksDoNotOverlap(own, other)) {
-          result.diagnostics.push(
-            new ValidationError(
-              NetworksNoOverlapValidator.error_overlap_long,
-              'CIDRs overlap',
-              this
-            )
-          );
-        }
-      } catch (e) {
-        result.diagnostics.push(
-          new ValidationError(
-            NetworksNoOverlapValidator.error_overlap_long,
-            'Error during overlap check',
-            this,
-            e
-          )
-        );
-      }
+    if (other !== '' && isValidCidr(other) && cidrsOverlap(own, other)) {
+      result.diagnostics.push(new ValidationError(this.overlapMessageKey, 'CIDRs overlap', this));
     }
 
     return result;
@@ -133,34 +130,11 @@ const factText = (fact: Fact<EvaluatorValue> | undefined): string => {
   return raw === undefined || raw === null ? '' : String(raw);
 };
 
-const cidrRegex =
-  /^(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\/([0-9]|[1-2][0-9]|3[0-2])$/;
-
 function isValidCidr(cidr: string): boolean {
-  return cidrRegex.test(cidr);
+  return isCidr(cidr);
 }
 
-const ipToInt = (ip: string): number => {
-  return ip.split('.').reduce((acc, octet) => (acc << 8) + parseInt(octet, 10), 0);
-};
-
-function networksDoNotOverlap(cidrA: string, cidrB: string): boolean {
-  const parseCidr = (cidr: string) => {
-    const [ip, prefixStr] = cidr.split('/');
-    const prefix = parseInt(prefixStr, 10);
-    const net = ipToInt(ip);
-    const mask = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
-    const network = net & mask;
-    const broadcast = network | (~mask >>> 0);
-    return { network, broadcast };
-  };
-
-  if (!isValidCidr(cidrA) || !isValidCidr(cidrB)) {
-    return !isValidCidr(cidrA) || !isValidCidr(cidrB);
-  }
-
-  const a = parseCidr(cidrA);
-  const b = parseCidr(cidrB);
-
-  return a.broadcast < b.network || b.broadcast < a.network;
+/** @deprecated use cidrsOverlap from './ipv4' */
+export function networksDoNotOverlap(cidrA: string, cidrB: string): boolean {
+  return !cidrsOverlap(cidrA, cidrB);
 }

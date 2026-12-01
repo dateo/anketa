@@ -7,13 +7,16 @@ import { type ExecutionContext } from '../runtime/execution_context';
 import { ValidationContext } from './context';
 import { ValidationError } from './errors';
 import { Validator } from './validator';
+import { isNetworkAddress, isPrivateCidr, isPrivateIpv4 } from './ipv4';
 
 // Only CR/LF make a value multi-line. (This was a character class that also
 // matched `'` and `,`, so "Street 1, City" or "O'Brien" failed as "multi-line".)
 const hasLineBreaks = /[\r\n]/;
 const emailPattern =
-  /[a-z0-9!#$%&'*+/=?^_‘{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_‘{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?/i;
-const namePattern = /^(\p{L}+([ .,-]?\p{L}+)*)+$/iu;
+  /^[a-z0-9!#$%&'*+/=?^_‘{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_‘{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i;
+// Letter runs joined by single separators. The former `^(\p{L}+([ .,-]?\p{L}+)*)+$`
+// backtracked exponentially (20 letters plus one bad character took minutes).
+const namePattern = /^\p{L}+(?:[ .,'’-]\p{L}+)*$/u;
 const wordPattern = /^(\p{L}+)$/iu;
 const uriPattern = /^\w+:(\/?\/?)[^\s]+$/;
 const webUrlPattern =
@@ -25,20 +28,21 @@ const privateIPv4Regex =
 const ipv4HostCIDRRegex =
   /^(?:10\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])|172\.(?:1[6-9]|2[0-9]|3[0-1])|192\.168)\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\/(?:[0-9]|[1-2][0-9]|3[0-2])$/;
 
-const ipv4NetworkCIDRRegex =
-  /^(?:10\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])|172\.(?:1[6-9]|2[0-9]|3[0-1])|192\.168)\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.0\/(?:[0-9]|[1-2][0-9]|3[0-2])$/;
 
 const cidrPattern =
   /^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\/(3[0-2]|[1-2]?[0-9])$/;
-const vlanPattern = /^(40[0-9][0-4]|[1-3]?[0-9]{1,3})$/;
+// 802.1Q VLAN IDs 1-4094 (0 and 4095 are reserved).
+const vlanPattern = /^(?:[1-9][0-9]{0,2}|[1-3][0-9]{3}|40[0-8][0-9]|409[0-4])$/;
 
+// aa:bb:cc:dd:ee:ff, aa-bb-cc-dd-ee-ff (one separator throughout), aabb.ccdd.eeff
+// or the bare 12 hex digits.
 const macAddressPattern =
-  /^([0-9A-Fa-f]{2}([-:])){5}[0-9A-Fa-f]{2}$|^[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4}$/;
+  /^[0-9A-Fa-f]{2}([-:])[0-9A-Fa-f]{2}(?:\1[0-9A-Fa-f]{2}){4}$|^[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4}$|^[0-9A-Fa-f]{12}$/;
 
 // E.164-ish phone numbers: optional leading "+", digits, and common
 // separators (spaces, dashes, dots, parentheses, slash). Requires 6-15 digits.
 const phonePattern =
-  /^\+?(?:[0-9][\s.\-/()]?){6,15}[0-9]$/;
+  /^\+?\(?(?:[0-9][\s.\-/()]{0,2}){5,14}[0-9]$/;
 
 const DEFAULT_MAX_TEXT_LENGTH = 512;
 const DEFAULT_MAX_EMAIL_LENGTH = 320;
@@ -98,9 +102,14 @@ export class TextValidator extends Validator {
       );
     }
 
-    if (this.pattern != null && !this.pattern.test(val)) {
+    // Over-long input is already an error; do not run the pattern on it.
+    if (val.length <= this.maxLength && this.pattern != null && !this.pattern.test(val)) {
       result.diagnostics.push(
         new ValidationError(TextValidator.text_errors_pattern, this.pattern.source, this)
+      );
+    } else if (val.length <= this.maxLength && !this.semanticCheck(val)) {
+      result.diagnostics.push(
+        new ValidationError(TextValidator.text_errors_pattern, TextValidatorType[this._subType], this)
       );
     }
 
@@ -111,6 +120,21 @@ export class TextValidator extends Validator {
     }
 
     return result;
+  }
+
+  // Checks a regular expression cannot express (sensibly): RFC 1918 membership
+  // of the whole range and "no host bits set" for network CIDRs.
+  private semanticCheck(val: string): boolean {
+    switch (this._subType) {
+      case TextValidatorType.PRIVATE_IP:
+        return isPrivateIpv4(val);
+      case TextValidatorType.PRIVATE_IP_CIDR:
+        return isPrivateCidr(val);
+      case TextValidatorType.PRIVATE_IPV4_NETWORK_CIDR:
+        return isPrivateCidr(val) && isNetworkAddress(val);
+      default:
+        return true;
+    }
   }
 
   public read(o: any): this {
@@ -213,22 +237,22 @@ export class TextValidator extends Validator {
       }
       case TextValidatorType.PRIVATE_IP: {
         this._pattern = privateIPv4Regex;
-        this.minLength = 10;
+        this.minLength = 7;
         this.maxLength = 15;
         this.multiLine = false;
         break;
       }
       case TextValidatorType.PRIVATE_IP_CIDR: {
         this._pattern = ipv4HostCIDRRegex;
-        this.minLength = 13;
+        this.minLength = 9;
         this.maxLength = 18;
         this.multiLine = false;
         break;
       }
       case TextValidatorType.PRIVATE_IPV4_NETWORK_CIDR: {
-        this._pattern = ipv4NetworkCIDRRegex;
-        this.minLength = 13;
-        this.maxLength = 16;
+        this._pattern = ipv4HostCIDRRegex;
+        this.minLength = 9;
+        this.maxLength = 18;
         this.multiLine = false;
         break;
       }

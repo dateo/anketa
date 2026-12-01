@@ -13,6 +13,13 @@ export class OptionsQuestion extends QuestionObject<number> {
     this._validator = new OptionsValidator(this._options)
   }
 
+  // Option keys used an em dash ('ceo—chief_executive_officer') until 2025;
+  // answers stored with the old keys are mapped to the current ones on load.
+  public migrateStoredValue (value: unknown): unknown {
+    const fix = (v: unknown): unknown => typeof v === 'string' ? v.replace(/\u2014/g, '-') : v
+    return Array.isArray(value) ? value.map(fix) : fix(value)
+  }
+
   public read (o: any): this {
     super.read(o)
     if (Object.prototype.hasOwnProperty.call(o, 'options')) {

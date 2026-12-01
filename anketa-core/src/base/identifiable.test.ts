@@ -13,7 +13,7 @@ describe('testing Identifyable class ', () => {
     }).toThrow()
   })
   test('too long should be rejected', () => {
-    expect(() => { const test = new PathSegment('01234567900123456790012345679012345') }).toThrow()
+    expect(() => { const test = new PathSegment('0123456789012345678901234567890123456') }).toThrow()
   })
   test('invalid pattern (doublue dash) should be rejected', () => {
     expect(() => { const test = new PathSegment('a--b') }).toThrow()

@@ -33,7 +33,7 @@ describe('NetworksNoOverlapValidator', () => {
 
     const result = validator.validate(ctx as any, fact as any);
     expect(result.diagnostics).toHaveLength(1);
-    expect(result.diagnostics[0].summary).toBe(NetworksNoOverlapValidator.error_overlap_long);
+    expect(result.diagnostics[0].summary).toBe(validator.overlapMessageKey);
   });
 
   it('should fail when cidrA is invalid', () => {
@@ -43,7 +43,7 @@ describe('NetworksNoOverlapValidator', () => {
 
     const result = validator.validate(ctx as any, fact as any);
     expect(result.diagnostics).toHaveLength(1);
-    expect(result.diagnostics[0].summary).toBe(NetworksNoOverlapValidator.error_invalid_cidr_long);
+    expect(result.diagnostics[0].summary).toBe(validator.invalidCidrMessageKey);
   });
 
   it('should not blame this answer for an invalid comparison network', () => {
@@ -82,19 +82,19 @@ describe('NetworksNoOverlapValidator', () => {
 
     const invalid = validator.validate(ctx as any, { raw: '10.20.0.0/40' } as any);
     expect(invalid.diagnostics).toHaveLength(1);
-    expect(invalid.diagnostics[0].summary).toBe(NetworksNoOverlapValidator.error_invalid_cidr_long);
+    expect(invalid.diagnostics[0].summary).toBe(validator.invalidCidrMessageKey);
 
     validator.compareWith = '10.20.128.0/17';
     const overlap = validator.validate(ctx as any, { raw: '10.20.0.0/16' } as any);
     expect(overlap.diagnostics).toHaveLength(1);
-    expect(overlap.diagnostics[0].summary).toBe(NetworksNoOverlapValidator.error_overlap_long);
+    expect(overlap.diagnostics[0].summary).toBe(validator.overlapMessageKey);
   });
 
   it('should render readable names in the messages', () => {
     const validator = new NetworksNoOverlapValidator(ValidatorType.IpComparison);
     validator.validate(ctx as any, { raw: 'nope' } as any);
     const message = MessageCollection.Global.get(
-      NetworksNoOverlapValidator.error_invalid_cidr_long
+      validator.invalidCidrMessageKey
     ) as any;
     const de = message.translations.get('de') as string;
     const en = message.translations.get('en') as string;

@@ -1,8 +1,12 @@
 import { type Identifiable } from './types';
 import { type Serializable } from './serializable';
 
-export const validId = /^[a-zA-Z0-9]+([a-zA-Z0-9\-_]{0,1}[a-zA-Z0-9]+)*$/;
-export const validPath = /^([a-zA-Z0-9]+[-_./]?)*[a-zA-Z0-9]+$/;
+// Alphanumeric runs joined by single '-' or '_'. Written so that every character
+// has exactly one way to match: the former `([a-zA-Z0-9\-_]{0,1}[a-zA-Z0-9]+)*`
+// backtracked exponentially on an invalid tail.
+export const MAX_ID_LENGTH = 36; // a canonical UUID
+export const validId = /^[a-zA-Z0-9]+(?:[-_][a-zA-Z0-9]+)*$/;
+export const validPath = /^[a-zA-Z0-9]+(?:[-_./][a-zA-Z0-9]+)*$/;
 
 export function isIdentifiyable(object: unknown): object is Identifiable {
   return Object.prototype.hasOwnProperty.call(object, 'id');
@@ -10,7 +14,7 @@ export function isIdentifiyable(object: unknown): object is Identifiable {
 
 // Base class for everything that has an ID as part of a path
 // an id must start and end with an charactor or number any may contain. It may be segmented using dashes and underscores.
-// an id may be 32 characters at most.
+// an id may be MAX_ID_LENGTH (36, a UUID) characters at most.
 export class PathSegment implements Identifiable, Serializable {
   _id!: string;
 
@@ -41,11 +45,11 @@ export class PathSegment implements Identifiable, Serializable {
     if (id === '') {
       throw new Error('id must not be empty');
     }
+    if (id.length > MAX_ID_LENGTH) {
+      throw new Error(`id ${id} is with a length of ${id.length} too long.`);
+    }
     if (!validId.test(id)) {
       throw new Error('not a valid id.');
-    }
-    if (id.length > 46) {
-      throw new Error(`id ${id} is with a length of ${id.length} too long.`);
     }
     this._id = id;
   }

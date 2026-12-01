@@ -28,3 +28,11 @@ describe('testing OptionsQuestion class ', () => {
     expect(read).toMatchQuestion(question)
   })
 })
+
+describe('stored answers with legacy option keys', () => {
+  test('em dash keys are migrated on load', () => {
+    const question = new OptionsQuestion('question', 'question/one/title', OptionsValidator.options_yes_no)
+    expect(question.migrateStoredValue('ceo—chief_executive_officer')).toBe('ceo-chief_executive_officer')
+    expect(question.migrateStoredValue(3)).toBe(3)
+  })
+})

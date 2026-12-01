@@ -5,7 +5,7 @@ import { type EvaluatorBaseValue } from './base/evaluator';
 import { ItemType, QuestionType, type Item } from './base/types';
 import { CatalogFactory } from './catalog_factory';
 import { CatalogObject } from './catalog_object';
-import { CommentQuestion } from './command_question';
+import { CommentQuestion } from './comment_question';
 import { Generic } from './complex/generic';
 import { ComplexQuestion } from './complex_question';
 import { DateQuestion } from './date_question';

@@ -298,9 +298,9 @@ export abstract class ItemObject extends HierarchyObject implements Hierarchical
           const loadetFact = facts[id]
           if ((loadetFact?.value !== undefined) && (!question.fact?.timestamp || (question.fact.timestamp < loadetFact.timestamp))) {
             if (question.fact) {
-              question.setFactValue(loadetFact.value, undefined, loadetFact.timestamp)
+              const value = typeof question.migrateStoredValue === 'function' ? question.migrateStoredValue(loadetFact.value) : loadetFact.value
+              question.setFactValue(value, undefined, loadetFact.timestamp)
             }
-            console.debug('Item with id "' + id + '" set to new loaded value', question.fact)
           }
         }
       })

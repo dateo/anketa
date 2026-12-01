@@ -5,6 +5,7 @@ export { ValidationContext } from './context';
 export type { DiagnosticInfo } from './diagnostic';
 export { Validator } from './validator';
 export { TextValidator } from './text_validator';
+export * from './ipv4';
 export { NumericValidator } from './numeric_validator';
 export { DateValidator } from './date_validator';
 export { OptionsValidator } from './options_validator';
