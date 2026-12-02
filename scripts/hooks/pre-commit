@@ -1,0 +1,49 @@
+#!/bin/sh
+# 1. Rejects staged changes and new file names with tooling attribution
+#    (the same rule as scripts/check-attribution.sh, which CI runs on the tree).
+# 2. Rejects staged environment files and lines that look like a key or token.
+#
+# Activate once per clone:  npm run hooks  (git config core.hooksPath scripts/hooks)
+set -eu
+
+# Byte-wise matching: in a UTF-8 locale GNU grep treats a line with an invalid byte as
+# binary and prints no line for it, which would let such a line pass unnoticed.
+export LC_ALL=C
+
+pattern='claude|anthropic|co-authored-by|generated with'
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+
+# Only lines this commit adds are checked, so touching a file that already
+# contains a match does not block unrelated work. The checker and the hooks
+# spell the pattern out and are exempt.
+hits=$(git diff --cached --no-color --unified=0 --diff-filter=ACMR -- . ':(exclude)scripts/hooks' ':(exclude)scripts/check-attribution.sh' |
+	awk '/^\+\+\+ /{file=substr($0,7); next} /^\+/{print file": "substr($0,2)}' |
+	grep -a -iE "$pattern" || true)
+if [ -n "$hits" ]; then
+	echo "pre-commit: staged changes match /$pattern/i:" >&2
+	echo "$hits" >&2
+	exit 1
+fi
+names=$(git diff --cached --name-only --diff-filter=ACR | grep -a -iE "$pattern" || true)
+if [ -n "$names" ]; then
+	echo "pre-commit: staged file names match /$pattern/i:" >&2
+	echo "$names" >&2
+	exit 1
+fi
+
+# No secrets in Git: environment files stay local, and added lines must not
+# look like a private key or a provider token.
+envs=$(git diff --cached --name-only --diff-filter=ACR | grep -E '(^|/)\.env(\..*)?$' | grep -v '\.example$' || true)
+if [ -n "$envs" ]; then
+	echo "pre-commit: refusing to commit environment files: $envs" >&2
+	exit 1
+fi
+secrets='-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|glpat-[A-Za-z0-9_-]{20}|sk-ant-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|xox[abprs]-[A-Za-z0-9-]{10,}'
+hits=$(git diff --cached --no-color --unified=0 --diff-filter=ACMR -- . ':(exclude)scripts/hooks' |
+	grep '^+' | grep -v '^+++ ' | grep -cE -- "$secrets" || true)
+if [ "${hits:-0}" != 0 ]; then
+	echo "pre-commit: $hits staged line(s) look like a key or token." >&2
+	echo "Keep secrets out of Git; if this is a false positive, change the test value." >&2
+	exit 1
+fi

@@ -9,6 +9,27 @@ permissions:
   contents: read
 
 jobs:
+  # Commit messages, the pull request and the tracked files describe the work
+  # only; see scripts/check-attribution.sh.
+  attribution:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: No tooling attribution in commit messages
+        run: sh scripts/check-attribution.sh commits HEAD
+      - name: No tooling attribution in the pull request
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s\n%s\n' "$PR_TITLE" "$PR_BODY" > "$RUNNER_TEMP/pr.txt"
+          sh scripts/check-attribution.sh text "$RUNNER_TEMP/pr.txt"
+      - name: No tooling attribution in the tracked files
+        run: sh scripts/check-attribution.sh tree
+
   check:
     runs-on: ubuntu-latest
     strategy:
