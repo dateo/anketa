@@ -32,4 +32,4 @@ jobs:
           test "core-v$version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME, package $version"; exit 1; }
       - run: npm ci
       - run: npm run check
-      - run: npm publish -w @dateo/anketa-core
+      - run: npm publish -w @dateo/anketa-core --provenance
