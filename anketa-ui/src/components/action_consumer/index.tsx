@@ -1,6 +1,6 @@
 import React, { useContext, useEffect } from 'react';
 import { AnketaContext } from '../context_provider';
-import { type Action } from 'anketa-core';
+import { type Action } from '@dateo/anketa-core';
 
 export const ActionConsumer = (): JSX.Element => {
   const ctx = useContext(AnketaContext);

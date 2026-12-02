@@ -1,3 +1,4 @@
+import { defaultServerConditions } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
@@ -15,6 +16,8 @@ export default defineConfig({
       },
       './anketa-ui/vite.config.ts',
       {
+        // the workspace's anketa-core is compiled from its sources
+        resolve: { conditions: ['source', ...defaultServerConditions] },
         test: {
           name: 'anketa-backend',
           root: './anketa-backend',

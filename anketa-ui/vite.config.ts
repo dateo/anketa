@@ -1,8 +1,11 @@
 import react from '@vitejs/plugin-react';
+import { defaultClientConditions } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   plugins: [react()],
+  // the workspace's anketa-core is compiled from its sources
+  resolve: { conditions: ['source', ...defaultClientConditions] },
   server: {
     port: 3000,
     // the backend serves the facts API and the Keycloak settings

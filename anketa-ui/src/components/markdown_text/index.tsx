@@ -3,7 +3,7 @@ import { EuiMarkdownFormat, getDefaultEuiMarkdownParsingPlugins } from '@opensea
 import { AnketaContext } from '../context_provider';
 import { remarkMermaidPlugin } from '../question_card/mermaid_plugin';
 import { remarkSimplePlantumlPlugin } from '../question_card/plantuml_plugin';
-import { type TextMessage } from 'anketa-core';
+import { type TextMessage } from '@dateo/anketa-core';
 
 export interface MarkdownTextProps {
   text: TextMessage;

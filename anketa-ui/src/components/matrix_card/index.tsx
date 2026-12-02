@@ -6,7 +6,12 @@ import {
   EuiTitle,
 } from '@opensearch-project/oui';
 import { AnketaContext, EvaluationContext } from '../context_provider';
-import { type LikertQuestion, type TextMessage, type Matrix, type Hierarchical } from 'anketa-core';
+import {
+  type LikertQuestion,
+  type TextMessage,
+  type Matrix,
+  type Hierarchical,
+} from '@dateo/anketa-core';
 
 export interface MatrixCardProps {
   matrix: Matrix;

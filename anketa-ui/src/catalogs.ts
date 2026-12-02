@@ -1,4 +1,4 @@
-import { type Catalog, catalogFromYaml } from 'anketa-core';
+import { type Catalog, catalogFromYaml } from '@dateo/anketa-core';
 import { TestCatalog } from './test_catalog';
 
 export interface CatalogEntry {

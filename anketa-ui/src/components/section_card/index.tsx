@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
 import { EuiText, EuiMarkdownFormat } from '@opensearch-project/oui';
 import { AnketaContext } from '../context_provider';
-import { Section, SectionType } from 'anketa-core';
+import { Section, SectionType } from '@dateo/anketa-core';
 
 export interface SectionCardProps {
   section: Section;

@@ -33,7 +33,7 @@ import {
   ValidatorType,
   ComplexQuestion,
   MultiSelectOptionsQuestion,
-} from 'anketa-core';
+} from '@dateo/anketa-core';
 import { SuggestionsQuestionEditor } from './suggestions_question_editor';
 import { DateQuestionEditor } from './date_question_editor';
 

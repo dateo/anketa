@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
 import { EuiFormFieldset, EuiTitle } from '@opensearch-project/oui';
 import { AnketaContext } from '../context_provider';
-import { type Group } from 'anketa-core';
+import { type Group } from '@dateo/anketa-core';
 import { MarkdownText } from '../markdown_text';
 
 export interface GroupCardProps {

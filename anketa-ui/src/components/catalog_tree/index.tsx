@@ -2,8 +2,14 @@ import React, { useContext } from 'react';
 import { EuiTreeView } from '@opensearch-project/oui';
 import { type Node } from '@opensearch-project/oui/src/components/tree_view/tree_view';
 import { AnketaContext, EvaluationContext } from '../context_provider';
-import { type Group, type Hierarchical, type Item, ItemType, type Section } from 'anketa-core';
-import { ItemObject } from 'anketa-core';
+import {
+  type Group,
+  type Hierarchical,
+  type Item,
+  ItemType,
+  type Section,
+} from '@dateo/anketa-core';
+import { ItemObject } from '@dateo/anketa-core';
 import { GroupCard } from '../group_card';
 
 export const CatalogTree = (props: any): JSX.Element => {

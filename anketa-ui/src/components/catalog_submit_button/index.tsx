@@ -1,7 +1,7 @@
 import React, { type MouseEventHandler, useContext, useState, useEffect } from 'react';
 import { EuiButton } from '@opensearch-project/oui';
 import { AnketaContext, EvaluationContext } from '../context_provider';
-import { type Hierarchical, MessageCollection, isQuestion } from 'anketa-core';
+import { type Hierarchical, MessageCollection, isQuestion } from '@dateo/anketa-core';
 
 export interface CatalogSubmitButtonProps {
   onClick?: MouseEventHandler<HTMLButtonElement>;
