@@ -10,17 +10,17 @@ import { Translation, type Translations } from './translation';
 import { type Value } from './value';
 
 // see https://github.com/moment/moment/tree/develop/locale
-import 'moment/locale/de';
-import 'moment/locale/es';
-import 'moment/locale/fr';
-import 'moment/locale/nl';
-import 'moment/locale/pl';
-import 'moment/locale/pt';
-import 'moment/locale/ru';
+import 'moment/locale/de.js';
+import 'moment/locale/es.js';
+import 'moment/locale/fr.js';
+import 'moment/locale/nl.js';
+import 'moment/locale/pl.js';
+import 'moment/locale/pt.js';
+import 'moment/locale/ru.js';
 
-import 'moment/locale/de-at';
-import 'moment/locale/de-ch';
-import 'moment/locale/en-gb';
+import 'moment/locale/de-at.js';
+import 'moment/locale/de-ch.js';
+import 'moment/locale/en-gb.js';
 import { type OptionMap } from './options_map';
 
 export class I18nContext {

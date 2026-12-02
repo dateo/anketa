@@ -14,7 +14,7 @@ import {
   EuiTitle,
   useEuiI18n,
 } from '@opensearch-project/oui';
-import { type Catalog } from 'anketa-core';
+import { type Catalog } from '@dateo/anketa-core';
 
 import { Avatar, KeycloakAuth, useKeycloak } from './auth';
 import { CATALOGS, initialCatalogId, loadCatalog } from './catalogs';

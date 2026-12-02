@@ -1,7 +1,7 @@
 import express, { type Express } from 'express';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { type Storage } from 'anketa-core';
+import { type Storage } from '@dateo/anketa-core';
 import { type JWTVerifyGetKey } from 'jose';
 import { requireAuth } from './auth';
 import { type Config } from './config';

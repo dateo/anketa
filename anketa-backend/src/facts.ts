@@ -1,5 +1,5 @@
-import { Fact, InMemoryStore, type Storage } from 'anketa-core';
-import { validPath } from 'anketa-core/base';
+import { Fact, InMemoryStore, type Storage } from '@dateo/anketa-core';
+import { validPath } from '@dateo/anketa-core/base';
 import { Router, json, type Request, type Response } from 'express';
 
 type Scalar = string | number | boolean;

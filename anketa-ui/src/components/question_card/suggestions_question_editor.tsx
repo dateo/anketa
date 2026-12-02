@@ -1,7 +1,7 @@
 import React, { useContext, useState, useEffect, type FocusEvent } from 'react';
 import { EuiComboBox, type EuiComboBoxOptionOption } from '@opensearch-project/oui';
 import { AnketaContext } from '../context_provider';
-import { type SuggestionsQuestion, type TextMessage } from 'anketa-core';
+import { type SuggestionsQuestion, type TextMessage } from '@dateo/anketa-core';
 
 export interface SuggestionsQuestionEditorProps {
   question: SuggestionsQuestion;

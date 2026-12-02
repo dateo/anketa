@@ -1,7 +1,7 @@
 import React, { type SyntheticEvent, useContext, useState } from 'react';
 import { EuiDatePicker } from '@opensearch-project/oui';
 import { AnketaContext } from '../context_provider';
-import { type DateValidator, type DateQuestion, type EvaluatorValue } from 'anketa-core';
+import { type DateValidator, type DateQuestion, type EvaluatorValue } from '@dateo/anketa-core';
 import moment, { type Moment } from 'moment';
 
 export interface DateQuestionEditorProps {

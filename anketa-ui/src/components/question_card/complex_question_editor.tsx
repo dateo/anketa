@@ -8,7 +8,7 @@ import {
   isQuestion,
   type Link,
   type Item,
-} from 'anketa-core';
+} from '@dateo/anketa-core';
 import {
   EuiButtonEmpty,
   EuiButtonIcon,
@@ -22,7 +22,7 @@ import {
 } from '@opensearch-project/oui';
 import { CatalogCard } from '../catalog_card';
 import { CatalogSubmitButton } from '../catalog_submit_button';
-import { ComplexFactory } from 'anketa-core';
+import { ComplexFactory } from '@dateo/anketa-core';
 
 export interface ComplexQuestionEditorProps {
   question: ComplexQuestion;

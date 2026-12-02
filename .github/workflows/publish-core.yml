@@ -1,0 +1,35 @@
+# Publishes @dateo/anketa-core to npm when a tag core-v<version> is pushed;
+# the tag must match the version in anketa-core/package.json.
+#
+# npm side: the package's trusted publisher is this repository and workflow
+# (npmjs.com > package settings > Trusted publishing), so no token is
+# stored here. The very first version is published by hand (npm publish -w
+# @dateo/anketa-core), because a trusted publisher can only be set up for
+# an existing package.
+name: publish anketa-core
+
+on:
+  push:
+    tags: ['core-v*']
+
+permissions:
+  contents: read
+  id-token: write # npm trusted publishing and provenance
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org
+      - name: tag matches the version
+        run: |
+          version=$(node -p "require('./anketa-core/package.json').version")
+          test "core-v$version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME, package $version"; exit 1; }
+      - run: npm ci
+      - run: npm run check
+      - run: npm publish -w @dateo/anketa-core

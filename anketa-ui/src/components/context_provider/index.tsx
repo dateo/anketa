@@ -14,7 +14,7 @@ import {
   type Text,
   DefaultCatalog,
   isQuestion,
-} from 'anketa-core';
+} from '@dateo/anketa-core';
 import { GroupCard } from '../group_card';
 import { RowCard } from '../row_card';
 import { QuestionCard } from '../question_card';

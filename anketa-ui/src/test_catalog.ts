@@ -26,7 +26,7 @@ import {
   ScaleValidator,
   TextValidator,
   MultiSelectOptionsQuestion,
-} from 'anketa-core';
+} from '@dateo/anketa-core';
 
 export class TestCatalog extends CatalogObject {
   private static _instance: TestCatalog;

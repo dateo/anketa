@@ -1,23 +1,54 @@
 {
-  "name": "anketa-core",
+  "name": "@dateo/anketa-core",
   "version": "2.0.0",
   "description": "anketa core: catalog model, questions, validation and formula evaluation",
-  "private": true,
+  "homepage": "https://github.com/dateo/anketa#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dateo/anketa.git",
+    "directory": "anketa-core"
+  },
+  "bugs": {
+    "url": "https://github.com/dateo/anketa/issues"
+  },
   "license": "Apache-2.0",
   "type": "module",
   "keywords": [
     "anketa",
     "survey",
-    "questionnaire"
+    "questionnaire",
+    "forms",
+    "catalog",
+    "formula"
   ],
+  "sideEffects": true,
   "exports": {
-    ".": "./src/index.ts",
-    "./base": "./src/base/index.ts"
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/types/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./base": {
+      "source": "./src/base/index.ts",
+      "types": "./dist/types/base/index.d.ts",
+      "default": "./dist/base.js"
+    }
   },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
+    "build": "node build.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run --project anketa-core",
-    "docs": "typedoc"
+    "docs": "typedoc",
+    "prepack": "node build.mjs"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "dependencies": {
     "jsep": "^1.6.0",
@@ -27,6 +58,7 @@
   },
   "devDependencies": {
     "@types/mustache": "^4.2.6",
-    "typedoc": "^0.28.20"
+    "typedoc": "^0.28.20",
+    "esbuild": "^0.28.2"
   }
 }
