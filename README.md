@@ -1,4 +1,7 @@
-<img src="docs/logo.svg" alt="" width="96" align="right">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/brand/anketa-wordmark-by-dateo-dark.svg">
+  <img src="docs/images/brand/anketa-wordmark-by-dateo-light.svg" alt="anketa by dateo" width="240">
+</picture>
 
 # anketa
 
@@ -31,6 +34,13 @@ npm run dev
 Open http://localhost:3000. The BSI catalog loads. Without a backend, the app runs
 in demo mode: there is no sign-in, and answers are saved in your browser only.
 `?catalog=test` in the address bar opens a small test catalog instead.
+
+## Documentation
+
+The [documentation](docs/index.md) covers [how-to guides](docs/how-to/) (trying anketa, running
+the backend, writing a catalog, rebuilding the BSI catalog), the
+[architecture](docs/architecture/) (catalog model, formulas, security), the
+[developer guide](docs/developer/) and a [glossary](docs/glossary.md).
 
 ## Repository layout
 
@@ -148,7 +158,12 @@ npm run lint        # ESLint
 npm run typecheck   # TypeScript
 npm run format      # Prettier
 npm run check       # all of the above, as in CI
+npm run hooks       # once per clone: the commit hooks
 ```
+
+Commit messages, pull and merge requests and tracked files carry no tooling attribution; the
+hooks and CI check it (`scripts/check-attribution.sh`, see the
+[developer guide](docs/developer/developer-guide.md#how-do-i-set-up-the-commit-hooks)).
 
 GitHub Actions runs `npm run check` on Node 22 and 24 for every push and pull
 request. It also builds the UI, the backend and the Docker image, and checks the
