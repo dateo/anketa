@@ -8,6 +8,27 @@ export const MAX_ID_LENGTH = 36; // a canonical UUID
 export const validId = /^[a-zA-Z0-9]+(?:[-_][a-zA-Z0-9]+)*$/;
 export const validPath = /^[a-zA-Z0-9]+(?:[-_./][a-zA-Z0-9]+)*$/;
 
+/**
+ * Returns why `id` is not a valid item id (a string of alphanumeric runs
+ * joined by single '-' or '_', at most MAX_ID_LENGTH characters), or
+ * undefined when it is valid.
+ */
+export function idError(id: unknown): string | undefined {
+  if (typeof id !== 'string') {
+    return `id ${JSON.stringify(id)} is not a string`;
+  }
+  if (id === '') {
+    return 'id must not be empty';
+  }
+  if (id.length > MAX_ID_LENGTH) {
+    return `id ${id} is with a length of ${id.length} too long.`;
+  }
+  if (!validId.test(id)) {
+    return `'${id}' is not a valid id.`;
+  }
+  return undefined;
+}
+
 export function isIdentifiyable(object: unknown): object is Identifiable {
   return Object.prototype.hasOwnProperty.call(object, 'id');
 }
@@ -42,14 +63,9 @@ export class PathSegment implements Identifiable, Serializable {
   }
 
   set id(id: string) {
-    if (id === '') {
-      throw new Error('id must not be empty');
-    }
-    if (id.length > MAX_ID_LENGTH) {
-      throw new Error(`id ${id} is with a length of ${id.length} too long.`);
-    }
-    if (!validId.test(id)) {
-      throw new Error('not a valid id.');
+    const err = idError(id);
+    if (err !== undefined) {
+      throw new Error(err);
     }
     this._id = id;
   }

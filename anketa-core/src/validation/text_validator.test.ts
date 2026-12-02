@@ -92,4 +92,27 @@ describe('testing TextValidator class', () => {
     read.read(obj);
     expect(read).toEqual(validator);
   });
+
+  test('settings that differ from the subtype are saved and restored', () => {
+    const read = (o: object): TextValidator => new TextValidator().read({ type: 'Text', ...o });
+    const v = read({ subType: 'Name', minLength: 0, maxLength: 5, multiLine: true, pattern: '^A' });
+    expect(v.save()).toEqual({
+      type: 'Text',
+      subType: 'Name',
+      pattern: '^A',
+      minLength: 0,
+      maxLength: 5,
+      multiLine: true,
+    });
+    expect(read(v.save())).toEqual(v);
+    // the subtype's own settings are not written
+    expect(read({ subType: 'Name', minLength: 2, maxLength: 30 }).save()).toEqual({
+      type: 'Text',
+      subType: 'Name',
+    });
+    // a removed pattern is written as ''
+    const noPattern = read({ subType: 'VLAN', pattern: '' });
+    expect(noPattern.save()).toEqual({ type: 'Text', subType: 'VLAN', pattern: '' });
+    expect(read(noPattern.save()).pattern).toBeUndefined();
+  });
 });

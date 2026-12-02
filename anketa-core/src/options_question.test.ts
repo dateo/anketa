@@ -3,6 +3,7 @@ import { I18nContext, MessageCollection } from './i18n/message_context';
 import { Translation } from './i18n/translation';
 import { questionFromAny } from './item_factory';
 import { OptionsQuestion } from './options_question';
+import { ExecutionContext } from './runtime/execution_context';
 import { OptionsValidator } from './validation/options_validator';
 
 describe('testing OptionsQuestion class ', () => {
@@ -51,5 +52,31 @@ describe('stored answers with legacy option keys', () => {
       'ceo-chief_executive_officer'
     );
     expect(question.migrateStoredValue(3)).toBe(3);
+  });
+
+  test('inline option maps are read, validated and saved', () => {
+    const q = questionFromAny({
+      id: 'q',
+      type: 'Question',
+      questionType: 'Options',
+      title: 'Q',
+      options: { a: 'A', b: { de: 'Be' } },
+    });
+    const ctx = new ExecutionContext();
+    expect([...(q as OptionsQuestion).getOptions(ctx).keys()]).toEqual(['a', 'b']);
+    q.setFactValue('b');
+    expect(q.validate(ctx).diagnostics.length).toBe(0);
+    q.setFactValue('c');
+    expect(q.validate(ctx).diagnostics.length).toBe(1);
+    expect(q.save().options).toEqual({ a: 'A', b: { de: 'Be' } });
+    expect(q.save().validator).toEqual({ type: 'Options', options: { a: 'A', b: { de: 'Be' } } });
+  });
+
+  test('an options question without options has no valid option', () => {
+    const q = questionFromAny({ id: 'q', type: 'Question', questionType: 'Options', title: 'Q' });
+    const ctx = new ExecutionContext();
+    expect((q as OptionsQuestion).getOptions(ctx).size).toBe(0);
+    q.setFactValue('yes');
+    expect(q.validate(ctx).diagnostics.length).toBe(1);
   });
 });

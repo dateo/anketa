@@ -106,9 +106,6 @@ def newControl():
         'type':  'Question',
         'questionType': 'Open',
         'title': newMessage("Verantwortlicher"),
-        'fact': {
-          'value': 0
-        },
         'validator': {
             'type': 'Text',
             'subType': 'Name'
@@ -126,6 +123,7 @@ def newControl():
         'id': 'comment',
         'type':  'Question',
         'questionType': 'Open',
+        'required': False,
         'title': newMessage("Bemerkung"),
         'validator': {
             'type': 'Markdown'

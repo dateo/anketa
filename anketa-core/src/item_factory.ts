@@ -166,23 +166,57 @@ export function questionFromAny(src: any): QuestionObject<EvaluatorBaseValue> {
   }
 
   // question by reference?
-  if (src.questionType.indexOf('.') > 0) {
-    const parts = src.questionType.split('.');
-    const catalogId = parts[0];
-    const catalog = CatalogFactory.instance(catalogId);
-    if (!catalog) {
-      throw new Error(`unknown catalog for question type ${src.questionType as string}`);
-    }
-    const itemId = parts.slice(1).join('.');
-    const item = catalog.item(itemId);
-    if (!item) {
-      throw new Error(`unresolved refernced question type ${src.questionType as string}`);
-    }
-    const ser = item.save();
-    return questionFromAny(ser);
+  if (typeof src.questionType === 'string' && src.questionType.indexOf('.') > 0) {
+    return questionFromAny(resolveQuestionReference(src));
   }
 
   throw new Error(`unsupported question type ${src.questionType as string}`);
+}
+
+/**
+ * The keys of a question reference that override the referenced question
+ * when given; `id` always comes from the reference.
+ */
+export const QUESTION_REFERENCE_KEYS = [
+  'title',
+  'visible',
+  'required',
+  'readonly',
+  'fact',
+  'help',
+  'description',
+  'placeholder',
+  'validator',
+  'options',
+] as const;
+
+/**
+ * Resolves `questionType: <catalog id>.<path>`: a copy of the serialized
+ * question at <path> of the built-in catalog, with the reference's id and the
+ * reference's own QUESTION_REFERENCE_KEYS where it gives them.
+ */
+export function resolveQuestionReference(src: any): any {
+  const ref = src.questionType as string;
+  const i = ref.indexOf('.');
+  const catalogId = ref.substring(0, i);
+  if (!CatalogFactory.isCatalogRegistered(catalogId)) {
+    throw new Error(`unknown catalog for question type ${ref}`);
+  }
+  const catalog = CatalogFactory.instance(catalogId) as Item;
+  const item = catalog.item(ref.substring(i + 1));
+  if (!item || !isQuestion(item)) {
+    throw new Error(`unresolved referenced question type ${ref}`);
+  }
+  if (!Object.prototype.hasOwnProperty.call(src, 'id')) {
+    throw new Error('id is missing');
+  }
+  const result = { ...item.save(), id: src.id };
+  for (const key of QUESTION_REFERENCE_KEYS) {
+    if (Object.prototype.hasOwnProperty.call(src, key)) {
+      result[key] = src[key];
+    }
+  }
+  return result;
 }
 
 HierarchyObject.resolver = itemFromAny;

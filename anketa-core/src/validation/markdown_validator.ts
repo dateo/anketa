@@ -7,6 +7,7 @@ import { type ExecutionContext } from '../runtime/execution_context';
 import { ValidationContext } from './context';
 import { ValidationError } from './errors';
 import { Validator } from './validator';
+import { validationText } from './value';
 
 /**
  * import { Message } from '../'
@@ -53,7 +54,7 @@ export class MarkdownValidator extends Validator {
 
   public validate(ctx: ExecutionContext, fact: Fact<EvaluatorValue>): ValidationContext {
     const result = new ValidationContext(fact);
-    const val = fact.getStrValue(ctx.i18nContext);
+    const val = validationText(fact.raw);
     if (val.length < this.minLength) {
       result.diagnostics.push(
         new ValidationError(MarkdownValidator.text_errors_to_short, undefined, this)

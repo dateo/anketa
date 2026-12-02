@@ -1,5 +1,5 @@
 import { PATH_SEPARATOR } from './const';
-import { PathSegment } from './identifiable';
+import { idError, PathSegment } from './identifiable';
 import { type Serializable } from './serializable';
 import {
   ChangeAction,
@@ -16,6 +16,31 @@ export function isHierarchyObject(object: unknown): object is HierarchyObject {
 }
 
 export type resolverFunction = (src: any) => Hierarchical;
+
+/**
+ * An item that cannot be read. `path` is the path of the item below the item
+ * being read (its ids joined by '.'), so the message names where the problem
+ * is: "index.prozesse.x: duplicate id 'x'".
+ */
+export class ItemReadError extends Error {
+  readonly path: string[];
+  readonly reason: string;
+
+  constructor(path: string[], reason: string) {
+    super(`${path.join(PATH_SEPARATOR)}: ${reason}`);
+    this.name = 'ItemReadError';
+    this.path = path;
+    this.reason = reason;
+  }
+
+  /** The error e of the child id, with id prepended to its path. */
+  static wrap(id: string, e: unknown): ItemReadError {
+    if (e instanceof ItemReadError) {
+      return new ItemReadError([id, ...e.path], e.reason);
+    }
+    return new ItemReadError([id], e instanceof Error ? e.message : String(e));
+  }
+}
 
 export class HierarchyObject
   extends PathSegment
@@ -69,6 +94,10 @@ export class HierarchyObject
   public read(o: any): this {
     this.children.clear();
     if (Object.prototype.hasOwnProperty.call(o, 'id')) {
+      const err = idError(o.id);
+      if (err !== undefined) {
+        throw new Error(err);
+      }
       this._id = o.id;
     } else {
       throw new Error('id is missing');
@@ -207,8 +236,24 @@ export class HierarchyObjectMap implements HierarchyObjectCollection {
       }
       throw new Error('invalid data: ' + JSON.stringify(o));
     }
-    o.forEach((src: any) => {
-      const item = HierarchyObject.resolver(src);
+    // Ids are checked here (not only in constructors) so that the error
+    // names the item's path; ids must be unique among siblings.
+    o.forEach((src: any, i: number) => {
+      const id: unknown = src?.id;
+      const where = typeof id === 'string' && id !== '' ? id : `[${i}]`;
+      const err = idError(id);
+      if (err !== undefined) {
+        throw new ItemReadError([where], err);
+      }
+      if (this.items.has(id as string)) {
+        throw new ItemReadError([where], `duplicate id '${id as string}'`);
+      }
+      let item: Hierarchical;
+      try {
+        item = HierarchyObject.resolver(src);
+      } catch (e) {
+        throw ItemReadError.wrap(where, e);
+      }
       item.parent = parent;
       const unk = item as unknown;
       this.set(item.id, unk as Hierarchical);

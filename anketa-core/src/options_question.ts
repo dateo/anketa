@@ -1,5 +1,5 @@
 import { QuestionType } from './base';
-import { OptionMap, type Options, type TextMessage } from './i18n';
+import { readOptions, saveOptions, type Options, type TextMessage } from './i18n';
 import { QuestionObject } from './question_object';
 import { type ExecutionContext } from './runtime';
 import { OptionsValidator } from './validation';
@@ -23,7 +23,7 @@ export class OptionsQuestion extends QuestionObject<number> {
   public read(o: any): this {
     super.read(o);
     if (Object.prototype.hasOwnProperty.call(o, 'options')) {
-      this._options = o.options;
+      this._options = readOptions(o.options, this.path);
     }
     if (this._options !== undefined) {
       this._validator = new OptionsValidator(this._options);
@@ -36,7 +36,7 @@ export class OptionsQuestion extends QuestionObject<number> {
     result = {
       ...result,
       ...{
-        options: this._options,
+        options: saveOptions(this._options),
       },
     };
     return result;
@@ -46,14 +46,12 @@ export class OptionsQuestion extends QuestionObject<number> {
     if (this.validator instanceof OptionsValidator) {
       return this.validator;
     }
-    return new OptionsValidator(OptionMap.empty);
+    return new OptionsValidator(this._options);
   }
 
+  /** The options of the question (its option list or inline map). */
   public getOptions(ctx: ExecutionContext): Map<string, TextMessage> {
-    if (this.validator instanceof OptionsValidator) {
-      return ctx.getOptions(this.validator.options);
-    }
-    return new Map<string, TextMessage>();
+    return ctx.getOptions(this._options);
   }
 
   public setSuggestOnly(val: boolean): void {
