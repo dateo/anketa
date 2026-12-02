@@ -28,6 +28,25 @@ check:
     - npm ci
     - npm run check
 
+# Commit messages, the merge request and the tracked files describe the work
+# only; see scripts/check-attribution.sh.
+attribution:
+  stage: check
+  image: alpine:3.21
+  cache: []
+  variables:
+    GIT_DEPTH: 0
+  before_script:
+    - apk add --no-cache git
+  script:
+    - sh scripts/check-attribution.sh commits HEAD
+    - sh scripts/check-attribution.sh tree
+    - |
+      if [ -n "${CI_MERGE_REQUEST_IID:-}" ]; then
+        printf '%s\n%s\n' "$CI_MERGE_REQUEST_TITLE" "${CI_MERGE_REQUEST_DESCRIPTION:-}" > mr.txt
+        sh scripts/check-attribution.sh text mr.txt
+      fi
+
 audit:
   stage: check
   script:

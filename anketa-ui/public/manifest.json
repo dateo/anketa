@@ -1,9 +1,13 @@
 {
   "short_name": "anketa",
   "name": "anketa – questionnaires and audit catalogs",
-  "icons": [{ "src": "anketa.svg", "sizes": "any", "type": "image/svg+xml" }],
+  "icons": [
+    { "src": "anketa.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "anketa-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#1d3fb8",
+  "theme_color": "#1f5fd1",
   "background_color": "#f6f7f9"
 }

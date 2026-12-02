@@ -22,7 +22,9 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm test"
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
+    "check:attribution": "sh scripts/check-attribution.sh tree && sh scripts/check-attribution.sh commits HEAD",
+    "hooks": "git config core.hooksPath scripts/hooks"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",

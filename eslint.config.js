@@ -51,5 +51,11 @@ export default tseslint.config(
     files: ['anketa-backend/src/index.ts', '**/*.mjs'],
     rules: { 'no-console': 'off' },
   },
+  {
+    // build tools in CommonJS, run by hand (scripts/brand/logo.cjs)
+    files: ['scripts/**/*.cjs'],
+    languageOptions: { sourceType: 'commonjs' },
+    rules: { 'no-console': 'off', '@typescript-eslint/no-require-imports': 'off' },
+  },
   prettier
 );

@@ -1,0 +1,13 @@
+#!/bin/sh
+# Rejects commit messages that carry tooling attribution. Messages describe
+# the change and nothing else; trailers crediting a generator are not allowed.
+#
+# Activate once per clone:  npm run hooks  (git config core.hooksPath scripts/hooks)
+set -eu
+
+root=$(git rev-parse --show-toplevel)
+msg=$(mktemp)
+trap 'rm -f "$msg"' EXIT
+# Comment lines are stripped by git before the commit is recorded.
+grep -v '^#' "$1" >"$msg" || true
+sh "$root/scripts/check-attribution.sh" text "$msg"

@@ -100,16 +100,12 @@ function App(): React.JSX.Element {
                 <DemoNotice />
                 <EuiPageHeader>
                   <EuiPageHeaderSection>
-                    <EuiFlexGroup gutterSize="s" alignItems="center" responsive={false}>
-                      <EuiFlexItem grow={false}>
-                        <img src="/anketa.svg" alt="" width={36} height={36} />
-                      </EuiFlexItem>
-                      <EuiFlexItem grow={false}>
-                        <EuiTitle size="l">
-                          <h1>{APP_NAME}</h1>
-                        </EuiTitle>
-                      </EuiFlexItem>
-                    </EuiFlexGroup>
+                    <EuiTitle size="l">
+                      {/* the outlined wordmark; never the symbol beside a typed name */}
+                      <h1>
+                        <img src="/anketa-wordmark-light.svg" alt={APP_NAME} height={36} />
+                      </h1>
+                    </EuiTitle>
                   </EuiPageHeaderSection>
                   <EuiPageHeaderSection>
                     <EuiFlexGroup gutterSize="s" alignItems="center">
