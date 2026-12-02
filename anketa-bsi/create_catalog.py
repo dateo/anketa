@@ -123,6 +123,7 @@ def newControl():
         'id': 'comment',
         'type':  'Question',
         'questionType': 'Open',
+        'required': False,
         'title': newMessage("Bemerkung"),
         'validator': {
             'type': 'Markdown'
