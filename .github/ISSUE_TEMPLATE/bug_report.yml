@@ -1,0 +1,62 @@
+name: Bug report
+description: anketa shows something wrong, a catalog does not load, a formula or validation misbehaves, or the backend fails.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report. Security problems do not belong here: report them privately, see SECURITY.md.
+        Remove answers, names and addresses you do not want public from anything you paste.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The `@dateo/anketa-core` version, or the commit of the web UI, backend or Docker image.
+      placeholder: '@dateo/anketa-core 2.0.0, or commit 48488f9'
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: Part
+      options:
+        - anketa-core (library)
+        - web UI
+        - backend
+        - Docker image
+        - BSI catalog or its generator
+        - documentation
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: How you ran it (`npm run dev`, the backend, Docker, with or without Keycloak), the Node.js version and the browser.
+      placeholder: npm run dev, Node.js 24.1, Firefox 140, demo mode
+    validations:
+      required: true
+  - type: input
+    id: catalog
+    attributes:
+      label: Catalog and item
+      description: The catalog and the path of the item, if the problem is about one.
+      placeholder: bsi2023, index.prozesse.ISMS.anforderungen.ISMS_1
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+      description: The steps, the wrong behaviour and the right one.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: The error from the browser console or the backend log, or the smallest catalog YAML that shows the problem.
+      render: text
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Since when it happens, whether an earlier version worked, screenshots.
