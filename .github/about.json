@@ -1,0 +1,15 @@
+{
+  "description": "anketa runs questionnaires and audit catalogs that are defined as YAML data.",
+  "homepage": "",
+  "topics": [
+    "questionnaire",
+    "audit",
+    "it-grundschutz",
+    "isms",
+    "yaml",
+    "typescript",
+    "react",
+    "vite",
+    "nodejs"
+  ]
+}

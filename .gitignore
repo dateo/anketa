@@ -16,3 +16,7 @@ __pycache__/
 *.py[cod]
 .venv/
 anketa-core/docs/
+
+# BSI source files, downloaded for anketa-bsi/create_catalog.py (see anketa-bsi/README.md)
+anketa-bsi/Edition_2023_Word/
+anketa-bsi/checklisten_2019/

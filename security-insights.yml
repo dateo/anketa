@@ -1,0 +1,95 @@
+header:
+  schema-version: 2.2.0
+  last-updated: '2026-12-03'
+  last-reviewed: '2026-12-03'
+  url: https://raw.githubusercontent.com/dateo/anketa/main/security-insights.yml
+  comment: >
+    Security Insights for anketa, a dateo open-source project at
+    github.com/dateo/anketa: a questionnaire and audit catalog engine with a
+    TypeScript library, a web UI and a backend.
+
+project:
+  name: anketa
+  administrators:
+    - name: Carsten Zeumer
+      social: https://github.com/czeumer
+      primary: true
+    - name: Noah Zeumer
+      social: https://github.com/noahzmr
+      primary: false
+  repositories:
+    - name: anketa
+      url: https://github.com/dateo/anketa
+      comment: The whole project - library, web UI, backend, catalogs, documentation and the issue tracker.
+  vulnerability-reporting:
+    reports-accepted: true
+    bug-bounty-available: false
+    policy: https://github.com/dateo/anketa/blob/main/SECURITY.md
+    contact:
+      name: dateo security
+      email: info+security@dateo.io
+      primary: true
+    comment: >
+      Report privately to info+security@dateo.io or through a GitHub security advisory:
+      https://github.com/dateo/anketa/security/advisories/new
+  documentation:
+    quickstart-guide: https://github.com/dateo/anketa/blob/main/docs/how-to/get-started.md
+    detailed-guide: https://github.com/dateo/anketa/blob/main/docs/index.md
+
+repository:
+  url: https://github.com/dateo/anketa
+  status: active
+  accepts-change-request: true
+  accepts-automated-change-request: true
+  core-team:
+    - name: Carsten Zeumer
+      social: https://github.com/czeumer
+      primary: true
+    - name: Noah Zeumer
+      social: https://github.com/noahzmr
+      primary: false
+  documentation:
+    contributing-guide: https://github.com/dateo/anketa/blob/main/CONTRIBUTING.md
+    security-policy: https://github.com/dateo/anketa/blob/main/SECURITY.md
+  license:
+    url: https://github.com/dateo/anketa/blob/main/LICENSE
+    expression: Apache-2.0
+  release:
+    automated-pipeline: true
+    distribution-points:
+      - uri: https://www.npmjs.com/package/@dateo/anketa-core
+        comment: >
+          The library @dateo/anketa-core, published by .github/workflows/publish-core.yml
+          on a core-v<version> tag with npm trusted publishing and provenance.
+  security:
+    tools:
+      - name: npm audit
+        type: SCA
+        rulesets:
+          - default
+        integration:
+          adhoc: true
+          ci: true
+          release: false
+        results: {}
+        comment: Fails CI on known high-severity vulnerabilities in production dependencies.
+      - name: Renovate
+        type: SCA
+        rulesets:
+          - default
+        integration:
+          adhoc: false
+          ci: true
+          release: false
+        results: {}
+        comment: Proposes dependency updates (renovate.json).
+      - name: pre-commit hook
+        type: other
+        rulesets:
+          - default
+        integration:
+          adhoc: true
+          ci: false
+          release: false
+        results: {}
+        comment: scripts/hooks/pre-commit rejects staged environment files and lines that look like a private key or a provider token.
