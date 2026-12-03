@@ -1,0 +1,10 @@
+anketa
+
+This product includes third-party software:
+
+Simplify-Docx
+  Copyright (c) Microsoft Corporation. All rights reserved.
+  Licensed under the MIT License.
+  Source: https://github.com/microsoft/Simplify-Docx
+  A copy is bundled in anketa-bsi/simplify_docx/; the licence text is in
+  anketa-bsi/simplify_docx/LICENSE.
