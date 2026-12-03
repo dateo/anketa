@@ -7,8 +7,8 @@
 
 **anketa** runs questionnaires and audit catalogs that are defined as YAML data. A
 catalog is a YAML file with sections, questions, answer options, validation rules and
-small formulas. The
-formulas decide which parts of the catalog are shown, based on earlier answers.
+small formulas. The formulas decide which parts of the catalog are shown, based on
+earlier answers.
 
 The main example is the German **BSI IT-Grundschutz-Kompendium 2023**. You answer in
 the index which of its 111 modules apply to you, and only those modules appear, with
