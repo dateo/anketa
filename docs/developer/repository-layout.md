@@ -20,7 +20,6 @@ sources:
 | `anketa-backend/src/` | the backend: `app.ts` (routes), `auth.ts`, `facts.ts`, `config.ts`, `metrics.ts`, `index.ts` |
 | `catalogs/` | catalogs as YAML (`bsi2023.yml`) |
 | `anketa-bsi/` | `create_catalog.py`, the bundled `simplify_docx/` (Microsoft, MIT) and `XML_Kompendium_2023.xml`; the BSI Word files are downloaded, not committed ([How do I rebuild the BSI catalog?](../how-to/rebuild-the-bsi-catalog.md)) |
-| `questions.json` | an ISO/IEC 27001 question list (groups, maturity formulas, German and English), not loaded by the code yet |
 | `scripts/` | `check-attribution.sh`, `hooks/` (pre-commit, commit-msg), `brand/` (the logo generator) |
 | `docs/` | this documentation, an OKF bundle; `images/brand/` holds the anketa mark |
 | `Dockerfile`, `.github/`, `.gitlab-ci.yml`, `renovate.json` | image, CI and dependency updates |
