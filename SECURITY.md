@@ -8,6 +8,8 @@ advisories, not in a public issue, pull request or discussion:
 **<https://github.com/dateo/anketa/security/advisories/new>**
 (the repository's _Security_ tab → _Report a vulnerability_)
 
+If you cannot use GitHub, e-mail **<info+security@dateo.io>** instead.
+
 Only the maintainers see the report. Please include:
 
 - the version or commit: `@dateo/anketa-core` from npm, or the commit of the
@@ -20,10 +22,9 @@ Only the maintainers see the report. Please include:
 
 ## Security contacts
 
-| Who                                                    | Role       | Contact                          |
-| ------------------------------------------------------ | ---------- | -------------------------------- |
-| Carsten Zeumer ([czeumer](https://github.com/czeumer)) | maintainer | GitHub security advisory (above) |
-| Noah Zeumer ([noahzmr](https://github.com/noahzmr))    | maintainer | GitHub security advisory (above) |
+| Who            | Role             | Contact                                                         |
+| -------------- | ---------------- | --------------------------------------------------------------- |
+| dateo security | security contact | <info+security@dateo.io>, or a GitHub security advisory (above) |
 
 ## What happens next
 
