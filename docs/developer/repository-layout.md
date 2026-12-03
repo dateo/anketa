@@ -4,7 +4,7 @@ title: "Repository layout"
 description: "What lives where in the repository: the three packages, the catalogs, the BSI generator, the scripts and the docs."
 tags: [developer, layout, repository]
 status: stable
-timestamp: "2026-12-03T09:00:00Z"
+timestamp: "2026-12-03T15:00:00Z"
 generated: {by: docs-agent/1, at: "2026-12-02T09:00:00Z"}
 sources:
   - package.json
@@ -27,7 +27,7 @@ sources:
 | `Dockerfile`, `.github/workflows/`, `.gitlab-ci.yml`, `renovate.json` | image, CI and dependency updates |
 | `.github/about.json`, `.github/rulesets/`, `.github/ISSUE_TEMPLATE/` | the GitHub description and topics, the branch ruleset, the bug report form |
 | `SECURITY.md`, `CONTRIBUTING.md`, `security-insights.yml` | how to report a vulnerability, how to contribute, the project's Security Insights |
-| `LICENSE`, `NOTICE` | the Apache-2.0 licence, and the third-party notice for the bundled Simplify-Docx (MIT) |
+| `LICENSE`, `NOTICE` | the Apache-2.0 licence, and the third-party notices (MIT) for the bundled Simplify-Docx and for the JSEP evaluation code in `anketa-core/src/runtime/parser.ts`; `anketa-core/` keeps copies of both for the npm package |
 
 # Citations
 
