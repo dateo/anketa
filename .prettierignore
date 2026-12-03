@@ -8,6 +8,5 @@ package-lock.json
 *.md
 .gitlab-ci.yml
 anketa-bsi
-data
 catalogs
 questions.json

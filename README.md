@@ -97,6 +97,10 @@ const data = catalog.save(); // the same structure, ready to store
 
 ### Rebuilding the BSI catalog
 
+The BSI's Word files are not in the repository: download the Word edition 2023 into
+`anketa-bsi/Edition_2023_Word/` first, as described in
+[How do I rebuild the BSI catalog?](docs/how-to/rebuild-the-bsi-catalog.md).
+
 ```sh
 cd anketa-bsi
 pip install -r requirements.txt
