@@ -5,8 +5,9 @@
 
 # anketa
 
-**anketa** runs questionnaires that are defined as data. A catalog is a YAML file
-with sections, questions, answer options, validation rules and small formulas. The
+**anketa** runs questionnaires and audit catalogs that are defined as YAML data. A
+catalog is a YAML file with sections, questions, answer options, validation rules and
+small formulas. The
 formulas decide which parts of the catalog are shown, based on earlier answers.
 
 The main example is the German **BSI IT-Grundschutz-Kompendium 2023**. You answer in
