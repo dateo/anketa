@@ -2,6 +2,7 @@
 
 ## 2026-12-03
 
+* **Update**: [Repository layout](developer/repository-layout.md): `NOTICE` also credits JSEP (MIT), whose evaluation code `anketa-core/src/runtime/parser.ts` uses; `anketa-core/NOTICE` is a copy that the npm package ships.
 * **Update**: [How do I rebuild the BSI catalog?](how-to/rebuild-the-bsi-catalog.md): the BSI's Word files are downloaded from the BSI instead of committed; the page says where. The duplicated `data/` and `anketa-bsi/` source folders and `questions.json` (ISO/IEC 27001 text) are gone.
 * **Update**: [Repository layout](developer/repository-layout.md): the new root files (`NOTICE`, `SECURITY.md`, `CONTRIBUTING.md`, `security-insights.yml`), the GitHub profile and ruleset files, and a `# Citations` section.
 
