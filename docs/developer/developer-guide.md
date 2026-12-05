@@ -4,7 +4,7 @@ title: "Developer guide"
 description: "The workspaces, the scripts for tests, lint, types and formatting, the commit hooks, CI on GitHub and GitLab, and how to try a change."
 tags: [developer, build, test, ci, hooks]
 status: stable
-timestamp: "2026-12-02T09:00:00Z"
+timestamp: "2026-12-05T15:00:00Z"
 generated: {by: docs-agent/1, at: "2026-12-02T09:00:00Z"}
 sources:
   - package.json
@@ -15,6 +15,7 @@ sources:
   - scripts/check-attribution.sh
   - scripts/hooks/pre-commit
   - scripts/hooks/commit-msg
+  - anketa-ui/src/oui_icons.ts
 ---
 
 # Developer guide
@@ -63,8 +64,19 @@ Run the UI against the backend: `npm run build`, start
 terminal. `?catalog=test` opens the test catalog with every question type. For the library
 alone, the tests next to each source file (`*.test.ts`) are the quickest loop.
 
+# Why does the UI register OUI's icons itself?
+
+OUI loads each icon on first use with `import('./assets/' + name + '.js')`. Vite bundles OUI
+into one file, so that relative path points nowhere: the requests end in 404 and the icons
+stay empty. `anketa-ui/src/oui_icons.ts` registers the icons the UI needs up front with OUI's
+`appendIconComponentCache`, in both of OUI's icon caches (`EuiIcon` and `OuiIcon`). When
+a component shows an empty icon, add its type there; `oui_icons.test.tsx` fails when an
+`iconType="…"` in the UI's own code is missing. The UI imports OUI's `eui_theme_light.css`,
+because OUI's components render the `euiXxx` class names that this theme styles.
+
 # Citations
 
 1. `package.json`: the scripts.
 2. `scripts/check-attribution.sh`, `scripts/hooks/`: the checks.
 3. `.github/workflows/ci.yml`, `.gitlab-ci.yml`: CI.
+4. `anketa-ui/src/oui_icons.ts`: the registered icons.

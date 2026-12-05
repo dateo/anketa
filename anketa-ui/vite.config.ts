@@ -4,6 +4,8 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   plugins: [react()],
+  // a dependency of OUI reads Node's global; the browser calls it globalThis
+  define: { global: 'globalThis' },
   // the workspace's anketa-core is compiled from its sources
   resolve: { conditions: ['source', ...defaultClientConditions] },
   server: {

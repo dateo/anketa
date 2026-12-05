@@ -1,5 +1,9 @@
 # Documentation update log
 
+## 2026-12-05
+
+* **Update**: [Developer guide](developer/developer-guide.md#why-does-the-ui-register-ouis-icons-itself): why the UI registers OUI's icons itself and imports the eui theme. The web UI had empty icons and no styles since the move to Vite.
+
 ## 2026-12-03
 
 * **Update**: [Repository layout](developer/repository-layout.md): `NOTICE` also credits JSEP (MIT), whose evaluation code `anketa-core/src/runtime/parser.ts` uses; `anketa-core/NOTICE` is a copy that the npm package ships.
