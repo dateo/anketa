@@ -1,8 +1,10 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
 import * as Sentry from '@sentry/browser';
-import '@opensearch-project/oui/dist/oui_theme_light.css';
+// OUI's components render the euiXxx class names: its eui theme styles them
+import '@opensearch-project/oui/dist/eui_theme_light.css';
 import './index.css';
+import './oui_icons';
 import App from './App';
 
 // Sentry is optional: set VITE_SENTRY_DSN at build time to enable it.
