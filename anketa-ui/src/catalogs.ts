@@ -1,9 +1,11 @@
 import { type Catalog, catalogFromYaml } from '@dateo/anketa-core';
+import { type IconName } from './components/icons';
 import { TestCatalog } from './test_catalog';
 
 export interface CatalogEntry {
   id: string;
   label: string;
+  icon: IconName;
   load: () => Promise<Catalog>;
 }
 
@@ -13,11 +15,13 @@ export const CATALOGS: CatalogEntry[] = [
   {
     id: 'bsi2023',
     label: 'BSI 2023',
+    icon: 'shield-check',
     load: async () => catalogFromYaml((await import('../../catalogs/bsi2023.yml?raw')).default),
   },
   {
     id: 'test',
     label: 'Test',
+    icon: 'list-checks',
     load: async () => TestCatalog.instance,
   },
 ];

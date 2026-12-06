@@ -12,13 +12,11 @@ import {
 import {
   EuiButtonEmpty,
   EuiButtonIcon,
-  EuiDescriptionList,
   EuiModal,
   EuiModalBody,
   EuiModalFooter,
   EuiModalHeader,
   EuiModalHeaderTitle,
-  EuiPanel,
 } from '@opensearch-project/oui';
 import { CatalogCard } from '../catalog_card';
 import { CatalogSubmitButton } from '../catalog_submit_button';
@@ -88,39 +86,32 @@ export const ComplexQuestionEditor = ({
   }, [ctx.i18nContext, ctx.messages, closeModal, question.title, saveModal]);
 
   let control: JSX.Element;
+  const entries = Object.entries(question.fact.raw ?? {}).filter(
+    ([key, value]) => !key.startsWith('_') && value !== undefined && value !== null && value !== ''
+  );
 
-  if (question.complexType === 'Link') {
-    if (question.fact.raw) {
-      control = (
-        <span>
-          <a href={(question.fact.raw as Link).url}>{(question.fact.raw as Link).description}</a>
-        </span>
-      );
-    } else {
-      control = <span>{ctx.i18nContext.render(question.placeholder)}</span>;
-    }
+  if (question.complexType === 'Link' && question.fact.raw) {
+    control = (
+      <a className="complex-value" href={(question.fact.raw as Link).url}>
+        {(question.fact.raw as Link).description}
+      </a>
+    );
+  } else if (entries.length === 0) {
+    control = (
+      <span className="complex-value complex-empty">
+        {ctx.i18nContext.render(question.placeholder) || '—'}
+      </span>
+    );
   } else {
     control = (
-      <EuiPanel className="osdOuiDescriptionList--centered">
-        {Object.entries(question.fact.raw ?? {}).map(([key, value]) => {
-          if (key.startsWith('_')) {
-            return null;
-          }
-          return (
-            <EuiDescriptionList
-              listItems={[
-                {
-                  title: ctx.i18nContext.render(key).toUpperCase().replaceAll('_', ' '),
-                  description: ctx.i18nContext.render(value),
-                },
-              ]}
-              compressed
-              type="column"
-              key={key}
-            />
-          );
-        })}
-      </EuiPanel>
+      <dl className="complex-value complex-list">
+        {entries.map(([key, value]) => (
+          <div key={key}>
+            <dt>{ctx.i18nContext.render(key).replaceAll('_', ' ')}</dt>
+            <dd>{ctx.i18nContext.render(value)}</dd>
+          </div>
+        ))}
+      </dl>
     );
   }
 
@@ -131,18 +122,16 @@ export const ComplexQuestionEditor = ({
 
   return (
     <AnketaContextProvider locale={ctx.i18nContext.language} catalog={subCatalog}>
-      <div className="euiFieldText">
+      <div className={invalid ? 'complex-field invalid' : 'complex-field'}>
         {modal}
         {control}
         <EuiButtonIcon
           iconType="documentEdit"
-          display="base"
           color="text"
           aria-label={ctx.i18nContext.render(ctx.messages.get(MessageCollection.edit))}
           onClick={() => {
             setIsModalVisible(true);
           }}
-          style={{ float: 'right' }}
         ></EuiButtonIcon>
       </div>
     </AnketaContextProvider>

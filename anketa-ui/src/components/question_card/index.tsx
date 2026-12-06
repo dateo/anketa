@@ -11,7 +11,6 @@ import {
   type EuiRadioGroupOption,
   type EuiComboBoxOptionOption,
   EuiRadio,
-  EuiFormFieldset,
   EuiTextArea,
   EuiMarkdownEditor,
   getDefaultEuiMarkdownParsingPlugins,
@@ -40,6 +39,7 @@ import { DateQuestionEditor } from './date_question_editor';
 import { remarkMermaidPlugin } from '../question_card/mermaid_plugin';
 import { remarkSimplePlantumlPlugin } from '../question_card/plantuml_plugin';
 import { ComplexQuestionEditor } from './complex_question_editor';
+import { uiText } from '../../common/ui_text';
 
 export interface QuestionCardProps {
   question: Question<EvaluatorValue>;
@@ -218,84 +218,29 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
     );
   }
 
+  /** A scale (degree of fulfilment, level): one row of radio pills that wraps when narrow. */
   function getTable(q: OptionsQuestion): JSX.Element {
-    const header = new Array<JSX.Element>();
-    const items = new Array<JSX.Element>();
-    let lineNo = 1;
-    const line = new Array<JSX.Element>();
-    const opts = q.getOptions(ctx);
-    const cellWidth = `${75 / opts.size}%`;
-    const bgColor = '#ffffff';
-
-    if (header.length === 0) {
-      // header.push(<th key={`${q.path}.l${lineNo}`} style={{ backgroundColor: bgColor, borderBottom: 'solid 1px #F5F7FA' }}>&nbsp;</th>)
-      opts.forEach((value: TextMessage, key: string) => {
-        header.push(
-          <th
-            style={{
-              borderBottom: 'solid 1px #F5F7FA',
-              padding: '8px',
-              width: cellWidth,
-              textAlign: 'center',
-              verticalAlign: 'top',
-              backgroundColor: bgColor,
-            }}
-            key={q.path + '.k' + key}
-          >
-            &nbsp;{ctx.i18nContext.render(value)}&nbsp;
-          </th>
-        );
-      });
-    }
-
-    // line.push((<td align="left" style={{ minWidth: '110px', marginRight: '60px', textAlign: 'left', verticalAlign: 'middle', backgroundColor: bgColor }} key={q.path}><span>{ctx.i18nContext.render(q.title)}</span></td>))
-    opts.forEach((value: TextMessage, key: string) => {
-      const selected = q.fact.toString() === key;
-      line.push(
-        <td
-          onClick={() => {
-            const button = document.getElementById(q.path + '.' + key);
-            if (button instanceof HTMLElement) {
-              button.click();
-            }
-          }}
-          align="center"
-          style={{
-            width: cellWidth,
-            textAlign: 'center',
-            verticalAlign: 'middle',
-            backgroundColor: bgColor,
-          }}
-          key={q.path + '.' + key}
-        >
+    const items: JSX.Element[] = [];
+    q.getOptions(ctx).forEach((value: TextMessage, key: string) => {
+      items.push(
+        <label className="scale-opt" key={q.path + '.' + key}>
           <input
             type="radio"
-            checked={selected}
             name={q.path}
-            id={q.path + '.' + key}
-            key={q.path + '.' + key}
-            onChange={(e) => {
-              setValue(key, false);
-            }}
-            onBlur={(e) => {
+            value={key}
+            checked={q.fact.toString() === key}
+            onChange={() => {
               setValue(key, true);
             }}
-          ></input>
-        </td>
+          />
+          <span>{ctx.i18nContext.render(value)}</span>
+        </label>
       );
     });
-    lineNo++;
-    items.push(<tr key={`${q.path}.l${lineNo}`}>{line}</tr>);
-
     return (
-      <EuiFormFieldset key={question.id}>
-        <table style={{ margin: 6, padding: 6 }}>
-          <thead>
-            <tr style={{ backgroundColor: '#FAFBFD' }}>{header}</tr>
-          </thead>
-          <tbody>{items}</tbody>
-        </table>
-      </EuiFormFieldset>
+      <div className="scale" role="radiogroup" aria-label={ctx.i18nContext.render(q.title)}>
+        {items}
+      </div>
     );
   }
 
@@ -323,23 +268,24 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
         ></EuiRadioGroup>
       );
     } else {
+      // the option ids carry the question path; the answer is the key after it
       const items = new Array<JSX.Element>();
       opts.forEach((opt) => {
-        const key = opt.id;
+        const key = opt.id.substring(question.path.length + 1);
         items.push(
           <EuiRadio
             label={opt.label}
-            checked={selectedId === question.path + '.' + key}
+            checked={selectedId === opt.id}
             name={question.path}
-            id={question.path + '.' + key}
-            key={question.path + '.' + key}
-            onChange={(e) => {
+            id={opt.id}
+            key={opt.id}
+            onChange={() => {
               setValue(key);
             }}
           ></EuiRadio>
         );
       });
-      return <span>{items}</span>;
+      return <div className="radio-list">{items}</div>;
     }
   }
 
@@ -456,24 +402,23 @@ export const QuestionCard = ({ question }: QuestionCardProps): JSX.Element => {
     setDisplayMode(question.visible ? 'block' : 'none');
   }, [evalCtx.evaluationId, invalid, question.visible, question.id, displayMode]);
 
-  let label = ctx.i18nContext.render(question.title);
-  if (question.required) {
-    if (invalid) {
-      label = '○ ' + label;
-    } else {
-      label = '● ' + label;
-    }
-  } else {
-    if (invalid) {
-      label = '○' + label;
-    }
-  }
+  // required is the rule, so only optional questions are marked (dateo FormField)
+  const label = (
+    <>
+      {ctx.i18nContext.render(question.title)}
+      {question.required ? null : (
+        <span className="q-optional"> ({uiText(ctx.locale).optional})</span>
+      )}
+    </>
+  );
 
   return (
     <EuiFlexItem
       key={question.path}
       grow={false}
-      style={{ display: displayMode, minWidth: '200px' }}
+      className="q"
+      id={question.path}
+      style={{ display: displayMode }}
     >
       <EuiFormRow
         label={label}
