@@ -69,23 +69,23 @@ export class TestCatalog extends CatalogObject {
     gPersonal.addChild(rName);
 
     const qSurame = new OpenQuestion('firstname', [
-      new Translation('en', 'Firstname'),
+      new Translation('en', 'First name'),
       new Translation('de', 'Vorname'),
     ]);
     qSurame.validator = new TextValidator(TextValidatorType.Name);
-    qSurame.placeholder = [new Translation('en', 'surname'), new Translation('de', 'Vorname')];
+    qSurame.placeholder = [new Translation('en', 'first name'), new Translation('de', 'Vorname')];
     qSurame.description = [
-      new Translation('en', 'Your surname'),
+      new Translation('en', 'Your first name'),
       new Translation('de', 'Ihr Vorname'),
     ];
     qSurame.help = [
-      new Translation('en', 'Please provide your surname'),
+      new Translation('en', 'Please provide your first name'),
       new Translation('de', 'Bitte ihren Vornamen eingeben'),
     ];
     rName.addChild(qSurame);
 
     const qName = new OpenQuestion('surname', [
-      new Translation('en', 'Name'),
+      new Translation('en', 'Last name'),
       new Translation('de', 'Nachname'),
     ]);
     qName.validator = new TextValidator(TextValidatorType.Name);
@@ -123,8 +123,8 @@ export class TestCatalog extends CatalogObject {
     gPersonal.addChild(qJobTitle);
 
     const qEMail = new OpenQuestion('email', [
-      new Translation('en', 'eMail Address'),
-      new Translation('de', 'xxxxE-Mail Adressese'),
+      new Translation('en', 'E-mail address'),
+      new Translation('de', 'E-Mail-Adresse'),
     ]);
     qEMail.validator = new TextValidator(TextValidatorType.EMail);
     gPersonal.addChild(qEMail);
@@ -277,7 +277,7 @@ export class TestCatalog extends CatalogObject {
 
     const qLink = new ComplexQuestion(
       'more_info',
-      [new Translation('en', 'extenal link'), new Translation('de', 'Externer Link')],
+      [new Translation('en', 'external link'), new Translation('de', 'Externer Link')],
       'Link'
     );
     gComplex.addChild(qLink);

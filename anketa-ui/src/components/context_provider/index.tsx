@@ -156,6 +156,45 @@ export const AnketaContext = createContext<AnketaEuiContext>(
   new AnketaEuiContext(DefaultCatalog.instance, 'en')
 );
 
+/** Finds the item with this path, or undefined. */
+export function findByPath(root: Item, path: string): Item | undefined {
+  if (path === '') {
+    return undefined;
+  }
+  let found: Item | undefined;
+  root.children.forAny((child: Hierarchical) => {
+    if (found === undefined && child instanceof ItemObject && child.path === path) {
+      found = child;
+    }
+  });
+  return found;
+}
+
+/**
+ * The part of a catalog shown when it opens: the section named in the URL's hash,
+ * otherwise the first visible section (the index of the BSI catalog).
+ */
+export function defaultFocus(catalog: Item): string {
+  const fromHash = decodeURIComponent(window.location.hash.replace(/^#/, ''));
+  const hashed = findByPath(catalog, fromHash);
+  if (hashed !== undefined && hashed.type === ItemType.Section) {
+    return hashed.path;
+  }
+  let first = '';
+  catalog.children.forEach((child: Hierarchical) => {
+    if (
+      first === '' &&
+      child instanceof ItemObject &&
+      child.type === ItemType.Section &&
+      (child as Section).visible
+    ) {
+      first = child.path;
+    }
+  });
+  // without any section, '' shows the whole catalog (it is made of groups only)
+  return first;
+}
+
 export const AnketaContextProvider = ({
   catalog,
   locale,
@@ -168,17 +207,16 @@ export const AnketaContextProvider = ({
     }));
   };
   const setFocus = (itemPath: string): any => {
-    setFocusItem((prevPath: any): any => {
-      return {
-        focusItem: itemPath,
-        setFocus,
-      };
-    });
+    setFocusItem({ focusItem: itemPath, setFocus });
+    if (itemPath !== '') {
+      window.history.replaceState(null, '', '#' + itemPath);
+    }
   };
 
   const [ctx, setCtx] = useState<AnketaEuiContext | undefined>();
   const [evaluationId, setEvaluationId] = useState({ evaluationId: 0, nextEvaluationId });
-  const [focusItem, setFocusItem] = useState({ focusItem: ctx ? ctx.catalog.path : '/', setFocus });
+  // '' until something is chosen: the catalog's default focus applies (issue #10)
+  const [focusItem, setFocusItem] = useState({ focusItem: '', setFocus });
 
   useEffect(() => {
     if (!ctx) {
@@ -189,6 +227,7 @@ export const AnketaContextProvider = ({
         newCtx.catalog = ctx.catalog;
         setCtx(newCtx);
       } else if (catalog?.id !== ctx.catalog.id) {
+        setFocusItem((prev) => ({ ...prev, focusItem: '' }));
         setCtx(new AnketaEuiContext(catalog, locale));
       }
     }
@@ -201,12 +240,16 @@ export const AnketaContextProvider = ({
   if (!ctx) {
     return <div />;
   }
+  const focus =
+    focusItem.focusItem !== '' && findByPath(ctx.catalog, focusItem.focusItem) !== undefined
+      ? focusItem.focusItem
+      : defaultFocus(ctx.catalog);
   return (
     <EvaluationContext.Provider
       value={{
         evaluationId: evaluationId.evaluationId,
         nextEvaluationId: evaluationId.nextEvaluationId,
-        focusItem: focusItem.focusItem,
+        focusItem: focus,
         setFocus: focusItem.setFocus,
       }}
     >

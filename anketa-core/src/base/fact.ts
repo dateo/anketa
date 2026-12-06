@@ -111,7 +111,8 @@ export class Fact<T extends EvaluatorValue> implements Serializable, FactChangeE
   }
 
   public save(): any {
-    if (this.raw === undefined) {
+    // null is an empty answer, e.g. a computed value whose inputs are missing
+    if (this.raw === undefined || this.raw === null) {
       return null;
     }
     let val = this.raw;

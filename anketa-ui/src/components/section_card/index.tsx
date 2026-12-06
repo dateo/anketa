@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { EuiText, EuiMarkdownFormat } from '@opensearch-project/oui';
+import { EuiMarkdownFormat } from '@opensearch-project/oui';
 import { AnketaContext } from '../context_provider';
 import { Section, SectionType } from '@dateo/anketa-core';
 
@@ -7,63 +7,52 @@ export interface SectionCardProps {
   section: Section;
 }
 
-export const SectionCard = ({ section }: SectionCardProps): JSX.Element => {
+/** How deep a section sits below the last chapter: 1 for the first sub-chapter. */
+function subChapterDepth(section: Section): number {
+  let parent = section.parent;
+  let lvl = 1;
+  while (parent !== null) {
+    if (parent instanceof Section && parent.sectionType === SectionType.SubChapter) {
+      lvl++;
+      if (lvl > 3) {
+        break;
+      }
+    }
+    parent = parent.parent;
+  }
+  return lvl;
+}
+
+export const SectionCard = ({ section }: SectionCardProps): JSX.Element | null => {
   const ctx = useContext(AnketaContext);
 
   if (!section.visible) {
-    return <div></div>;
+    return null;
   }
-  let title;
+  const title = ctx.i18nContext.render(section.title);
+  const help = ctx.i18nContext.render(section.help);
+  // the page has the h1; volumes are h2, chapters h3, sub-chapters h4 to h6
+  let heading: JSX.Element;
   if (section.sectionType === SectionType.Volume) {
-    title = (
-      <h2 title={ctx.i18nContext.render(section.help)}>{ctx.i18nContext.render(section.title)}</h2>
-    );
+    heading = <h2 className="sec-h sec-volume">{title}</h2>;
   } else if (section.sectionType === SectionType.Chapter) {
-    title = (
-      <h3 title={ctx.i18nContext.render(section.help)}>{ctx.i18nContext.render(section.title)}</h3>
-    );
+    heading = <h3 className="sec-h sec-chapter">{title}</h3>;
   } else {
-    let parent = section.parent;
-    let lvl = 1;
-    while (parent !== null) {
-      if (parent instanceof Section && parent.sectionType === SectionType.SubChapter) {
-        lvl++;
-        if (lvl > 2) {
-          break;
-        }
-      }
-      parent = parent.parent;
-    }
-    if (lvl > 2) {
-      title = (
-        <b style={{ fontWeight: 'bolder' }} title={ctx.i18nContext.render(section.help)}>
-          {ctx.i18nContext.render(section.title)}
-        </b>
-      );
-    } else if (lvl === 1) {
-      title = (
-        <h6 title={ctx.i18nContext.render(section.help)}>
-          {ctx.i18nContext.render(section.title)}
-        </h6>
-      );
-    } else {
-      title = (
-        <h5 title={ctx.i18nContext.render(section.help)}>
-          {ctx.i18nContext.render(section.title)}
-        </h5>
-      );
-    }
+    const depth = subChapterDepth(section);
+    const Tag = (depth === 1 ? 'h4' : depth === 2 ? 'h5' : 'h6') as 'h4' | 'h5' | 'h6';
+    heading = <Tag className={`sec-h sec-sub sec-sub-${depth}`}>{title}</Tag>;
   }
+  const description = ctx.i18nContext.render(section.description);
 
   return (
-    <div>
-      <EuiText>
-        <a href={'#tree-' + section.path} id={section.path}>
-          {title}
-        </a>
-        <EuiMarkdownFormat>{ctx.i18nContext.render(section.description)}</EuiMarkdownFormat>
-      </EuiText>
+    <section className="sec" id={section.path} title={help !== '' ? help : undefined}>
+      {heading}
+      {description !== '' ? (
+        <div className="prose">
+          <EuiMarkdownFormat>{description}</EuiMarkdownFormat>
+        </div>
+      ) : null}
       {ctx.childrenForItem(section)}
-    </div>
+    </section>
   );
 };

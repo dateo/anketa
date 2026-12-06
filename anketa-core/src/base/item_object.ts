@@ -299,6 +299,7 @@ export abstract class ItemObject
           const loadetFact = facts[id];
           if (
             loadetFact?.value !== undefined &&
+            loadetFact.value !== null &&
             (!question.fact?.timestamp || question.fact.timestamp < loadetFact.timestamp)
           ) {
             if (question.fact) {

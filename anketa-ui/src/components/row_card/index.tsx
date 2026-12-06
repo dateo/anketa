@@ -7,13 +7,13 @@ export interface RowCardProps {
   row: Row;
 }
 
-export const RowCard = ({ row }: RowCardProps): JSX.Element => {
+export const RowCard = ({ row }: RowCardProps): JSX.Element | null => {
   const ctx = useContext(AnketaContext);
   if (!row.visible) {
-    return <div></div>;
+    return null;
   }
   return (
-    <EuiFlexGroup wrap={true} key={row.id}>
+    <EuiFlexGroup wrap={true} key={row.id} className="q-row" gutterSize="m">
       {ctx.childrenForItem(row)}
     </EuiFlexGroup>
   );

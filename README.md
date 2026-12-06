@@ -17,6 +17,8 @@ their 5,616 requirements in total.
 anketa has three parts: a TypeScript library with the catalog model, a web UI, and a
 small backend that stores answers.
 
+![anketa's web UI with the BSI catalog: requirement ORP.1.A1 with a person responsible, the degree of fulfilment and a remark.](docs/images/screenshots/anketa-requirement.png)
+
 ## The name
 
 _Anketa_ (анкета) means questionnaire in Russian, Ukrainian, Bulgarian and Serbian.
@@ -38,7 +40,8 @@ in demo mode: there is no sign-in, and answers are saved in your browser only.
 
 ## Documentation
 
-The [documentation](docs/index.md) covers [how-to guides](docs/how-to/) (trying anketa, running
+The [documentation](docs/index.md) covers a [user guide](docs/user-guide/) for the web UI,
+[how-to guides](docs/how-to/) (trying anketa, running
 the backend, writing a catalog, rebuilding the BSI catalog), the
 [architecture](docs/architecture/) (catalog model, formulas, security), the
 [developer guide](docs/developer/) and a [glossary](docs/glossary.md).
@@ -48,7 +51,7 @@ the backend, writing a catalog, rebuilding the BSI catalog), the
 | Path             | Contents                                                              |
 | ---------------- | --------------------------------------------------------------------- |
 | `anketa-core`    | catalog model, question types, validation, translations, formulas     |
-| `anketa-ui`      | web UI, built with React, OpenSearch OUI and Vite                     |
+| `anketa-ui`      | web UI in the dateo design system, built with React, OUI and Vite     |
 | `anketa-backend` | API for answers, sign-in settings for the UI, metrics; serves the UI  |
 | `catalogs`       | catalogs as YAML                                                      |
 | `anketa-bsi`     | Python script that builds `catalogs/bsi2023.yml` from the BSI sources |
