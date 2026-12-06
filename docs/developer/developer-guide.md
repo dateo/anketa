@@ -4,7 +4,7 @@ title: "Developer guide"
 description: "The workspaces, the scripts for tests, lint, types and formatting, the commit hooks, CI on GitHub and GitLab, and how to try a change."
 tags: [developer, build, test, ci, hooks]
 status: stable
-timestamp: "2026-12-05T15:00:00Z"
+timestamp: "2026-12-06T12:00:00Z"
 generated: {by: docs-agent/1, at: "2026-12-02T09:00:00Z"}
 sources:
   - package.json
@@ -16,6 +16,9 @@ sources:
   - scripts/hooks/pre-commit
   - scripts/hooks/commit-msg
   - anketa-ui/src/oui_icons.ts
+  - anketa-ui/src/theme/tokens.css
+  - anketa-ui/src/theme/app.css
+  - scripts/screenshots.cjs
 ---
 
 # Developer guide
@@ -73,6 +76,40 @@ stay empty. `anketa-ui/src/oui_icons.ts` registers the icons the UI needs up fro
 a component shows an empty icon, add its type there; `oui_icons.test.tsx` fails when an
 `iconType="…"` in the UI's own code is missing. The UI imports OUI's `eui_theme_light.css`,
 because OUI's components render the `euiXxx` class names that this theme styles.
+
+# How is the web UI styled?
+
+With the dateo Design System, in two files that `src/index.tsx` imports after OUI's theme:
+
+- `anketa-ui/src/theme/tokens.css`: the system's tokens (colours, spacing, radii, sizes, type,
+  motion) and the IBM Plex fonts, vendored from the design system's `tokens.css` and
+  `tokens.json`. The fonts are in `anketa-ui/public/fonts/` with their licence (SIL OFL 1.1);
+  nothing loads from a third-party host. Change a token in the design system first, then copy it
+  here.
+- `anketa-ui/src/theme/app.css`: the AppShell, the TreeList in the sidebar, cards, banners, the
+  Likert table and the scale of radio pills, and the rules that put OUI's controls (fields,
+  selects, combo boxes, radios, buttons, the Markdown editor) onto the tokens.
+
+The frame's few words are in `anketa-ui/src/common/ui_text.ts`, in German and English;
+everything else comes from the catalog. Icons are Lucide, inlined in
+`anketa-ui/src/components/icons.tsx`. The layout has two breakpoints: below 1024 pixels the
+sidebar becomes a drawer behind a menu button, below 640 pixels fields and Likert answers stack.
+
+# How do I retake the screenshots?
+
+`scripts/screenshots.cjs` takes every picture in `docs/images/screenshots/` in demo mode, with
+made-up names and answers, at fixed sizes (1440 x 900, 944 wide, a 390 x 844 phone at twice the
+pixel density). The same files serve the dateo website.
+
+```sh
+npm run dev                                # in a second terminal
+npm install --no-save playwright-core
+node scripts/screenshots.cjs docs/images/screenshots            # all of them
+node scripts/screenshots.cjs docs/images/screenshots anketa-phone  # one
+```
+
+It needs Chrome or Chromium (`CHROME=/path/to/chrome`); `ANKETA_URL` points it at another
+address. Retake them after every change to the UI that shows.
 
 # Citations
 

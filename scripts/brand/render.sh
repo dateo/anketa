@@ -34,10 +34,10 @@ for v in light dark; do
 done
 shot "$dir/anketa-social-preview.svg" "$dir/anketa-social-preview.png" 1280 640
 
-# The web UI's icons and header mark.
+# The web UI's icons and the wordmark at the top of its dark sidebar.
 cp "$dir/anketa-app-icon.svg" "$pub/anketa.svg"
 cp "$dir/anketa-app-icon-180.png" "$pub/apple-touch-icon.png"
 cp "$dir/anketa-app-icon-512.png" "$pub/anketa-512.png"
 cp "$dir/anketa-favicon-32.png" "$pub/favicon-32.png"
-cp "$dir/anketa-wordmark-light.svg" "$pub/anketa-wordmark-light.svg"
+cp "$dir/anketa-wordmark-dark.svg" "$pub/anketa-wordmark-dark.svg"
 echo "  copied the web icons and the wordmark to anketa-ui/public/"

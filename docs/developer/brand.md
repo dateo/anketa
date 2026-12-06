@@ -5,7 +5,7 @@ description: "The anketa mark by dateo: its idea, files, colours, sizes and the 
 tags: [brand, logo, dateo, design]
 aliases: [logo, mark, answer a, wordmark, favicon]
 status: stable
-timestamp: "2026-12-02T10:00:00Z"
+timestamp: "2026-12-06T12:00:00Z"
 generated: {by: docs-agent/1, at: "2026-12-02T10:00:00Z"}
 sources:
   - scripts/brand/logo.cjs
@@ -41,8 +41,8 @@ hand.
 | --- | --- |
 | README, docs, slides on light grounds; anywhere outside dateo's own channels | `anketa-wordmark-by-dateo-light.svg` (PNG: `…-light.png`) |
 | The same on dark grounds | `anketa-wordmark-by-dateo-dark.svg` (PNG: `…-dark.png`) |
-| Product header on light grounds (the web UI's page header) | `anketa-wordmark-light.svg` |
-| Dark grounds and `nav-bg` | `anketa-wordmark-dark.svg` |
+| Product header on light grounds | `anketa-wordmark-light.svg` |
+| Dark grounds and `nav-bg` (the web UI's sidebar) | `anketa-wordmark-dark.svg` |
 | Photos and colour you cannot control; one-colour print | `anketa-wordmark-white.svg`, `anketa-wordmark-black.svg` (and the `-by-dateo-` versions) |
 | Symbol alone, 48 px and larger | `anketa-symbol-light.svg`, `-dark`, `-white`, `-black` |
 | Symbol at 32 px and below | `anketa-symbol-small-light.svg`, `-dark`, `-white`, `-black` |
@@ -51,7 +51,8 @@ hand.
 
 The web UI uses copies in `anketa-ui/public/`: `anketa.svg` (the app icon, favicon and
 manifest icon), `favicon-32.png`, `apple-touch-icon.png`, `anketa-512.png` and
-`anketa-wordmark-light.svg` in the page header. `theme-color` is `brand` (`#1F5FD1`).
+`anketa-wordmark-dark.svg` at the top of the dark sidebar. `theme-color` is `bg-page`
+(`#F4F6F9`), as the dateo interface rules ask.
 
 # What are the rules?
 
@@ -109,7 +110,7 @@ scripts/brand/render.sh
 ```
 
 `render.sh` needs Chrome or Chromium; it writes the PNGs and copies the web icons and the
-header wordmark into `anketa-ui/public/`.
+sidebar wordmark into `anketa-ui/public/`.
 
 # Citations
 

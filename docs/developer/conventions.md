@@ -4,7 +4,7 @@ title: "Conventions"
 description: "The rules anketa's code and docs follow: dependencies, security, the dateo Design System, commit messages without tooling attribution, and the documentation format."
 tags: [developer, conventions, security, design, docs]
 status: stable
-timestamp: "2026-12-02T09:00:00Z"
+timestamp: "2026-12-06T12:00:00Z"
 generated: {by: docs-agent/1, at: "2026-12-02T09:00:00Z"}
 ---
 
@@ -26,9 +26,14 @@ generated: {by: docs-agent/1, at: "2026-12-02T09:00:00Z"}
 # Which design rules apply?
 
 anketa follows the **dateo Design System**: its tokens, IBM Plex Sans and Mono, its wording and
-components. The UI is still on OpenSearch OUI's own look; moving it onto the dateo tokens and
-components is planned. The anketa mark and its rules are on the [Brand](brand.md) page; use the
-files in `docs/images/brand/`, never redraw or retype them.
+components. The web UI's frame is the system's AppShell (dark sidebar, top bar, page), the
+contents are a TreeList, Likert tables look like its DataTable, and questions follow its
+FormField: label above, help or error below, "(optional)" on optional questions instead of a
+mark on required ones. OUI still renders the form controls; `anketa-ui/src/theme/app.css` maps
+them onto the tokens. Use tokens only, never raw colours or sizes
+([Developer guide](developer-guide.md#how-is-the-web-ui-styled)). The anketa mark and its rules
+are on the [Brand](brand.md) page; use the files in `docs/images/brand/`, never redraw or retype
+them.
 
 # What may a commit message say?
 

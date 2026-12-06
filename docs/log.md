@@ -1,5 +1,11 @@
 # Documentation update log
 
+## 2026-12-06
+
+* **Creation**: [User guide](user-guide/) with six pages: [the screen](user-guide/the-screen.md), [choosing BSI modules](user-guide/choose-bsi-modules.md), [assessing a requirement](user-guide/assess-a-requirement.md), [answering questions](user-guide/answer-questions.md), [phones](user-guide/on-a-phone.md) and [where answers are kept](user-guide/where-are-my-answers.md), with screenshots in `images/screenshots/`.
+* **Update**: The web UI is now in the dateo design system (sidebar, contents tree, top bar). [Try anketa](how-to/get-started.md) describes the sidebar and the language switch in the top bar; [Conventions](developer/conventions.md#which-design-rules-apply) and the [developer guide](developer/developer-guide.md#how-is-the-web-ui-styled) say how the UI is styled; the [developer guide](developer/developer-guide.md#how-do-i-retake-the-screenshots) shows how to retake the screenshots with `scripts/screenshots.cjs`.
+* **Update**: [Brand](developer/brand.md): the web UI shows the dark wordmark at the top of its sidebar; `theme-color` is `bg-page`. [Repository layout](developer/repository-layout.md): `anketa-ui/src/theme/`, the fonts, `scripts/screenshots.cjs` and `docs/images/screenshots/`. [Glossary](glossary.md): contents tree, degree of fulfilment, optional.
+
 ## 2026-12-05
 
 * **Update**: [Developer guide](developer/developer-guide.md#why-does-the-ui-register-ouis-icons-itself): why the UI registers OUI's icons itself and imports the eui theme. The web UI had empty icons and no styles since the move to Vite.
