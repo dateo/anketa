@@ -102,7 +102,7 @@ export class DefaultCatalog extends CatalogObject {
 
     const qEMail = new OpenQuestion('email', [
       new Translation('en', 'eMail Address'),
-      new Translation('de', 'E-Mail Adressese'),
+      new Translation('de', 'E-Mail-Adresse'),
     ]);
     qEMail.validator = new TextValidator(TextValidatorType.EMail);
     gPersonal.addChild(qEMail);

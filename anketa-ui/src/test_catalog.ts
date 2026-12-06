@@ -124,7 +124,7 @@ export class TestCatalog extends CatalogObject {
 
     const qEMail = new OpenQuestion('email', [
       new Translation('en', 'eMail Address'),
-      new Translation('de', 'xxxxE-Mail Adressese'),
+      new Translation('de', 'E-Mail-Adresse'),
     ]);
     qEMail.validator = new TextValidator(TextValidatorType.EMail);
     gPersonal.addChild(qEMail);
@@ -277,7 +277,7 @@ export class TestCatalog extends CatalogObject {
 
     const qLink = new ComplexQuestion(
       'more_info',
-      [new Translation('en', 'extenal link'), new Translation('de', 'Externer Link')],
+      [new Translation('en', 'external link'), new Translation('de', 'Externer Link')],
       'Link'
     );
     gComplex.addChild(qLink);

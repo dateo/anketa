@@ -102,8 +102,9 @@ export class I18nContext {
     return false;
   }
 
-  render(t: TextMessage | FactValue | undefined): string {
-    if (t === undefined) {
+  render(t: TextMessage | FactValue | undefined | null): string {
+    // an empty answer is stored as null (a computed value without its inputs)
+    if (t === undefined || t === null) {
       return '';
     }
     if (typeof t === 'string') {
@@ -115,7 +116,7 @@ export class I18nContext {
       }
     }
 
-    if (t === undefined) {
+    if (t === undefined || t === null) {
       return '';
     }
 

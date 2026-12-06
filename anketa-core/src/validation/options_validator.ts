@@ -38,7 +38,7 @@ export class OptionsValidator extends Validator {
     ]);
 
     MessageCollection.Global.setTranslations(OptionsValidator.options_choose, [
-      new Translation('en', 'Please chose'),
+      new Translation('en', 'Please choose'),
       new Translation('de', 'Treffen Sie eine Auswahl'),
     ]);
 
