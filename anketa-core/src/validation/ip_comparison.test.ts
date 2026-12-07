@@ -114,3 +114,10 @@ describe('NetworksNoOverlapValidator', () => {
     expect(validator2.type).toBe(ValidatorType.IpComparison);
   });
 });
+
+describe('package root', () => {
+  it('exports NetworksNoOverlapValidator', async () => {
+    const root = await import('../index');
+    expect(root.NetworksNoOverlapValidator).toBe(NetworksNoOverlapValidator);
+  });
+});

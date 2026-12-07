@@ -59,6 +59,7 @@ export {
   Diagnostic,
   Diagnostics,
   MarkdownValidator,
+  NetworksNoOverlapValidator,
   NumericValidator,
   OptionsValidator,
   ScaleValidator,
