@@ -4,7 +4,7 @@ title: "Developer guide"
 description: "The workspaces, the scripts for tests, lint, types and formatting, the commit hooks, CI on GitHub and GitLab, and how to try a change."
 tags: [developer, build, test, ci, hooks]
 status: stable
-timestamp: "2026-12-06T12:00:00Z"
+timestamp: "2026-12-08T12:00:00Z"
 generated: {by: docs-agent/1, at: "2026-12-02T09:00:00Z"}
 sources:
   - package.json
@@ -16,7 +16,7 @@ sources:
   - scripts/hooks/pre-commit
   - scripts/hooks/commit-msg
   - anketa-ui/src/oui_icons.ts
-  - anketa-ui/src/theme/tokens.css
+  - anketa-ui/package.json
   - anketa-ui/src/theme/app.css
   - scripts/screenshots.cjs
 ---
@@ -79,13 +79,14 @@ because OUI's components render the `euiXxx` class names that this theme styles.
 
 # How is the web UI styled?
 
-With the dateo Design System, in two files that `src/index.tsx` imports after OUI's theme:
+With the dateo Design System, in two stylesheets that `src/index.tsx` imports after OUI's
+theme:
 
-- `anketa-ui/src/theme/tokens.css`: the system's tokens (colours, spacing, radii, sizes, type,
-  motion) and the IBM Plex fonts, vendored from the design system's `tokens.css` and
-  `tokens.json`. The fonts are in `anketa-ui/public/fonts/` with their licence (SIL OFL 1.1);
-  nothing loads from a third-party host. Change a token in the design system first, then copy it
-  here.
+- `@dateo/tokens/tokens.css` (npm package, exact version in `anketa-ui/package.json`): the
+  system's tokens (colours, spacing, radii, sizes, type, motion) and the IBM Plex fonts (SIL OFL
+  1.1), which Vite bundles from the package; nothing loads from a third-party host. Never copy
+  tokens into this repository: a token changes in the design system and arrives with a new
+  package version.
 - `anketa-ui/src/theme/app.css`: the AppShell, the TreeList in the sidebar, cards, banners, the
   Likert table and the scale of radio pills, and the rules that put OUI's controls (fields,
   selects, combo boxes, radios, buttons, the Markdown editor) onto the tokens.

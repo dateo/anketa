@@ -3,7 +3,8 @@ import ReactDOM from 'react-dom';
 import * as Sentry from '@sentry/browser';
 // OUI's components render the euiXxx class names: its eui theme styles them
 import '@opensearch-project/oui/dist/eui_theme_light.css';
-import './theme/tokens.css';
+// the dateo design system tokens and fonts, from the @dateo/tokens package
+import '@dateo/tokens/tokens.css';
 import './theme/app.css';
 import './oui_icons';
 import App from './App';
